@@ -1,0 +1,665 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+ * 织途 · Apple Design System（iOS 经典系统蓝 · 浅色 / 深色完整双模式）
+ * ============================================================================ */
+:root {
+  color-scheme: light dark;
+
+  /* iOS 动态系统色（RGB 通道支持 Tailwind 透明度语法） */
+  --apple-primary-rgb: 0 122 255;       /* #007AFF */
+  --apple-primary-hover-rgb: 0 102 214; /* #0066D6 */
+  --apple-green-rgb: 52 199 89;         /* #34C759 */
+  --apple-orange-rgb: 255 149 0;        /* #FF9500 */
+  --apple-red-rgb: 255 59 48;           /* #FF3B30 */
+  --apple-indigo-rgb: 88 86 214;        /* #5856D6 */
+  --apple-pink-rgb: 255 45 85;          /* #FF2D55 */
+  --apple-purple-rgb: 175 82 222;       /* #AF52DE */
+  --apple-teal-rgb: 50 173 230;         /* #32ADE6 */
+
+  --apple-primary-soft: rgba(0, 122, 255, 0.11);
+  --apple-green-soft: rgba(52, 199, 89, 0.12);
+  --apple-orange-soft: rgba(255, 149, 0, 0.13);
+  --apple-red-soft: rgba(255, 59, 48, 0.11);
+  --apple-indigo-soft: rgba(88, 86, 214, 0.12);
+  --apple-pink-soft: rgba(255, 45, 85, 0.11);
+  --apple-teal-soft: rgba(50, 173, 230, 0.12);
+
+  /* 背景与材质层次（Light Mode · 苹果官网珍珠白画布 + 纯白浮层） */
+  --apple-bg-rgb: 245 245 247;               /* #F5F5F7 Apple.com 经典浅灰白画布 */
+  --apple-canvas-rgb: 255 255 255;           /* #FFFFFF 纯白画报画布 */
+  --apple-surface-rgb: 255 255 255;          /* #FFFFFF Primary Card */
+  --apple-surface-soft-rgb: 242 242 247;     /* #F2F2F7 Secondary Fill */
+  --apple-surface-elevated-rgb: 255 255 255;
+
+  /* 文字与分隔线（Light Mode） */
+  --apple-label-rgb: 29 29 31;               /* #1D1D1F Apple Primary Text */
+  --apple-label-secondary: rgba(29, 29, 31, 0.68);
+  --apple-label-tertiary: rgba(29, 29, 31, 0.44);
+  --apple-separator: rgba(0, 0, 0, 0.075);
+  --apple-separator-strong: rgba(0, 0, 0, 0.14);
+  --apple-fill-input: rgba(118, 118, 128, 0.085);
+  --apple-fill-input-hover: rgba(118, 118, 128, 0.13);
+
+  /* 毛玻璃材质（Light Mode） */
+  --apple-glass-bg: rgba(255, 255, 255, 0.72);
+  --apple-glass-strong: rgba(255, 255, 255, 0.88);
+  --apple-glass-border: rgba(0, 0, 0, 0.07);
+  --apple-card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* 阴影层次（Light Mode · 空气感多层弥散阴影） */
+  --apple-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --apple-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.03), 0 12px 28px rgba(0, 0, 0, 0.05);
+  --apple-shadow-lg: 0 6px 18px rgba(0, 0, 0, 0.05), 0 22px 48px rgba(0, 0, 0, 0.08);
+  --apple-shadow-xl: 0 14px 34px rgba(0, 0, 0, 0.08), 0 32px 72px rgba(0, 0, 0, 0.14);
+
+  /* 语义状态文本色（确保浅底 WCAG AA 高对比度） */
+  --apple-success-text: #1E8E3E;
+  --apple-warning-text: #B25E00;
+  --apple-danger-text: #D70015;
+  --apple-indigo-text: #4644B8;
+  --apple-teal-text: #0071A4;
+
+  /* 雷达图与图表色 */
+  --apple-chart-grid: rgba(60, 60, 67, 0.18);
+  --apple-chart-fill: rgba(0, 122, 255, 0.18);
+  --apple-chart-track: rgba(120, 120, 128, 0.16);
+
+  /* 兼容既有 --tj-* CSS 变量（确保平滑迁移） */
+  --tj-primary: rgb(var(--apple-primary-rgb));
+  --tj-primary-hover: rgb(var(--apple-primary-hover-rgb));
+  --tj-primary-soft: var(--apple-primary-soft);
+  --tj-accent: rgb(var(--apple-orange-rgb));
+  --tj-accent-soft: var(--apple-orange-soft);
+  --tj-success: rgb(var(--apple-green-rgb));
+  --tj-warning: rgb(var(--apple-orange-rgb));
+  --tj-danger: rgb(var(--apple-red-rgb));
+  --tj-bg: rgb(var(--apple-bg-rgb));
+  --tj-surface: rgb(var(--apple-surface-rgb));
+  --tj-surface-soft: rgb(var(--apple-surface-soft-rgb));
+  --tj-border: var(--apple-separator);
+  --tj-border-strong: var(--apple-separator-strong);
+  --tj-text: rgb(var(--apple-label-rgb));
+  --tj-text-secondary: var(--apple-label-secondary);
+  --tj-text-muted: var(--apple-label-tertiary);
+  --tj-shadow-sm: var(--apple-shadow-sm);
+  --tj-shadow-md: var(--apple-shadow-md);
+  --tj-shadow-lg: var(--apple-shadow-lg);
+  --tj-navbar-height: 48px;
+
+  /* 滚动条令牌 */
+  --apple-scrollbar-thumb: rgba(60, 60, 67, 0.24);
+  --apple-scrollbar-track: transparent;
+
+  accent-color: rgb(var(--apple-primary-rgb));
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
+/* Dark Mode 覆盖（支持手动 data-theme="dark" 与系统无覆盖偏好） */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --apple-primary-rgb: 10 132 255;       /* #0A84FF */
+  --apple-primary-hover-rgb: 64 156 255; /* #409CFF */
+  --apple-green-rgb: 48 209 88;          /* #30D158 */
+  --apple-orange-rgb: 255 159 10;        /* #FF9F0A */
+  --apple-red-rgb: 255 69 58;            /* #FF453A */
+  --apple-indigo-rgb: 94 92 230;         /* #5E5CE6 */
+  --apple-pink-rgb: 255 55 95;           /* #FF375F */
+  --apple-purple-rgb: 191 90 242;        /* #BF5AF2 */
+  --apple-teal-rgb: 100 210 255;         /* #64D2FF */
+
+  --apple-primary-soft: rgba(10, 132, 255, 0.18);
+  --apple-green-soft: rgba(48, 209, 88, 0.18);
+  --apple-orange-soft: rgba(255, 159, 10, 0.18);
+  --apple-red-soft: rgba(255, 69, 58, 0.18);
+  --apple-indigo-soft: rgba(94, 92, 230, 0.22);
+  --apple-pink-soft: rgba(255, 55, 95, 0.18);
+  --apple-teal-soft: rgba(100, 210, 255, 0.18);
+
+  --apple-bg-rgb: 0 0 0;                 /* #000000 OLED Black */
+  --apple-canvas-rgb: 10 10 12;          /* #0A0A0C Deep Canvas */
+  --apple-surface-rgb: 24 24 27;         /* #18181B Elevated Dark Card */
+  --apple-surface-soft-rgb: 38 38 42;    /* #26262A Secondary Dark Fill */
+  --apple-surface-elevated-rgb: 34 34 38;
+
+  --apple-label-rgb: 245 245 247;        /* #F5F5F7 */
+  --apple-label-secondary: rgba(235, 235, 245, 0.68);
+  --apple-label-tertiary: rgba(235, 235, 245, 0.42);
+  --apple-separator: rgba(255, 255, 255, 0.09);
+  --apple-separator-strong: rgba(255, 255, 255, 0.18);
+  --apple-fill-input: rgba(120, 120, 128, 0.22);
+  --apple-fill-input-hover: rgba(120, 120, 128, 0.30);
+
+  --apple-glass-bg: rgba(18, 18, 20, 0.72);
+  --apple-glass-strong: rgba(24, 24, 27, 0.88);
+  --apple-glass-border: rgba(255, 255, 255, 0.09);
+  --apple-card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  --apple-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --apple-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --apple-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --apple-shadow-xl: 0 28px 64px rgba(0, 0, 0, 0.72);
+
+  --apple-success-text: #4CD964;
+  --apple-warning-text: #FFB340;
+  --apple-danger-text: #FF6961;
+  --apple-indigo-text: #8E8CF8;
+  --apple-teal-text: #70D7FF;
+
+  --apple-chart-grid: rgba(235, 235, 245, 0.2);
+  --apple-chart-fill: rgba(10, 132, 255, 0.26);
+  --apple-chart-track: rgba(120, 120, 128, 0.34);
+
+  --apple-scrollbar-thumb: rgba(235, 235, 245, 0.26);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    color-scheme: dark;
+    --apple-primary-rgb: 10 132 255;
+    --apple-primary-hover-rgb: 64 156 255;
+    --apple-green-rgb: 48 209 88;
+    --apple-orange-rgb: 255 159 10;
+    --apple-red-rgb: 255 69 58;
+    --apple-indigo-rgb: 94 92 230;
+    --apple-pink-rgb: 255 55 95;
+    --apple-purple-rgb: 191 90 242;
+    --apple-teal-rgb: 100 210 255;
+    --apple-primary-soft: rgba(10, 132, 255, 0.18);
+    --apple-green-soft: rgba(48, 209, 88, 0.18);
+    --apple-orange-soft: rgba(255, 159, 10, 0.18);
+    --apple-red-soft: rgba(255, 69, 58, 0.18);
+    --apple-indigo-soft: rgba(94, 92, 230, 0.22);
+    --apple-pink-soft: rgba(255, 55, 95, 0.18);
+    --apple-teal-soft: rgba(100, 210, 255, 0.18);
+    --apple-bg-rgb: 0 0 0;
+    --apple-canvas-rgb: 10 10 12;
+    --apple-surface-rgb: 24 24 27;
+    --apple-surface-soft-rgb: 38 38 42;
+    --apple-surface-elevated-rgb: 34 34 38;
+    --apple-label-rgb: 245 245 247;
+    --apple-label-secondary: rgba(235, 235, 245, 0.68);
+    --apple-label-tertiary: rgba(235, 235, 245, 0.42);
+    --apple-separator: rgba(255, 255, 255, 0.09);
+    --apple-separator-strong: rgba(255, 255, 255, 0.18);
+    --apple-fill-input: rgba(120, 120, 128, 0.22);
+    --apple-fill-input-hover: rgba(120, 120, 128, 0.30);
+    --apple-glass-bg: rgba(18, 18, 20, 0.72);
+    --apple-glass-strong: rgba(24, 24, 27, 0.88);
+    --apple-glass-border: rgba(255, 255, 255, 0.09);
+    --apple-card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --apple-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
+    --apple-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+    --apple-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+    --apple-shadow-xl: 0 28px 64px rgba(0, 0, 0, 0.72);
+    --apple-success-text: #4CD964;
+    --apple-warning-text: #FFB340;
+    --apple-danger-text: #FF6961;
+    --apple-indigo-text: #8E8CF8;
+    --apple-teal-text: #70D7FF;
+    --apple-chart-grid: rgba(235, 235, 245, 0.2);
+    --apple-chart-fill: rgba(10, 132, 255, 0.26);
+    --apple-chart-track: rgba(120, 120, 128, 0.34);
+    --apple-scrollbar-thumb: rgba(235, 235, 245, 0.26);
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'PingFang SC',
+      'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    letter-spacing: -0.008em;
+    color: var(--tj-text);
+    background: var(--tj-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--tj-text);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: rgb(var(--apple-primary-rgb));
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: rgb(var(--apple-primary-hover-rgb));
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  img {
+    border-radius: 12px;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  ::selection {
+    background: var(--apple-primary-soft);
+    color: var(--tj-text);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--apple-scrollbar-thumb) var(--apple-scrollbar-track);
+  }
+
+  @supports not (scrollbar-color: auto) {
+    * {
+      scrollbar-width: auto;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--apple-scrollbar-thumb);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  }
+}
+
+@layer components {
+  .apple-glass {
+    background: var(--apple-glass-bg);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .apple-glass-strong {
+    background: var(--apple-glass-strong);
+    backdrop-filter: saturate(190%) blur(28px);
+    -webkit-backdrop-filter: saturate(190%) blur(28px);
+  }
+
+  .apple-hero-canvas {
+    background-color: rgb(var(--apple-canvas-rgb));
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -12%, rgb(var(--apple-primary-rgb) / 0.06), transparent 68%),
+      radial-gradient(ellipse 55% 40% at 85% 10%, rgb(var(--apple-teal-rgb) / 0.04), transparent 65%);
+  }
+
+  .tj-card,
+  .apple-card {
+    background: rgb(var(--apple-surface-rgb));
+    border: 1px solid var(--apple-separator);
+    border-radius: 22px;
+    box-shadow: var(--apple-shadow-sm), var(--apple-card-highlight);
+  }
+
+  .apple-group {
+    background: rgb(var(--apple-surface-rgb));
+    border: 1px solid var(--apple-separator);
+    border-radius: 22px;
+    box-shadow: var(--apple-shadow-sm), var(--apple-card-highlight);
+  }
+
+  .apple-glass-card {
+    background: var(--apple-glass-strong);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid var(--apple-glass-border);
+    border-radius: 24px;
+    box-shadow: var(--apple-shadow-md), var(--apple-card-highlight);
+  }
+
+  .apple-section-kicker {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--apple-label-tertiary);
+  }
+
+  .apple-press {
+    transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease,
+      border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+  }
+
+  .apple-press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .tj-chip {
+    @apply inline-flex items-center gap-1 rounded-pill border border-line bg-surface-soft px-3 py-1 text-sm text-ink-secondary;
+  }
+
+  .tj-label {
+    @apply mb-1.5 block text-base font-semibold text-ink-secondary;
+  }
+
+  .tj-input {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: var(--apple-fill-input);
+    padding: 9px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--tj-text);
+    outline: none;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .tj-input::placeholder {
+    color: var(--apple-label-tertiary);
+  }
+
+  .tj-input:hover:not(:focus):not(:disabled) {
+    background: var(--apple-fill-input-hover);
+  }
+
+  .tj-input:focus {
+    background: rgb(var(--apple-surface-rgb));
+    border-color: rgb(var(--apple-primary-rgb));
+    box-shadow: 0 0 0 3px rgb(var(--apple-primary-rgb) / 0.16);
+  }
+
+  select.tj-input {
+    cursor: pointer;
+  }
+
+  select.tj-input option {
+    background-color: rgb(var(--apple-surface-rgb));
+    color: var(--tj-text);
+  }
+
+  .tj-page-in {
+    animation: tj-page-in 260ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  .tj-modal-scroll {
+    overscroll-behavior: contain;
+  }
+
+  .tj-skeleton {
+    animation: tj-pulse 1.5s ease-in-out infinite;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes tj-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes tj-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 原生模态 <dialog> 防背景滚动穿透、大屏地图样式与现代 top-layer 进出场动画 */
+dialog.tj-map-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.tj-map-dialog {
+    transform: scale(0.96);
+  }
+}
+
+dialog.tj-map-dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--apple-glass-border);
+  border-radius: 22px;
+  background: rgb(var(--apple-surface-rgb));
+  color: var(--tj-text);
+  width: min(94vw, 1320px);
+  height: min(88vh, 860px);
+  max-width: none;
+  max-height: none;
+  box-shadow: var(--apple-shadow-xl);
+  overflow: hidden;
+}
+
+dialog.tj-map-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.tj-map-dialog[open] {
+    transform: scale(1);
+  }
+}
+
+@starting-style {
+  dialog.tj-map-dialog[open] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.tj-map-dialog[open] {
+      transform: scale(0.96);
+    }
+  }
+}
+
+dialog.tj-map-dialog::backdrop {
+  background: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.tj-map-dialog[open]::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+@starting-style {
+  dialog.tj-map-dialog[open]::backdrop {
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* 拖拽排序：手柄触控与全局 grabbing 状态 */
+.tj-drag-handle {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.tj-drag-handle:active,
+html.tj-is-dragging,
+html.tj-is-dragging * {
+  cursor: grabbing !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+/* 混合五维评分组件：基于原生 <progress> 的环形进度与维度条 */
+@property --tj-ring-val {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.tj-visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.tj-ring-wrapper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+}
+
+progress.tj-score-ring {
+  appearance: none;
+  --tj-ring-thickness: 8px;
+  --tj-ring-track: var(--apple-chart-track);
+  --tj-ring-fill: rgb(var(--apple-primary-rgb));
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: var(--tj-ring-thickness) solid transparent;
+  background: conic-gradient(
+    var(--tj-ring-fill) calc(var(--tj-ring-val) * 1%),
+    var(--tj-ring-track) 0
+  );
+  background-origin: border-box;
+  background-clip: border-area;
+  transition: --tj-ring-val 0s ease-in-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  progress.tj-score-ring {
+    transition-duration: 0.45s;
+  }
+}
+
+@media (forced-colors: active) {
+  progress.tj-score-ring {
+    forced-color-adjust: none;
+    --tj-ring-fill: CanvasText;
+    --tj-ring-track: Canvas;
+  }
+}
+
+@supports not (background-clip: border-area) {
+  progress.tj-score-ring {
+    border: 0;
+    mask-image: radial-gradient(
+      transparent calc(50% - var(--tj-ring-thickness)),
+      black calc(50% - var(--tj-ring-thickness) + 0.5px)
+    );
+  }
+}
+
+progress.tj-score-ring::-webkit-progress-bar,
+progress.tj-score-ring::-webkit-progress-value,
+progress.tj-score-ring::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.tj-dim-bar {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  display: block;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--apple-chart-track);
+}
+
+progress.tj-dim-bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.tj-dim-bar::-webkit-progress-value {
+  background: var(--tj-bar-fill, rgb(var(--apple-primary-rgb)));
+  border-radius: 999px;
+  transition: inline-size 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+progress.tj-dim-bar::-moz-progress-bar {
+  background: var(--tj-bar-fill, rgb(var(--apple-primary-rgb)));
+  border-radius: 999px;
+  transition: inline-size 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+}

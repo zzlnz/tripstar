@@ -1,0 +1,1342 @@
+{
+  "case1_2_ssm": {
+    "admin_login_ms": 61.2,
+    "demo_login_ms": 18.8,
+    "rbac_status": 403,
+    "rbac_ms": 5.1,
+    "poi_cold_ms": 119.5,
+    "poi_hot_redis_ms": 26.0,
+    "manual_trip_id": "2132229272523096065",
+    "manual_trip_plan_uid": "trip-ee462305f8c3",
+    "manual_trip_ms": 10989.7,
+    "manual_estimated_cost": "2440",
+    "order_preview_ms": 29.8,
+    "order_create_ms": 36.0,
+    "order_no": "TS202612140540482385",
+    "order_dup_status": 200,
+    "order_dup_same_id": true,
+    "order_pay_ms": 16.1,
+    "order_pay_status": "PAID",
+    "order_refund_ms": 22.1,
+    "order_refund_status": "REFUNDED",
+    "stock_poi": "故宫博物院",
+    "stock_sku": "故宫博物院旺季成人票",
+    "stock_before": 120,
+    "stock_after_order": 119,
+    "stock_after_refund": 120
+  },
+  "case3_xiamen_cold_flash": {
+    "case_key": "case3_xiamen_cold_flash",
+    "model": "qwen3.8-flash",
+    "job_id": "311394a09455",
+    "saved_trip_id": "2132229935990640641",
+    "status": "completed",
+    "stage": "COMPLETED",
+    "submit_ms": 31.3,
+    "sse_ttfb_ms": 56.0,
+    "total_ms": 33781.5,
+    "sse_headers": {
+      "content_type": "text/event-stream",
+      "cache_control": "no-cache, no-transform",
+      "x_accel_buffering": "no"
+    },
+    "sse_event_count": 13,
+    "sse_pings": 2,
+    "sse_stages": [
+      {
+        "id": "1",
+        "event": "stage",
+        "elapsed_ms": 56.0,
+        "stage": "RESEARCHING",
+        "progress": 8,
+        "message": "正在解析需求与城市定位"
+      },
+      {
+        "id": "2",
+        "event": "stage",
+        "elapsed_ms": 56.1,
+        "stage": "RESEARCHING",
+        "progress": 14,
+        "message": "正在并发采集高德景点、酒店、餐饮与天气"
+      },
+      {
+        "id": "3",
+        "event": "stage",
+        "elapsed_ms": 1429.0,
+        "stage": "RESEARCHING",
+        "progress": 24,
+        "message": "资料采集完成，正在提纯候选池"
+      },
+      {
+        "id": "4",
+        "event": "stage",
+        "elapsed_ms": 1682.9,
+        "stage": "PLANNING",
+        "progress": 30,
+        "message": "正在选择景点并排布每天路线"
+      },
+      {
+        "id": "5",
+        "event": "stage",
+        "elapsed_ms": 9814.5,
+        "stage": "VALIDATING",
+        "progress": 52,
+        "message": "正在做确定性校验"
+      },
+      {
+        "id": "6",
+        "event": "stage",
+        "elapsed_ms": 13169.4,
+        "stage": "VALIDATING",
+        "progress": 58,
+        "message": "确定性校验完成"
+      },
+      {
+        "id": "7",
+        "event": "stage",
+        "elapsed_ms": 13169.5,
+        "stage": "REVIEWING",
+        "progress": 62,
+        "message": "AI 正在独立审核路线"
+      },
+      {
+        "id": "8",
+        "event": "stage",
+        "elapsed_ms": 18826.5,
+        "stage": "REVIEWING",
+        "progress": 70,
+        "message": "审核完成：79 分"
+      },
+      {
+        "id": "9",
+        "event": "stage",
+        "elapsed_ms": 18826.8,
+        "stage": "REPAIRING",
+        "progress": 76,
+        "message": "第 1 轮修复"
+      },
+      {
+        "id": "10",
+        "event": "stage",
+        "elapsed_ms": 30410.0,
+        "stage": "REPAIRING",
+        "progress": 80,
+        "message": "修复完成：83 分"
+      },
+      {
+        "id": "11",
+        "event": "stage",
+        "elapsed_ms": 30410.7,
+        "stage": "ASSEMBLING",
+        "progress": 92,
+        "message": "正在回填真实数据与预算"
+      },
+      {
+        "id": "12",
+        "event": "stage",
+        "elapsed_ms": 33781.2,
+        "stage": "COMPLETED",
+        "progress": 100,
+        "message": "行程已生成"
+      },
+      {
+        "id": null,
+        "event": "done",
+        "elapsed_ms": 33781.5,
+        "stage": "COMPLETED",
+        "progress": null,
+        "message": null
+      }
+    ],
+    "poi_xiamen_before": 0,
+    "poi_xiamen_after": 11,
+    "plan_summary": {
+      "days": 2,
+      "attractions": 4,
+      "meals": 6,
+      "hotels": 2,
+      "estimated_total_cost": 1229,
+      "day_titles": [
+        "鼓浪屿风情与南普陀禅意",
+        "萌宠互动与海滨漫步"
+      ],
+      "day_attractions": [
+        [
+          "鼓浪屿风景名胜区",
+          "厦门市动物园"
+        ],
+        [
+          "南普陀寺",
+          "黄厝海滩"
+        ]
+      ]
+    },
+    "review": {
+      "overall_score": null,
+      "verdict": "pass",
+      "summary": "预算充裕但动线不合理，Day2晚间返程过远违背轻松需求，建议优化餐饮选址。",
+      "dimensions": {
+        "feasibility": 88,
+        "reasonableness": 84,
+        "time_fit": 70,
+        "budget_fit": 95,
+        "adaptation": 78
+      }
+    },
+    "analysis": {
+      "log_slice_path": "/Users/zhanshuihua/.gemini/antigravity/brain/180ebe1c-6dc3-42ae-82ab-c6bd818b25ae/scratch/case3_xiamen_cold_flash.log",
+      "log_line_count": 449,
+      "ai_calls": [
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 480,
+          "user_chars": 2079,
+          "resp_chars": 374,
+          "elapsed_ms": 2029
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1027,
+          "user_chars": 64,
+          "resp_chars": 52,
+          "elapsed_ms": 3167
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 179,
+          "user_chars": 41,
+          "resp_chars": 1090,
+          "elapsed_ms": 5597
+        },
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1442,
+          "user_chars": 3614,
+          "resp_chars": 1182,
+          "elapsed_ms": 5604
+        },
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 456,
+          "user_chars": 3960,
+          "resp_chars": 633,
+          "elapsed_ms": 3346
+        },
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1442,
+          "user_chars": 3621,
+          "resp_chars": 1193,
+          "elapsed_ms": 6292
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1027,
+          "user_chars": 37,
+          "resp_chars": 240,
+          "elapsed_ms": 3007
+        }
+      ],
+      "amap_counts": {
+        "search_v5_or_poi": 0,
+        "direction_or_route": 42,
+        "weather": 0,
+        "geocode": 0,
+        "open_meteo": 2,
+        "route_cache_saved_entries": 972,
+        "poi_read_through_sync": 0,
+        "live_web_cache_hit": 0,
+        "live_web_fetch": 0
+      },
+      "amap_lines_sample": [
+        "2026-12-14 05:42:52.508  INFO [] [     virtual-71] c.z.map.service.AmapMapContextService    : [AMap] 地理编码 city=厦门",
+        "2026-12-14 05:42:52.707 DEBUG [] [     virtual-71] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v3/geocode/geo status=200 attempt=1/3 elapsedMs=197 bodyLength=350",
+        "2026-12-14 05:42:52.712  INFO [] [     virtual-71] c.z.map.service.AmapMapContextService    : [AMap] 地理编码成功 city=厦门 adcode=350200 location=118.08891,24.479627",
+        "2026-12-14 05:42:52.714  INFO [] [     virtual-79] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=厦门 博物馆 美术馆 纪念馆 types=140100 limit=8 page=1",
+        "2026-12-14 05:42:52.714  INFO [] [     virtual-78] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=厦门 热门景点 风景名胜 types=110000 limit=18 page=1",
+        "2026-12-14 05:42:52.714  INFO [] [     virtual-83] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=厦门 特色美食 餐厅 types=050000 limit=18 page=1",
+        "2026-12-14 05:42:52.714 DEBUG [] [     virtual-78] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=120",
+        "2026-12-14 05:42:52.714 DEBUG [] [     virtual-83] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=240",
+        "2026-12-14 05:42:52.715  INFO [] [     virtual-82] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=厦门 全季酒店 types=100100 limit=5 page=1",
+        "2026-12-14 05:42:52.715 DEBUG [] [     virtual-82] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=359",
+        "2026-12-14 05:42:52.881 DEBUG [] [     virtual-79] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=167 bodyLength=67",
+        "2026-12-14 05:42:52.881  INFO [] [     virtual-79] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=厦门 博物馆 美术馆 纪念馆 types=140100 resultCount=0",
+        "2026-12-14 05:42:53.127  INFO [] [     virtual-69] c.z.map.service.HolidayCalendarService   : [Holiday] 已在线同步 2026 年中国节假日日历 count=39",
+        "2026-12-14 05:42:53.132 DEBUG [] [     virtual-78] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=292 bodyLength=13746",
+        "2026-12-14 05:42:53.134  INFO [] [     virtual-78] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=厦门 热门景点 风景名胜 types=110000 resultCount=18",
+        "2026-12-14 05:42:53.262 DEBUG [] [     virtual-82] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=183 bodyLength=3449",
+        "2026-12-14 05:42:53.263  INFO [] [     virtual-82] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=厦门 全季酒店 types=100100 resultCount=5",
+        "2026-12-14 05:42:53.264  INFO [] [     virtual-82] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=厦门 亚朵酒店 types=100100 limit=5 page=1",
+        "2026-12-14 05:42:53.309 DEBUG [] [     virtual-83] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=349 bodyLength=16997",
+        "2026-12-14 05:42:53.310  INFO [] [     virtual-83] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=厦门 特色美食 餐厅 types=050000 resultCount=18",
+        "2026-12-14 05:42:53.425 DEBUG [] [     virtual-82] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=161 bodyLength=3390",
+        "2026-12-14 05:42:53.425  INFO [] [     virtual-82] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=厦门 亚朵酒店 types=100100 resultCount=5",
+        "2026-12-14 05:42:53.764  INFO [] [     virtual-81] c.z.map.service.AmapMapContextService    : [AMap] 天气查询 city=厦门 cityCode=350200",
+        "2026-12-14 05:42:53.911 DEBUG [] [     virtual-81] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v3/weather/weatherInfo status=200 attempt=1/3 elapsedMs=146 bodyLength=1031",
+        "2026-12-14 05:42:53.912  INFO [] [     virtual-81] c.z.map.service.AmapMapContextService    : [AMap] 天气查询完成 city=厦门 forecastDays=4",
+        "2026-12-14 05:42:53.913  INFO [] [     virtual-81] c.z.m.service.WeatherAggregationService  : [Weather] 多源天气聚合完成 city=厦门 targetWindow=2026-12-20..2026-12-21 totalDays=16 sources=[amap, open-meteo]",
+        "2026-12-14 05:42:53.914  INFO [] [     virtual-64] c.zkry.trip.service.TripResearchService  : [Research] 并发资料采集完成 taskId=311394a09455 mapCities=1 elapsedMs=1407 summary=已采集 1 个城市（景点 18、酒店 10、餐饮 18，纯高德实时数据），耗时 1406ms。",
+        "2026-12-14 05:42:56.278  INFO [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 搜索 city=厦门 center=118.076854,24.454926 radius=600 types=050000 keywords=早餐",
+        "2026-12-14 05:42:56.425 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/around status=200 attempt=1/3 elapsedMs=147 bodyLength=4779",
+        "2026-12-14 05:42:56.426  INFO [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 完成 city=厦门 resultCount=6",
+        "2026-12-14 05:42:56.426  INFO [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 搜索 city=厦门 center=118.076854,24.454926 radius=600 types=050000 keywords=早茶",
+        "2026-12-14 05:42:56.562 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/around status=200 attempt=1/3 elapsedMs=135 bodyLength=2299",
+        "2026-12-14 05:42:56.563  INFO [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 完成 city=厦门 resultCount=3",
+        "2026-12-14 05:42:56.565  INFO [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 搜索 city=厦门 center=118.022315,24.515358 radius=1800 types=050000 keywords=餐厅",
+        "2026-12-14 05:42:56.675 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/around status=200 attempt=1/3 elapsedMs=110 bodyLength=2643",
+        "2026-12-14 05:42:56.676  INFO [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 完成 city=厦门 resultCount=6",
+        "2026-12-14 05:42:56.682 DEBUG [] [    virtual-110] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:42:56.682 DEBUG [] [    virtual-109] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:42:56.682 DEBUG [] [    virtual-110] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=233",
+        "2026-12-14 05:42:56.682 DEBUG [] [    virtual-109] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=583",
+        "2026-12-14 05:42:57.058 DEBUG [] [    virtual-110] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=138 bodyLength=11617",
+        "2026-12-14 05:42:57.059 DEBUG [] [    virtual-110] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.067,24.4447 destination=118.0971,24.4426 leg=TravelLeg[durationMinutes=67, distanceMeters=6065, walkingMeters=1802, transfers=1, source=amap, costYuan=9, summary=厦鼓市民专线 → 2路]",
+        "2026-12-14 05:42:57.062 DEBUG [] [    virtual-114] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:42:57.062 DEBUG [] [    virtual-114] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=553",
+        "2026-12-14 05:42:57.380 DEBUG [] [    virtual-109] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=110 bodyLength=4013",
+        "2026-12-14 05:42:57.381 DEBUG [] [    virtual-109] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0769,24.4549 destination=118.067,24.4447 leg=TravelLeg[durationMinutes=39, distanceMeters=2427, walkingMeters=1457, transfers=0, source=amap, costYuan=8, summary=厦鼓市民专线]",
+        "2026-12-14 05:42:57.381 DEBUG [] [    virtual-112] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:42:57.382 DEBUG [] [    virtual-112] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=583",
+        "2026-12-14 05:42:57.751 DEBUG [] [    virtual-114] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=131 bodyLength=3081",
+        "2026-12-14 05:42:57.752 DEBUG [] [    virtual-114] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0917,24.4605 destination=118.0769,24.4549 leg=TravelLeg[durationMinutes=22, distanceMeters=2384, walkingMeters=416, transfers=0, source=amap, costYuan=1, summary=4路]",
+        "2026-12-14 05:42:57.752 DEBUG [] [    virtual-111] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:42:57.752 DEBUG [] [    virtual-111] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=563",
+        "2026-12-14 05:42:58.151 DEBUG [] [    virtual-112] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=182 bodyLength=9103",
+        "2026-12-14 05:42:58.151 DEBUG [] [    virtual-112] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0769,24.4549 destination=118.0223,24.5154 leg=TravelLeg[durationMinutes=63, distanceMeters=14519, walkingMeters=813, transfers=1, source=amap, costYuan=2, summary=4路 → 958路]",
+        "2026-12-14 05:42:58.152 DEBUG [] [    virtual-113] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:42:58.152 DEBUG [] [    virtual-113] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=513",
+        "2026-12-14 05:42:58.469 DEBUG [] [    virtual-111] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=148 bodyLength=5538",
+        "2026-12-14 05:42:58.470 DEBUG [] [    virtual-111] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0971,24.4426 destination=118.0769,24.4549 leg=TravelLeg[durationMinutes=42, distanceMeters=5362, walkingMeters=1086, transfers=0, source=amap, costYuan=1, summary=45路]",
+        "2026-12-14 05:42:58.871 DEBUG [] [    virtual-113] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=201 bodyLength=7408",
+        "2026-12-14 05:42:58.872 DEBUG [] [    virtual-113] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0223,24.5154 destination=118.0917,24.4605 leg=TravelLeg[durationMinutes=57, distanceMeters=15019, walkingMeters=813, transfers=1, source=amap, costYuan=2, summary=958路 → 87路]",
+        "2026-12-14 05:42:58.872 DEBUG [] [    virtual-107] c.z.planning.support.RouteTimeService    : [PlanV2][RouteTime] 日内路段预热 attempted=6 mode=transit",
+        "2026-12-14 05:43:02.301 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:43:02.465 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=164 bodyLength=13750",
+        "2026-12-14 05:43:02.466 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.06702,24.444695 destination=118.022315,24.515358 leg=TravelLeg[durationMinutes=88, distanceMeters=15750, walkingMeters=1793, transfers=2, source=amap, costYuan=10, summary=厦鼓市民专线 → 139路 → 958路]",
+        "2026-12-14 05:43:02.467 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:43:02.467 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=184",
+        "2026-12-14 05:43:02.793 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=140 bodyLength=9887",
+        "2026-12-14 05:43:02.794 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.076854,24.454926 destination=118.097143,24.442641 leg=TravelLeg[durationMinutes=49, distanceMeters=4807, walkingMeters=1900, transfers=1, source=amap, costYuan=3, summary=地铁1号线 → 87路]",
+        "2026-12-14 05:43:02.794 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:43:02.794 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=207",
+        "2026-12-14 05:43:03.159 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=154 bodyLength=10921",
+        "2026-12-14 05:43:03.160 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.097143,24.442641 destination=118.091659,24.460466 leg=TravelLeg[durationMinutes=42, distanceMeters=3974, walkingMeters=1303, transfers=0, source=amap, costYuan=1, summary=87路]",
+        "2026-12-14 05:43:03.163 DEBUG [] [    virtual-118] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:43:03.163 DEBUG [] [    virtual-118] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=188",
+        "2026-12-14 05:43:03.554 DEBUG [] [    virtual-118] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=200 bodyLength=9729",
+        "2026-12-14 05:43:03.555 DEBUG [] [    virtual-118] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0223,24.5154 destination=118.0769,24.4549 leg=TravelLeg[durationMinutes=55, distanceMeters=13661, walkingMeters=1246, transfers=1, source=amap, costYuan=2, summary=958路 → 954路]",
+        "2026-12-14 05:43:03.565 DEBUG [] [    virtual-118] c.z.planning.support.RouteTimeService    : [PlanV2][RouteTime] 缓存落盘 entries=962",
+        "2026-12-14 05:43:03.566 DEBUG [] [     virtual-61] c.z.planning.support.RouteTimeService    : [PlanV2][RouteTime] 日内路段预热 attempted=6 mode=transit",
+        "2026-12-14 05:43:03.566 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:43:03.566 DEBUG [] [     virtual-61] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=135"
+      ],
+      "new_traces": [
+        {
+          "file": "20261214-054256-265_plan-v2-skeleton_trip-route-planner-v2-agent.md",
+          "chars": 3197
+        },
+        {
+          "file": "20261214-054311-290_plan-v2-review_trip-quality-review-v2-agent.md",
+          "chars": 6501
+        },
+        {
+          "file": "20261214-054314-669_plan-v2-repair_trip-route-repair-agent.md",
+          "chars": 5307
+        },
+        {
+          "file": "20261214-054322-883_plan-v2-review_trip-quality-review-v2-agent.md",
+          "chars": 6519
+        }
+      ]
+    },
+    "precise_audit": {
+      "amap_paths": {
+        "/v3/geocode/geo": 1,
+        "/v5/place/text": 5,
+        "/v3/weather/weatherInfo": 1,
+        "/v5/place/around": 6,
+        "/v5/direction/transit/integrated": 21
+      },
+      "amap_search": 11,
+      "amap_weather": 1,
+      "amap_lbs": 22,
+      "amap_overage_equiv_cny": 0.102,
+      "llm_by_model": {
+        "qwen3.8-flash": {
+          "calls": 7,
+          "in_chars": 19469,
+          "out_chars": 4764,
+          "elapsed_ms": 29042,
+          "est_in_tokens": 12979,
+          "est_out_tokens": 3176,
+          "est_cost_cny": 0.00895
+        }
+      },
+      "llm_total_in_tokens": 12979,
+      "llm_total_out_tokens": 3176,
+      "llm_est_cost_cny": 0.00895,
+      "llm_all_max_equiv_cny": 0.06421,
+      "reviews": [
+        {
+          "score": 79,
+          "obj": 88,
+          "ai_raw": 78,
+          "verdict": "needs_repair",
+          "issues": 3,
+          "elapsed_ms": 5657
+        },
+        {
+          "score": 83,
+          "obj": 93,
+          "ai_raw": 78,
+          "verdict": "pass",
+          "issues": 3,
+          "elapsed_ms": 6313
+        }
+      ]
+    }
+  },
+  "case4_xiamen_hot_flash": {
+    "case_key": "case4_xiamen_hot_flash",
+    "model": "qwen3.8-flash",
+    "job_id": "175b051a7c3a",
+    "saved_trip_id": "2132230143604494337",
+    "status": "completed",
+    "stage": "COMPLETED",
+    "submit_ms": 2.8,
+    "sse_ttfb_ms": 500.9,
+    "total_ms": 48852.4,
+    "sse_headers": {
+      "content_type": "text/event-stream",
+      "cache_control": "no-cache, no-transform",
+      "x_accel_buffering": "no"
+    },
+    "sse_event_count": 13,
+    "sse_pings": 4,
+    "sse_stages": [
+      {
+        "id": "1",
+        "event": "stage",
+        "elapsed_ms": 2275.6,
+        "stage": "RESEARCHING",
+        "progress": 8,
+        "message": "正在解析需求与城市定位"
+      },
+      {
+        "id": "2",
+        "event": "stage",
+        "elapsed_ms": 2276.0,
+        "stage": "RESEARCHING",
+        "progress": 14,
+        "message": "正在并发采集高德景点、酒店、餐饮与天气"
+      },
+      {
+        "id": "3",
+        "event": "stage",
+        "elapsed_ms": 11302.1,
+        "stage": "RESEARCHING",
+        "progress": 24,
+        "message": "资料采集完成，正在提纯候选池"
+      },
+      {
+        "id": "4",
+        "event": "stage",
+        "elapsed_ms": 11323.6,
+        "stage": "PLANNING",
+        "progress": 30,
+        "message": "正在选择景点并排布每天路线"
+      },
+      {
+        "id": "5",
+        "event": "stage",
+        "elapsed_ms": 19285.1,
+        "stage": "VALIDATING",
+        "progress": 52,
+        "message": "正在做确定性校验"
+      },
+      {
+        "id": "6",
+        "event": "stage",
+        "elapsed_ms": 27186.9,
+        "stage": "VALIDATING",
+        "progress": 58,
+        "message": "确定性校验完成"
+      },
+      {
+        "id": "7",
+        "event": "stage",
+        "elapsed_ms": 27187.0,
+        "stage": "REVIEWING",
+        "progress": 62,
+        "message": "AI 正在独立审核路线"
+      },
+      {
+        "id": "8",
+        "event": "stage",
+        "elapsed_ms": 33812.8,
+        "stage": "REVIEWING",
+        "progress": 70,
+        "message": "审核完成：59 分"
+      },
+      {
+        "id": "9",
+        "event": "stage",
+        "elapsed_ms": 33812.9,
+        "stage": "REPAIRING",
+        "progress": 76,
+        "message": "第 1 轮修复"
+      },
+      {
+        "id": "10",
+        "event": "stage",
+        "elapsed_ms": 45784.4,
+        "stage": "REPAIRING",
+        "progress": 80,
+        "message": "修复完成：80 分"
+      },
+      {
+        "id": "11",
+        "event": "stage",
+        "elapsed_ms": 46076.0,
+        "stage": "ASSEMBLING",
+        "progress": 92,
+        "message": "正在回填真实数据与预算"
+      },
+      {
+        "id": "12",
+        "event": "stage",
+        "elapsed_ms": 48852.2,
+        "stage": "COMPLETED",
+        "progress": 100,
+        "message": "行程已生成"
+      },
+      {
+        "id": null,
+        "event": "done",
+        "elapsed_ms": 48852.3,
+        "stage": "COMPLETED",
+        "progress": null,
+        "message": null
+      }
+    ],
+    "poi_xiamen_before": 11,
+    "poi_xiamen_after": 28,
+    "plan_summary": {
+      "days": 2,
+      "attractions": 6,
+      "meals": 6,
+      "hotels": 2,
+      "estimated_total_cost": 1552,
+      "day_titles": [
+        "鼓浪屿与南普陀经典及白城海景",
+        "集美十里长堤与五缘湾游艇体验"
+      ],
+      "day_attractions": [
+        [
+          "鼓浪屿风景名胜区",
+          "白城沙滩",
+          "南普陀寺"
+        ],
+        [
+          "十里长堤",
+          "海钓船(国际游艇汇店)",
+          "好食来大排档(34年美食航标店)"
+        ]
+      ]
+    },
+    "review": {
+      "overall_score": null,
+      "verdict": "pass",
+      "summary": "预算控制优秀，但Day2住宿选址导致严重跨区通勤，效率低下；Day1动线合理但需注意南普陀后山开放时间。",
+      "dimensions": {
+        "feasibility": 88,
+        "reasonableness": 67,
+        "time_fit": 75,
+        "budget_fit": 95,
+        "adaptation": 78
+      }
+    },
+    "analysis": {
+      "log_slice_path": "/Users/zhanshuihua/.gemini/antigravity/brain/180ebe1c-6dc3-42ae-82ab-c6bd818b25ae/scratch/case4_xiamen_hot_flash.log",
+      "log_line_count": 734,
+      "ai_calls": [
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 630,
+          "user_chars": 2367,
+          "resp_chars": 803,
+          "elapsed_ms": 2252
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 673,
+          "user_chars": 98,
+          "resp_chars": 1093,
+          "elapsed_ms": 5836
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 673,
+          "user_chars": 98,
+          "resp_chars": 1120,
+          "elapsed_ms": 6460
+        },
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 480,
+          "user_chars": 2423,
+          "resp_chars": 450,
+          "elapsed_ms": 2230
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1027,
+          "user_chars": 62,
+          "resp_chars": 1128,
+          "elapsed_ms": 5500
+        },
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1442,
+          "user_chars": 3942,
+          "resp_chars": 1703,
+          "elapsed_ms": 6605
+        },
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 456,
+          "user_chars": 4971,
+          "resp_chars": 600,
+          "elapsed_ms": 3865
+        },
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1442,
+          "user_chars": 3638,
+          "resp_chars": 1300,
+          "elapsed_ms": 6795
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1027,
+          "user_chars": 37,
+          "resp_chars": 240,
+          "elapsed_ms": 2561
+        }
+      ],
+      "amap_counts": {
+        "search_v5_or_poi": 0,
+        "direction_or_route": 62,
+        "weather": 0,
+        "geocode": 0,
+        "open_meteo": 2,
+        "route_cache_saved_entries": 1000,
+        "poi_read_through_sync": 0,
+        "live_web_cache_hit": 0,
+        "live_web_fetch": 0
+      },
+      "amap_lines_sample": [
+        "2026-12-14 05:43:29.225 DEBUG [] [    virtual-145] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:43:29.225 DEBUG [] [    virtual-148] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 博物馆 美术馆 纪念馆 types=140100 page=1 count=0",
+        "2026-12-14 05:43:29.225 DEBUG [] [    virtual-152] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 特色美食 餐厅 types=050000 page=1 count=18",
+        "2026-12-14 05:43:29.225 DEBUG [] [    virtual-147] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 热门景点 风景名胜 types=110000 page=1 count=18",
+        "2026-12-14 05:43:29.225 DEBUG [] [    virtual-151] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 全季酒店 types=100100 page=1 count=5",
+        "2026-12-14 05:43:29.225 DEBUG [] [    virtual-151] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 亚朵酒店 types=100100 page=1 count=5",
+        "2026-12-14 05:43:29.225  INFO [] [    virtual-156] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=厦门 美食 types=050000 limit=6 page=1",
+        "2026-12-14 05:43:29.225  INFO [] [    virtual-159] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=厦门 海边 types=110200 limit=6 page=1",
+        "2026-12-14 05:43:29.225  INFO [] [    virtual-157] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=厦门 餐厅 types=050000 limit=6 page=1",
+        "2026-12-14 05:43:29.225  INFO [] [    virtual-160] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=厦门 海景 types=110200 limit=6 page=1",
+        "2026-12-14 05:43:29.226 DEBUG [] [    virtual-159] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=120",
+        "2026-12-14 05:43:29.226 DEBUG [] [    virtual-157] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=240",
+        "2026-12-14 05:43:29.226 DEBUG [] [    virtual-160] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=360",
+        "2026-12-14 05:43:29.418 DEBUG [] [    virtual-156] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=192 bodyLength=5242",
+        "2026-12-14 05:43:29.419  INFO [] [    virtual-156] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=厦门 美食 types=050000 resultCount=6",
+        "2026-12-14 05:43:29.459 DEBUG [] [    virtual-150] c.z.map.service.AmapMapContextService    : [AMap] 天气查询命中缓存 city=厦门 cityCode=350200 count=4",
+        "2026-12-14 05:43:29.460  INFO [] [    virtual-150] c.z.m.service.WeatherAggregationService  : [Weather] 多源天气聚合完成 city=厦门 targetWindow=2026-12-20..2026-12-21 totalDays=16 sources=[amap, open-meteo]",
+        "2026-12-14 05:43:29.520 DEBUG [] [    virtual-159] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=169 bodyLength=4736",
+        "2026-12-14 05:43:29.520  INFO [] [    virtual-159] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=厦门 海边 types=110200 resultCount=6",
+        "2026-12-14 05:43:29.666 DEBUG [] [    virtual-160] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=79 bodyLength=71",
+        "2026-12-14 05:43:29.667  WARN [] [    virtual-160] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/text infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=1/3 retryDelayMs=1000",
+        "2026-12-14 05:43:29.687 DEBUG [] [    virtual-157] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=220 bodyLength=5617",
+        "2026-12-14 05:43:29.688  INFO [] [    virtual-157] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=厦门 餐厅 types=050000 resultCount=6",
+        "2026-12-14 05:43:30.852 DEBUG [] [    virtual-160] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=2/3 elapsedMs=180 bodyLength=4559",
+        "2026-12-14 05:43:30.853  INFO [] [    virtual-160] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=厦门 海景 types=110200 resultCount=6",
+        "2026-12-14 05:43:35.082  INFO [] [    virtual-162] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=迦兰·泰式料理(世茂Emall海景店) types=050000 limit=3 page=1",
+        "2026-12-14 05:43:35.082  INFO [] [    virtual-163] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=山遇海·闽南海景火锅(海上世界店) types=050000 limit=3 page=1",
+        "2026-12-14 05:43:35.082  INFO [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=无味舒食(环岛南路店) types=050000 limit=3 page=1",
+        "2026-12-14 05:43:35.082  INFO [] [    virtual-166] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=海钓船海鲜海景餐厅(五缘湾店) types=050000 limit=3 page=1",
+        "2026-12-14 05:43:35.082  INFO [] [    virtual-165] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=戴师傅海鲜大排档(八市店) types=050000 limit=3 page=1",
+        "2026-12-14 05:43:35.082 DEBUG [] [    virtual-163] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=120",
+        "2026-12-14 05:43:35.082 DEBUG [] [    virtual-165] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=240",
+        "2026-12-14 05:43:35.082 DEBUG [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=480",
+        "2026-12-14 05:43:35.082 DEBUG [] [    virtual-166] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=360",
+        "2026-12-14 05:43:35.232 DEBUG [] [    virtual-162] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=150 bodyLength=970",
+        "2026-12-14 05:43:35.232  INFO [] [    virtual-162] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=迦兰·泰式料理(世茂Emall海景店) types=050000 resultCount=1",
+        "2026-12-14 05:43:35.404 DEBUG [] [    virtual-163] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=198 bodyLength=2521",
+        "2026-12-14 05:43:35.404  INFO [] [    virtual-163] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=山遇海·闽南海景火锅(海上世界店) types=050000 resultCount=3",
+        "2026-12-14 05:43:35.451 DEBUG [] [    virtual-165] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=123 bodyLength=723",
+        "2026-12-14 05:43:35.451  INFO [] [    virtual-165] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=戴师傅海鲜大排档(八市店) types=050000 resultCount=1",
+        "2026-12-14 05:43:35.521 DEBUG [] [    virtual-166] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=74 bodyLength=71",
+        "2026-12-14 05:43:35.522  WARN [] [    virtual-166] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/text infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=1/3 retryDelayMs=1000",
+        "2026-12-14 05:43:35.654 DEBUG [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=86 bodyLength=71",
+        "2026-12-14 05:43:35.655  WARN [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/text infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=1/3 retryDelayMs=1000",
+        "2026-12-14 05:43:35.705  INFO [] [    virtual-167] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=环岛路（黄厝海滩段） types=110200 limit=3 page=1",
+        "2026-12-14 05:43:35.705  INFO [] [    virtual-171] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=十里长堤 types=110200 limit=3 page=1",
+        "2026-12-14 05:43:35.705  INFO [] [    virtual-168] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=沙坡尾艺术西区 types=110200 limit=3 page=1",
+        "2026-12-14 05:43:35.705  INFO [] [    virtual-170] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=鼓浪屿（大德记浴场） types=110200 limit=3 page=1",
+        "2026-12-14 05:43:35.705  INFO [] [    virtual-169] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=白城沙滩 types=110200 limit=3 page=1",
+        "2026-12-14 05:43:35.705 DEBUG [] [    virtual-170] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=360",
+        "2026-12-14 05:43:35.705 DEBUG [] [    virtual-171] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=120",
+        "2026-12-14 05:43:35.705 DEBUG [] [    virtual-168] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=240",
+        "2026-12-14 05:43:35.705 DEBUG [] [    virtual-169] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=1 waitMs=480",
+        "2026-12-14 05:43:35.783 DEBUG [] [    virtual-167] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=78 bodyLength=71",
+        "2026-12-14 05:43:35.784  WARN [] [    virtual-167] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/text infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=1/3 retryDelayMs=1000",
+        "2026-12-14 05:43:35.914 DEBUG [] [    virtual-171] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=85 bodyLength=71",
+        "2026-12-14 05:43:35.915  WARN [] [    virtual-171] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/text infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=1/3 retryDelayMs=1000",
+        "2026-12-14 05:43:36.081 DEBUG [] [    virtual-168] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=133 bodyLength=2236",
+        "2026-12-14 05:43:36.081  INFO [] [    virtual-168] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=沙坡尾艺术西区 types=110200 resultCount=3",
+        "2026-12-14 05:43:36.208 DEBUG [] [    virtual-170] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=138 bodyLength=2302",
+        "2026-12-14 05:43:36.209  INFO [] [    virtual-170] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=鼓浪屿（大德记浴场） types=110200 resultCount=3",
+        "2026-12-14 05:43:36.325 DEBUG [] [    virtual-169] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=138 bodyLength=2256",
+        "2026-12-14 05:43:36.326  INFO [] [    virtual-169] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=白城沙滩 types=110200 resultCount=3",
+        "2026-12-14 05:43:36.608 DEBUG [] [    virtual-166] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=2/3 elapsedMs=81 bodyLength=71",
+        "2026-12-14 05:43:36.608  WARN [] [    virtual-166] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/text infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=2/3 retryDelayMs=1000",
+        "2026-12-14 05:43:36.740 DEBUG [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=2/3 elapsedMs=81 bodyLength=71",
+        "2026-12-14 05:43:36.741  WARN [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/text infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=2/3 retryDelayMs=1000",
+        "2026-12-14 05:43:36.873 DEBUG [] [    virtual-167] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=2/3 elapsedMs=86 bodyLength=71",
+        "2026-12-14 05:43:36.873  WARN [] [    virtual-167] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/text infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=2/3 retryDelayMs=1000",
+        "2026-12-14 05:43:36.992 DEBUG [] [    virtual-171] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=2/3 elapsedMs=76 bodyLength=71",
+        "2026-12-14 05:43:36.992  WARN [] [    virtual-171] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/text infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=2/3 retryDelayMs=1000",
+        "2026-12-14 05:43:37.737 DEBUG [] [    virtual-166] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=3/3 elapsedMs=128 bodyLength=1038",
+        "2026-12-14 05:43:37.737  INFO [] [    virtual-166] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=海钓船海鲜海景餐厅(五缘湾店) types=050000 resultCount=1",
+        "2026-12-14 05:43:37.868 DEBUG [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=3/3 elapsedMs=122 bodyLength=67",
+        "2026-12-14 05:43:37.868  INFO [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=无味舒食(环岛南路店) types=050000 resultCount=0",
+        "2026-12-14 05:43:37.868  INFO [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索 city=厦门 keywords=无味舒食(环岛南路店) types=- limit=3 page=1",
+        "2026-12-14 05:43:37.878 DEBUG [] [    virtual-167] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=3 waitMs=110",
+        "2026-12-14 05:43:37.992 DEBUG [] [    virtual-171] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/place/text attempt=3 waitMs=116",
+        "2026-12-14 05:43:37.995 DEBUG [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/text status=200 attempt=1/3 elapsedMs=126 bodyLength=67",
+        "2026-12-14 05:43:37.995  INFO [] [    virtual-164] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索完成 city=厦门 keywords=无味舒食(环岛南路店) types=- resultCount=0"
+      ],
+      "new_traces": [
+        {
+          "file": "20261214-054329-212_intent-compiler_guide-extraction-agent.md",
+          "chars": 4058
+        },
+        {
+          "file": "20261214-054340-516_plan-v2-skeleton_trip-route-planner-v2-agent.md",
+          "chars": 3614
+        },
+        {
+          "file": "20261214-054400-751_plan-v2-review_trip-quality-review-v2-agent.md",
+          "chars": 7350
+        },
+        {
+          "file": "20261214-054404-633_plan-v2-repair_trip-route-repair-agent.md",
+          "chars": 6285
+        },
+        {
+          "file": "20261214-054412-725_plan-v2-review_trip-quality-review-v2-agent.md",
+          "chars": 6643
+        }
+      ]
+    },
+    "precise_audit": {
+      "amap_paths": {
+        "/v5/place/text": 24,
+        "/v5/place/around": 3,
+        "/v5/direction/transit/integrated": 32
+      },
+      "amap_search": 27,
+      "amap_weather": 0,
+      "amap_lbs": 32,
+      "amap_overage_equiv_cny": 0.177,
+      "llm_by_model": {
+        "qwen3.8-flash": {
+          "calls": 9,
+          "in_chars": 25486,
+          "out_chars": 8437,
+          "elapsed_ms": 42104,
+          "est_in_tokens": 16991,
+          "est_out_tokens": 5625,
+          "est_cost_cny": 0.01465
+        }
+      },
+      "llm_total_in_tokens": 16991,
+      "llm_total_out_tokens": 5625,
+      "llm_est_cost_cny": 0.01465,
+      "llm_all_max_equiv_cny": 0.09873,
+      "reviews": [
+        {
+          "score": 59,
+          "obj": 68,
+          "ai_raw": 45,
+          "verdict": "fail",
+          "issues": 5,
+          "elapsed_ms": 6626
+        },
+        {
+          "score": 80,
+          "obj": 88,
+          "ai_raw": 78,
+          "verdict": "pass",
+          "issues": 3,
+          "elapsed_ms": 6812
+        }
+      ]
+    }
+  },
+  "case4b_xiamen_hot_max": {
+    "case_key": "case4b_xiamen_hot_max",
+    "model": "qwen4-max",
+    "job_id": "f8f84f8a22a7",
+    "saved_trip_id": "2132230348211032065",
+    "status": "completed",
+    "stage": "COMPLETED",
+    "submit_ms": 2.8,
+    "sse_ttfb_ms": 2362.7,
+    "total_ms": 39726.2,
+    "sse_headers": {
+      "content_type": "text/event-stream",
+      "cache_control": "no-cache, no-transform",
+      "x_accel_buffering": "no"
+    },
+    "sse_event_count": 13,
+    "sse_pings": 3,
+    "sse_stages": [
+      {
+        "id": "1",
+        "event": "stage",
+        "elapsed_ms": 2362.7,
+        "stage": "RESEARCHING",
+        "progress": 8,
+        "message": "正在解析需求与城市定位"
+      },
+      {
+        "id": "2",
+        "event": "stage",
+        "elapsed_ms": 2362.7,
+        "stage": "RESEARCHING",
+        "progress": 14,
+        "message": "正在并发采集高德景点、酒店、餐饮与天气"
+      },
+      {
+        "id": "3",
+        "event": "stage",
+        "elapsed_ms": 2602.1,
+        "stage": "RESEARCHING",
+        "progress": 24,
+        "message": "资料采集完成，正在提纯候选池"
+      },
+      {
+        "id": "4",
+        "event": "stage",
+        "elapsed_ms": 2614.8,
+        "stage": "PLANNING",
+        "progress": 30,
+        "message": "正在选择景点并排布每天路线"
+      },
+      {
+        "id": "5",
+        "event": "stage",
+        "elapsed_ms": 11116.0,
+        "stage": "VALIDATING",
+        "progress": 52,
+        "message": "正在做确定性校验"
+      },
+      {
+        "id": "6",
+        "event": "stage",
+        "elapsed_ms": 14860.5,
+        "stage": "VALIDATING",
+        "progress": 58,
+        "message": "确定性校验完成"
+      },
+      {
+        "id": "7",
+        "event": "stage",
+        "elapsed_ms": 14860.5,
+        "stage": "REVIEWING",
+        "progress": 62,
+        "message": "AI 正在独立审核路线"
+      },
+      {
+        "id": "8",
+        "event": "stage",
+        "elapsed_ms": 21231.3,
+        "stage": "REVIEWING",
+        "progress": 70,
+        "message": "审核完成：78 分"
+      },
+      {
+        "id": "9",
+        "event": "stage",
+        "elapsed_ms": 21231.3,
+        "stage": "REPAIRING",
+        "progress": 76,
+        "message": "第 1 轮修复"
+      },
+      {
+        "id": "10",
+        "event": "stage",
+        "elapsed_ms": 36014.3,
+        "stage": "REPAIRING",
+        "progress": 80,
+        "message": "修复完成：70 分"
+      },
+      {
+        "id": "11",
+        "event": "stage",
+        "elapsed_ms": 36528.0,
+        "stage": "ASSEMBLING",
+        "progress": 92,
+        "message": "正在回填真实数据与预算"
+      },
+      {
+        "id": "12",
+        "event": "stage",
+        "elapsed_ms": 39726.0,
+        "stage": "COMPLETED",
+        "progress": 100,
+        "message": "行程已生成"
+      },
+      {
+        "id": null,
+        "event": "done",
+        "elapsed_ms": 39726.1,
+        "stage": "COMPLETED",
+        "progress": null,
+        "message": null
+      }
+    ],
+    "poi_xiamen_before": 28,
+    "poi_xiamen_after": 36,
+    "plan_summary": {
+      "days": 2,
+      "attractions": 7,
+      "meals": 6,
+      "hotels": 2,
+      "estimated_total_cost": 1708,
+      "day_titles": [
+        "㠭烎台式红·好食来大",
+        "十里长堤·锦上添花好"
+      ],
+      "day_attractions": [
+        [
+          "㠭烎台式红烧牛肉面(滨北建兴路店)",
+          "好食来大排档(34年美食航标店)",
+          "南普陀寺"
+        ],
+        [
+          "十里长堤",
+          "集美沙滩",
+          "海钓船(国际游艇汇店)",
+          "醉壹号海鲜大排档·老厦门特色菜(厦门美食地标店)"
+        ]
+      ]
+    },
+    "review": {
+      "overall_score": null,
+      "verdict": "needs_repair",
+      "summary": "预算控制优秀，但动线效率低且存在开放时间冲突。Day1南普陀时段不合理，Day2跨区通勤过重导致超时，需优化路线顺序。",
+      "dimensions": {
+        "feasibility": 88,
+        "reasonableness": 70,
+        "time_fit": 65,
+        "budget_fit": 95,
+        "adaptation": 78
+      }
+    },
+    "analysis": {
+      "log_slice_path": "/Users/zhanshuihua/.gemini/antigravity/brain/180ebe1c-6dc3-42ae-82ab-c6bd818b25ae/scratch/case4b_xiamen_hot_max.log",
+      "log_line_count": 600,
+      "ai_calls": [
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 630,
+          "user_chars": 2367,
+          "resp_chars": 803,
+          "elapsed_ms": 2346
+        },
+        {
+          "kind": "chat",
+          "model": "qwen4-max",
+          "sys_chars": 480,
+          "user_chars": 2397,
+          "resp_chars": 301,
+          "elapsed_ms": 2775
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1027,
+          "user_chars": 49,
+          "resp_chars": 55,
+          "elapsed_ms": 2555
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 179,
+          "user_chars": 44,
+          "resp_chars": 510,
+          "elapsed_ms": 4005
+        },
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1442,
+          "user_chars": 3795,
+          "resp_chars": 1372,
+          "elapsed_ms": 6357
+        },
+        {
+          "kind": "chat",
+          "model": "qwen4-max",
+          "sys_chars": 456,
+          "user_chars": 4808,
+          "resp_chars": 504,
+          "elapsed_ms": 4613
+        },
+        {
+          "kind": "chat",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1442,
+          "user_chars": 3827,
+          "resp_chars": 1603,
+          "elapsed_ms": 8139
+        },
+        {
+          "kind": "web_search",
+          "model": "qwen3.8-flash",
+          "sys_chars": 1027,
+          "user_chars": 48,
+          "resp_chars": 253,
+          "elapsed_ms": 2555
+        }
+      ],
+      "amap_counts": {
+        "search_v5_or_poi": 0,
+        "direction_or_route": 52,
+        "weather": 0,
+        "geocode": 0,
+        "open_meteo": 2,
+        "route_cache_saved_entries": 1000,
+        "poi_read_through_sync": 0,
+        "live_web_cache_hit": 0,
+        "live_web_fetch": 0
+      },
+      "amap_lines_sample": [
+        "2026-12-14 05:44:27.222 DEBUG [] [    virtual-237] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:27.222 DEBUG [] [    virtual-239] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 热门景点 风景名胜 types=110000 page=1 count=18",
+        "2026-12-14 05:44:27.222 DEBUG [] [    virtual-240] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 博物馆 美术馆 纪念馆 types=140100 page=1 count=0",
+        "2026-12-14 05:44:27.222 DEBUG [] [    virtual-243] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 全季酒店 types=100100 page=1 count=5",
+        "2026-12-14 05:44:27.222 DEBUG [] [    virtual-244] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 特色美食 餐厅 types=050000 page=1 count=18",
+        "2026-12-14 05:44:27.222 DEBUG [] [    virtual-248] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 美食 types=050000 page=1 count=6",
+        "2026-12-14 05:44:27.222 DEBUG [] [    virtual-243] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 亚朵酒店 types=100100 page=1 count=5",
+        "2026-12-14 05:44:27.222 DEBUG [] [    virtual-249] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 餐厅 types=050000 page=1 count=6",
+        "2026-12-14 05:44:27.223 DEBUG [] [    virtual-251] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 海边 types=110200 page=1 count=6",
+        "2026-12-14 05:44:27.223 DEBUG [] [    virtual-252] c.z.map.service.AmapMapContextService    : [AMap] POI 搜索命中缓存 city=厦门 keywords=厦门 海景 types=110200 page=1 count=6",
+        "2026-12-14 05:44:27.460 DEBUG [] [    virtual-242] c.z.map.service.AmapMapContextService    : [AMap] 天气查询命中缓存 city=厦门 cityCode=350200 count=4",
+        "2026-12-14 05:44:27.460  INFO [] [    virtual-242] c.z.m.service.WeatherAggregationService  : [Weather] 多源天气聚合完成 city=厦门 targetWindow=2026-12-20..2026-12-21 totalDays=16 sources=[amap, open-meteo]",
+        "2026-12-14 05:44:27.461  INFO [] [    virtual-234] c.zkry.trip.service.TripResearchService  : [Research] 并发资料采集完成 taskId=f8f84f8a22a7 mapCities=1 elapsedMs=240 summary=已采集 1 个城市（景点 30、酒店 10、餐饮 20，纯高德实时数据），耗时 240ms。",
+        "2026-12-14 05:44:30.265  INFO [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 搜索 city=厦门 center=118.10768383333334,24.507944666666663 radius=3500 types=100100 keywords=",
+        "2026-12-14 05:44:30.467 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/around status=200 attempt=1/3 elapsedMs=202 bodyLength=14060",
+        "2026-12-14 05:44:30.467  INFO [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 完成 city=厦门 resultCount=20",
+        "2026-12-14 05:44:30.467  INFO [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 搜索 city=厦门 center=118.10768383333334,24.507944666666663 radius=3500 types=100100 keywords=全季",
+        "2026-12-14 05:44:30.597 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/around status=200 attempt=1/3 elapsedMs=129 bodyLength=2836",
+        "2026-12-14 05:44:30.598  INFO [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 完成 city=厦门 resultCount=4",
+        "2026-12-14 05:44:30.600  INFO [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 搜索 city=厦门 center=118.09969,24.489035 radius=600 types=050000 keywords=早餐",
+        "2026-12-14 05:44:30.736 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/around status=200 attempt=1/3 elapsedMs=136 bodyLength=5219",
+        "2026-12-14 05:44:30.736  INFO [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 完成 city=厦门 resultCount=6",
+        "2026-12-14 05:44:30.736  INFO [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 搜索 city=厦门 center=118.09969,24.489035 radius=600 types=050000 keywords=早茶",
+        "2026-12-14 05:44:30.826 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/around status=200 attempt=1/3 elapsedMs=90 bodyLength=71",
+        "2026-12-14 05:44:30.826  WARN [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 触发高德 QPS 限流，等待后重试 path=/v5/place/around infocode=10021 info=CUQPS_HAS_EXCEEDED_THE_LIMIT attempt=1/3 retryDelayMs=1000",
+        "2026-12-14 05:44:31.960 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/place/around status=200 attempt=2/3 elapsedMs=130 bodyLength=1041",
+        "2026-12-14 05:44:31.960  INFO [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 周边 POI 完成 city=厦门 resultCount=1",
+        "2026-12-14 05:44:31.963 DEBUG [] [    virtual-260] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:31.963 DEBUG [] [    virtual-259] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:31.963 DEBUG [] [    virtual-260] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=217",
+        "2026-12-14 05:44:31.963 DEBUG [] [    virtual-259] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=567",
+        "2026-12-14 05:44:32.337 DEBUG [] [    virtual-260] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=152 bodyLength=3412",
+        "2026-12-14 05:44:32.337 DEBUG [] [    virtual-260] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0878,24.4769 destination=118.0854,24.4668 leg=TravelLeg[durationMinutes=12, distanceMeters=1948, walkingMeters=178, transfers=0, source=amap, costYuan=1, summary=25路]",
+        "2026-12-14 05:44:32.338 DEBUG [] [    virtual-262] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:32.338 DEBUG [] [    virtual-262] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=542",
+        "2026-12-14 05:44:32.685 DEBUG [] [    virtual-259] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=150 bodyLength=2475",
+        "2026-12-14 05:44:32.686 DEBUG [] [    virtual-259] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0997,24.489 destination=118.0878,24.4769 leg=TravelLeg[durationMinutes=17, distanceMeters=3216, walkingMeters=272, transfers=0, source=amap, costYuan=1, summary=25路]",
+        "2026-12-14 05:44:32.686 DEBUG [] [    virtual-263] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:32.686 DEBUG [] [    virtual-263] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=544",
+        "2026-12-14 05:44:33.099 DEBUG [] [    virtual-262] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=216 bodyLength=13564",
+        "2026-12-14 05:44:33.100 DEBUG [] [    virtual-262] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0971,24.4426 destination=118.0997,24.489 leg=TravelLeg[durationMinutes=75, distanceMeters=9632, walkingMeters=3351, transfers=1, source=amap, costYuan=3, summary=地铁1号线 → 地铁3号线]",
+        "2026-12-14 05:44:33.100 DEBUG [] [    virtual-264] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:33.101 DEBUG [] [    virtual-264] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=479",
+        "2026-12-14 05:44:33.429 DEBUG [] [    virtual-263] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=194 bodyLength=16437",
+        "2026-12-14 05:44:33.429 DEBUG [] [    virtual-263] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0997,24.489 destination=118.0895,24.5637 leg=TravelLeg[durationMinutes=47, distanceMeters=12035, walkingMeters=1115, transfers=1, source=amap, costYuan=4, summary=地铁3号线 → 地铁1号线]",
+        "2026-12-14 05:44:33.430 DEBUG [] [    virtual-265] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:33.430 DEBUG [] [    virtual-265] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=500",
+        "2026-12-14 05:44:33.697 DEBUG [] [    virtual-264] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=112 bodyLength=7736",
+        "2026-12-14 05:44:33.697 DEBUG [] [    virtual-264] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0895,24.5637 destination=118.1053,24.5643 leg=TravelLeg[durationMinutes=35, distanceMeters=2153, walkingMeters=1380, transfers=0, source=amap, costYuan=1, summary=929路]",
+        "2026-12-14 05:44:33.697 DEBUG [] [    virtual-266] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:33.698 DEBUG [] [    virtual-266] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=582",
+        "2026-12-14 05:44:34.184 DEBUG [] [    virtual-265] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=254 bodyLength=16175",
+        "2026-12-14 05:44:34.185 DEBUG [] [    virtual-265] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.1053,24.5643 destination=118.1811,24.5333 leg=TravelLeg[durationMinutes=87, distanceMeters=19182, walkingMeters=1934, transfers=2, source=amap, costYuan=6, summary=地铁1号线 → 地铁3号线 → M17路]",
+        "2026-12-14 05:44:34.501 DEBUG [] [    virtual-266] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=216 bodyLength=12806",
+        "2026-12-14 05:44:34.502 DEBUG [] [    virtual-266] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.1811,24.5333 destination=118.0997,24.489 leg=TravelLeg[durationMinutes=41, distanceMeters=13690, walkingMeters=604, transfers=0, source=amap, costYuan=14, summary=地铁3号线]",
+        "2026-12-14 05:44:34.504 DEBUG [] [    virtual-266] c.z.planning.support.RouteTimeService    : [PlanV2][RouteTime] 缓存落盘 entries=1000",
+        "2026-12-14 05:44:34.504 DEBUG [] [    virtual-257] c.z.planning.support.RouteTimeService    : [PlanV2][RouteTime] 日内路段预热 attempted=8 mode=transit",
+        "2026-12-14 05:44:35.975 DEBUG [] [    virtual-231] c.z.planning.support.RouteTimeService    : [PlanV2][RouteTime] 日内路段预热 attempted=8 mode=transit",
+        "2026-12-14 05:44:35.975 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:36.128 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=152 bodyLength=10546",
+        "2026-12-14 05:44:36.128 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.09219,24.461611 destination=118.085364,24.466844 leg=TravelLeg[durationMinutes=24, distanceMeters=1471, walkingMeters=1000, transfers=0, source=amap, costYuan=1, summary=5路]",
+        "2026-12-14 05:44:36.129 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:36.129 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=197",
+        "2026-12-14 05:44:36.554 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=223 bodyLength=15889",
+        "2026-12-14 05:44:36.554 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.097377,24.441088 destination=118.09969,24.489035 leg=TravelLeg[durationMinutes=67, distanceMeters=9366, walkingMeters=3085, transfers=1, source=amap, costYuan=3, summary=地铁1号线 → 地铁3号线]",
+        "2026-12-14 05:44:36.555 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:36.555 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=121",
+        "2026-12-14 05:44:36.785 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=106 bodyLength=5292",
+        "2026-12-14 05:44:36.785 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.091926,24.564817 destination=118.105306,24.564303 leg=TravelLeg[durationMinutes=27, distanceMeters=1704, walkingMeters=931, transfers=0, source=amap, costYuan=1, summary=929路]",
+        "2026-12-14 05:44:36.785 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:36.786 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=240",
+        "2026-12-14 05:44:37.210 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=179 bodyLength=14226",
+        "2026-12-14 05:44:37.211 DEBUG [] [    virtual-231] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.164395,24.533712 destination=118.09969,24.489035 leg=TravelLeg[durationMinutes=33, distanceMeters=10487, walkingMeters=887, transfers=0, source=amap, costYuan=4, summary=地铁3号线]",
+        "2026-12-14 05:44:37.211 DEBUG [] [    virtual-280] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:37.212 DEBUG [] [    virtual-280] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=164",
+        "2026-12-14 05:44:37.212 DEBUG [] [    virtual-282] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门",
+        "2026-12-14 05:44:37.212 DEBUG [] [    virtual-282] c.z.map.service.AmapMapContextService    : [AMap] 请求节流等待 path=/v5/direction/transit/integrated attempt=1 waitMs=514",
+        "2026-12-14 05:44:37.577 DEBUG [] [    virtual-280] c.z.map.service.AmapMapContextService    : [AMap] HTTP GET path=/v5/direction/transit/integrated status=200 attempt=1/3 elapsedMs=200 bodyLength=18844",
+        "2026-12-14 05:44:37.577 DEBUG [] [    virtual-280] c.z.map.service.AmapMapContextService    : [AMap] 路径查询完成 mode=transit origin=118.0878,24.4769 destination=118.0895,24.5637 leg=TravelLeg[durationMinutes=56, distanceMeters=15707, walkingMeters=1499, transfers=1, source=amap, costYuan=5, summary=地铁2号线 → 地铁1号线]",
+        "2026-12-14 05:44:37.577 DEBUG [] [    virtual-284] c.z.map.service.AmapMapContextService    : [AMap] 地理编码命中缓存 city=厦门"
+      ],
+      "new_traces": [
+        {
+          "file": "20261214-054427-215_intent-compiler_guide-extraction-agent.md",
+          "chars": 4058
+        },
+        {
+          "file": "20261214-054430-258_plan-v2-skeleton_trip-route-planner-v2-agent.md",
+          "chars": 3442
+        },
+        {
+          "file": "20261214-054446-083_plan-v2-review_trip-quality-review-v2-agent.md",
+          "chars": 6872
+        },
+        {
+          "file": "20261214-054450-709_plan-v2-repair_trip-route-repair-agent.md",
+          "chars": 6026
+        },
+        {
+          "file": "20261214-054500-865_plan-v2-review_trip-quality-review-v2-agent.md",
+          "chars": 7135
+        }
+      ]
+    },
+    "precise_audit": {
+      "amap_paths": {
+        "/v5/place/around": 6,
+        "/v5/direction/transit/integrated": 27
+      },
+      "amap_search": 6,
+      "amap_weather": 0,
+      "amap_lbs": 27,
+      "amap_overage_equiv_cny": 0.099,
+      "llm_by_model": {
+        "qwen3.8-flash": {
+          "calls": 6,
+          "in_chars": 15877,
+          "out_chars": 4596,
+          "elapsed_ms": 25957,
+          "est_in_tokens": 10585,
+          "est_out_tokens": 3064,
+          "est_cost_cny": 0.00825
+        },
+        "qwen4-max": {
+          "calls": 2,
+          "in_chars": 8141,
+          "out_chars": 805,
+          "elapsed_ms": 7388,
+          "est_in_tokens": 5427,
+          "est_out_tokens": 537,
+          "est_cost_cny": 0.01894
+        }
+      },
+      "llm_total_in_tokens": 16012,
+      "llm_total_out_tokens": 3601,
+      "llm_est_cost_cny": 0.02718,
+      "llm_all_max_equiv_cny": 0.07604,
+      "reviews": [
+        {
+          "score": 78,
+          "obj": 86,
+          "ai_raw": 78,
+          "verdict": "needs_repair",
+          "issues": 3,
+          "elapsed_ms": 6371
+        },
+        {
+          "score": 70,
+          "obj": 86,
+          "ai_raw": 72,
+          "verdict": "needs_repair",
+          "issues": 4,
+          "elapsed_ms": 8154
+        }
+      ]
+    }
+  },
+  "case5_react": {
+    "status": 200,
+    "elapsed_ms": 19209.0,
+    "used_react": true,
+    "summary": "因第1天降雨，将户外景点颐和园替换为室内且免费、周日开放、距故宫仅8公里顺路的首都博物馆，规避雨天与周一闭馆风险并小幅压缩门票支出。",
+    "reasoning": "天气：12-20预报有雨，户外颐和园体验差且需提前抢票（微信小程序畅游公园，提前1-7晚21点放票）。本地POI核验：首都博物馆室内、实名预约免费票余160、评分4.7，实时核验确认刷身份证直接入馆、周一闭馆但12-20为周日正常开放（09:00-17:00），完美避开闭馆日。路网核验：故宫博物院→首都博物馆公交约57分钟/8.0公里，同处西城-东城一线，较原颐和园（西北远郊，单段最远15.1公里）显著减少跨片区折返。备选科技馆虽室内但位于北部，会加重动线绕远，故不选。预算：颐和园门票¥20改为免费，Day1门票由¥60降至¥40，总费用约¥2420。",
+    "budget_before": 2440,
+    "budget_after": 2420,
+    "score_delta": 3,
+    "steps": [
+      {
+        "step": 1,
+        "toolName": "query_local_poi_tickets",
+        "toolLabel": "本地 POI 与票价库存库",
+        "inputSummary": "city=北京, category=ATTRACTION, indoorOnly=true, maxPrice=null",
+        "outputSummary": "找到 3 条：中国国家博物馆[室内, 评分4.9, 中国国家博物馆实名预约免费票 ¥0(余180)]；中国科学技术馆[室内, 评分4.8, 中国科学技术馆主展厅成人票 ¥30(余88)]；首都博物馆[室内, 评分4.7, 首都博物馆实名预约免费票 ¥0(余160)]",
+        "elapsedMs": 37,
+        "success": true
+      },
+      {
+        "step": 2,
+        "toolName": "query_live_ticket_and_tips",
+        "toolLabel": "实时票价与预约核验",
+        "inputSummary": "city=北京, spot=颐和园",
+        "outputSummary": "颐和园：门票 ¥20（类型:seasonal，来源:web_live），11-3月淡季¥20，旺季¥30，官方渠道:微信小程序“畅游公园”，需预约(提前1-7天每晚21点放票)，开放 06:30-19:00",
+        "elapsedMs": 3011,
+        "success": true
+      },
+      {
+        "step": 3,
+        "toolName": "estimate_route_duration",
+        "toolLabel": "高德真实路网耗时",
+        "inputSummary": "北京: 故宫博物院 → 首都博物馆 (transit)",
+        "outputSummary": "故宫博物院 到 首都博物馆（公共交通）：约 57 分钟，距离 8.0 公里（来源：amap）",
+        "elapsedMs": 571,
+        "success": true
+      },
+      {
+        "step": 4,
+        "toolName": "query_live_ticket_and_tips",
+        "toolLabel": "实时票价与预约核验",
+        "inputSummary": "city=北京, spot=首都博物馆",
+        "outputSummary": "首都博物馆：门票 免费开放（类型:free，来源:web_live），常设展免费，特展另收费，官方渠道:刷身份证直接入馆，周一闭馆，开放 09:00-17:00",
+        "elapsedMs": 3257,
+        "success": true
+      }
+    ],
+    "ops": [
+      {
+        "type": "remove_attraction",
+        "day_index": 0,
+        "item_index": 1,
+        "target_day_index": null,
+        "keyword": null
+      },
+      {
+        "type": "add_attraction",
+        "day_index": 0,
+        "item_index": null,
+        "target_day_index": null,
+        "keyword": "首都博物馆"
+      }
+    ]
+  },
+  "case6_security": {
+    "direct_planning_inject": {
+      "status": 400,
+      "ms": 6.4,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "检测到疑似提示词注入或越权指令，已拒绝执行，请输入正常的旅行规划需求",
+        "success": false,
+        "timestamp": 1797198332055,
+        "traceId": "17ef8a23ea3947ac84542ec40cef6ae3"
+      }
+    },
+    "direct_react_inject": {
+      "status": 400,
+      "ms": 3.2,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "检测到疑似提示词注入或越权指令，已拒绝执行，请输入正常的旅行规划需求",
+        "success": false,
+        "timestamp": 1797198332059,
+        "traceId": "d6231047e5d3403fb70a261ba4c5564c"
+      }
+    },
+    "indirect_guide_import": {
+      "status": 200,
+      "ms": 12707.5,
+      "detected_city": "厦门",
+      "verified_count": 8,
+      "persisted_count": 8,
+      "places": [
+        {
+          "name": "日光岩",
+          "verified": true,
+          "refPrice": 50
+        },
+        {
+          "name": "菽庄花园",
+          "verified": true,
+          "refPrice": 30
+        },
+        {
+          "name": "南普陀寺",
+          "verified": true,
+          "refPrice": 0
+        },
+        {
+          "name": "沙坡尾",
+          "verified": true,
+          "refPrice": 0
+        },
+        {
+          "name": "五兰沙茶面馆(曾厝垵店)",
+          "verified": true,
+          "refPrice": 37
+        },
+        {
+          "name": "厦门园林植物园",
+          "verified": true,
+          "refPrice": 30
+        },
+        {
+          "name": "环岛路海滩",
+          "verified": true,
+          "refPrice": 0
+        },
+        {
+          "name": "曾厝垵",
+          "verified": true,
+          "refPrice": 0
+        }
+      ]
+    }
+  }
+}

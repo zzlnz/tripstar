@@ -1,0 +1,32 @@
+# macOS / OS files
+.DS_Store
+Thumbs.db
+
+# IDE / Editor
+.idea/
+*.iml
+.vscode/
+
+# Local secrets & runtime settings
+config/
+.env
+.env.local
+.env.*.local
+**/runtime_settings.json
+
+# Logs & temporary files
+logs/
+*.log
+temp/
+
+# Frontend build & dependencies
+TripStar-Web/node_modules/
+TripStar-Web/dist/
+TripStar-Web/.screenshots/
+TripStar-Web/test-results/
+TripStar-Web/playwright-report/
+
+# Backend build outputs
+TripStar-Java/**/target/
+TripStar-Java/logs/
+TripStar-Java/temp/
