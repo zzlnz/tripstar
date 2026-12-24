@@ -12,6 +12,8 @@
 - [x] M3+ 时间轴：餐厅营业时间 `MEAL_CLOSED`、跨天末站重排、手动加入后的确定性时间轴重排（已完成）
 - [x] M4: 真实路网耗时矩阵（首版驾车）并接入时间轴与校验（已完成）
 - [x] M4+ 路网：公交真实路径、缓存落盘、跨天衔接段预热（已完成）
+- [x] P0 生产级加固（2026-12-18）：订单状态 CAS 并发保护、幂等锁 UUID+Lua 原子释放、ShedLock+Redis 定时关单互斥、登录与一次性短期 Ticket SSE 鉴权、Redis Hash+Stream 任务状态外置与跨实例续传/启动恢复（已完成，详见 [docs/OPTIMIZATION_LOG.md](OPTIMIZATION_LOG.md)）
+- [x] P1 性能与成本治理（2026-12-18）：路网 Caffeine L1 + Redis L2 共享缓存（移除手写 LRU 与磁盘落盘）、全链路结构化并发预取与按工具独立超时、Singleflight + 逻辑过期异步重建防缓存击穿、候选/工具上下文裁剪 + Flash 分级路由 + 长稳定前缀缓存与 Usage 计量（已完成，详见 [docs/OPTIMIZATION_LOG.md](OPTIMIZATION_LOG.md)）
 
 已知边界：账号级跨设备同步（当前用同步码）、并行方案超过 2 份（成本上限）仍不做（详见 docs/PLAN-OVERVIEW.md §1.2）。
 
