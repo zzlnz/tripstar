@@ -1,0 +1,237 @@
+[
+  {
+    "id": "G01-001",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "杭州晚上去酒吧喝酒且23:00回酒店",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "杭州2天，晚上想去酒吧喝酒，晚上11:00再回酒店睡觉"
+    },
+    "assertions": {
+      "expectedDayEnd": "23:00",
+      "expectedDayEndMinute": 1380,
+      "expectedAllowLateNight": true,
+      "expectedActivities": [
+        { "kind": "nightlife", "timeSlot": "late_night", "amapTypeContains": "080304" }
+      ]
+    }
+  },
+  {
+    "id": "G01-002",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "成都清吧微醺未写几点回自动放宽到23:00",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "成都2天，晚上想找个氛围好的清吧微醺"
+    },
+    "assertions": {
+      "expectedDayEnd": "23:00",
+      "expectedAllowLateNight": true,
+      "expectedVibeContains": ["微醺"],
+      "expectedActivities": [
+        { "kind": "nightlife", "timeSlot": "late_night" }
+      ]
+    }
+  },
+  {
+    "id": "G01-003",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "凌晨00:30回酒店跨午夜分钟解析1470",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "成都九眼桥去Livehouse听歌，凌晨00:30再回酒店"
+    },
+    "assertions": {
+      "expectedDayEnd": "00:30",
+      "expectedDayEndMinute": 1470,
+      "expectedAllowLateNight": true,
+      "expectedActivities": [
+        { "kind": "nightlife", "timeSlot": "late_night" }
+      ]
+    }
+  },
+  {
+    "id": "G01-004",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "凌晨01:00回酒店跨午夜分钟解析1500",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "深圳夜间逛街喝精酿，凌晨1点回酒店休息"
+    },
+    "assertions": {
+      "expectedDayEnd": "01:00",
+      "expectedDayEndMinute": 1500,
+      "expectedAllowLateNight": true
+    }
+  },
+  {
+    "id": "G01-005",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "凌晨00:30跨午夜TimelineJudge不误报DAY_OVERRUN",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "杭州西湖晚上去清吧喝酒，凌晨00:30再回酒店",
+      "cities": ["杭州"],
+      "startDate": "2026-12-20",
+      "runSchedule": true,
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜;公园广场", "rating": "4.9" },
+        { "city": "杭州", "name": "南山路威士忌清吧", "lng": 120.158, "lat": 30.242, "type": "休闲娱乐;酒吧;清吧", "rating": "4.7", "openTimeToday": "18:00-02:00", "openTimeWeek": "18:00-02:00", "openTimeKnown": true }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务;宾馆酒店", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务;江浙菜", "rating": "4.6" },
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务;江浙菜", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖微醺" }
+      ]
+    },
+    "assertions": {
+      "mustExcludeDefectCodes": ["DAY_OVERRUN"],
+      "minHotelReturnMinute": 1320
+    }
+  },
+  {
+    "id": "G01-006",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "每天睡懒觉自动编译10:30出发与relaxed",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "苏州2天，每天睡懒觉自然醒，不要早起"
+    },
+    "assertions": {
+      "expectedDayStart": "10:30",
+      "expectedPace": "relaxed"
+    }
+  },
+  {
+    "id": "G01-007",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "晚起10:30出发TimelineJudge首站绝不09:00起步",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "杭州每天睡懒觉，10点半再出发，不要早起",
+      "cities": ["杭州"],
+      "startDate": "2026-12-20",
+      "runSchedule": true,
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜;公园广场", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务;江浙菜", "rating": "4.6" },
+        { "city": "杭州", "name": "知味观(仁和路店)", "lng": 120.162, "lat": 30.255, "type": "餐饮服务;江浙菜", "rating": "4.7" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖慢游" }
+      ]
+    },
+    "assertions": {
+      "expectedTransferStartDayIndex": 0,
+      "expectedTransferStartMinute": 630,
+      "minFirstStopStartMinute": 630,
+      "mustExcludeDefectCodes": ["DAY_OVERRUN"]
+    }
+  },
+  {
+    "id": "G01-008",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "指定11:00出发与22:00回酒店双端作息编译",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "西安11:00出发逛回民街，晚上10点回酒店"
+    },
+    "assertions": {
+      "expectedDayStart": "11:00",
+      "expectedDayEnd": "22:00",
+      "expectedDayEndMinute": 1320,
+      "expectedAllowLateNight": true
+    }
+  },
+  {
+    "id": "G01-009",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "带老人早点回酒店编译20:00门禁",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "北京带爸妈游玩天坛公园，早点回酒店休息"
+    },
+    "assertions": {
+      "expectedDayEnd": "20:00",
+      "expectedDayEndMinute": 1200,
+      "expectedPace": "relaxed",
+      "expectedMaxWalkingKm": 5
+    }
+  },
+  {
+    "id": "G01-010",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "常规无夜游日21:30回酒店触发DAY_OVERRUN",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "北京常规游览",
+      "cities": ["北京"],
+      "startDate": "2026-12-20",
+      "runSchedule": false,
+      "attractions": [
+        { "city": "北京", "name": "故宫博物院", "lng": 116.397026, "lat": 39.918058, "type": "风景名胜", "rating": "4.9" },
+        { "city": "北京", "name": "天坛公园", "lng": 116.410886, "lat": 39.881949, "type": "公园", "rating": "4.8" },
+        { "city": "北京", "name": "中国国家博物馆", "lng": 116.401394, "lat": 39.905514, "type": "科教文化服务;博物馆", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "全季酒店(北京王府井店)", "lng": 116.41268, "lat": 39.91452, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8" },
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5" }
+      ],
+      "routeDays": [
+        {
+          "dayIndex": 0,
+          "stops": [
+            { "poiId": "A1", "startMinute": 540, "endMinute": 720 },
+            { "poiId": "A2", "startMinute": 840, "endMinute": 1020 },
+            { "poiId": "A3", "startMinute": 1140, "endMinute": 1270 }
+          ],
+          "mealIds": ["R1", "R2"],
+          "hotelId": "H1",
+          "theme": "北京中轴线"
+        }
+      ]
+    },
+    "assertions": {
+      "mustContainDefectCodes": ["DAY_OVERRUN"]
+    }
+  },
+  {
+    "id": "G01-011",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "成都凌晨00:00回酒店边界分钟1440解析",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "成都夜晚逛锦里古街喝小酒馆，凌晨00:00回酒店"
+    },
+    "assertions": {
+      "expectedDayEnd": "00:00",
+      "expectedDayEndMinute": 1440,
+      "expectedAllowLateNight": true
+    }
+  },
+  {
+    "id": "G01-012",
+    "dimension": "作息跨午夜与晚起慢节奏",
+    "title": "杭州早起8点看西湖日出编排",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "杭州西湖早上8点出发看晨景，不走回头路"
+    },
+    "assertions": {
+      "expectedDayStart": "08:00"
+    }
+  }
+]

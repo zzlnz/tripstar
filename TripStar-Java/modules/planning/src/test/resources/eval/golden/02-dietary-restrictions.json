@@ -1,0 +1,219 @@
+[
+  {
+    "id": "G02-001",
+    "dimension": "饮食忌口保护",
+    "title": "不吃辣与清淡饮食精准拦截川菜麻辣火锅",
+    "runnerType": "DIETARY_CHECK",
+    "input": {
+      "rawText": "带老人去成都，不吃辣，口味清淡一点",
+      "cities": ["成都"],
+      "restaurants": [
+        { "city": "成都", "name": "小龙坎老火锅(春熙路店)", "lng": 104.08251, "lat": 30.65314, "type": "餐饮服务;川菜;麻辣火锅", "rating": "4.7" },
+        { "city": "成都", "name": "重庆老灶麻辣火锅", "lng": 104.081, "lat": 30.654, "type": "餐饮服务;川菜;重庆火锅", "rating": "4.8" },
+        { "city": "成都", "name": "陈麻婆豆腐川菜馆", "lng": 104.065, "lat": 30.662, "type": "餐饮服务;川菜", "rating": "4.6" },
+        { "city": "成都", "name": "银杏金阁粤菜茶点", "lng": 104.072, "lat": 30.655, "type": "餐饮服务;粤菜;茶点", "rating": "4.8" }
+      ]
+    },
+    "assertions": {
+      "expectedDietaryContains": ["不吃辣", "清淡"],
+      "expectedViolatingPoiNames": ["小龙坎老火锅(春熙路店)", "重庆老灶麻辣火锅", "陈麻婆豆腐川菜馆"],
+      "expectedSafePoiNames": ["银杏金阁粤菜茶点"]
+    }
+  },
+  {
+    "id": "G02-002",
+    "dimension": "饮食忌口保护",
+    "title": "海鲜过敏拦截海鲜酒楼与刺身料理",
+    "runnerType": "DIETARY_CHECK",
+    "input": {
+      "rawText": "深圳同行有人海鲜过敏，千万不吃海鲜",
+      "cities": ["深圳"],
+      "restaurants": [
+        { "city": "深圳", "name": "阿强海鲜大排档", "lng": 114.05, "lat": 22.54, "type": "餐饮服务;海鲜酒楼", "rating": "4.7" },
+        { "city": "深圳", "name": "鲜上刺身日料", "lng": 114.06, "lat": 22.54, "type": "餐饮服务;日本料理;刺身", "rating": "4.6" },
+        { "city": "深圳", "name": "润园四季椰子鸡", "lng": 114.055, "lat": 22.542, "type": "餐饮服务;粤菜;火锅", "rating": "4.8" }
+      ]
+    },
+    "assertions": {
+      "expectedDietaryContains": ["海鲜过敏", "不吃海鲜"],
+      "expectedViolatingPoiNames": ["阿强海鲜大排档", "鲜上刺身日料"],
+      "expectedSafePoiNames": ["润园四季椰子鸡"]
+    }
+  },
+  {
+    "id": "G02-003",
+    "dimension": "饮食忌口保护",
+    "title": "清真与不吃猪肉拦截东坡肉和肉夹馍",
+    "runnerType": "DIETARY_CHECK",
+    "input": {
+      "rawText": "西安杭州连游，清真饮食，不吃猪肉",
+      "cities": ["杭州"],
+      "restaurants": [
+        { "city": "杭州", "name": "楼外楼东坡肉老店", "lng": 120.145, "lat": 30.252, "type": "餐饮服务;杭帮菜", "rating": "4.7" },
+        { "city": "杭州", "name": "秦味肉夹馍面馆", "lng": 120.155, "lat": 30.251, "type": "餐饮服务;小吃快餐", "rating": "4.5" },
+        { "city": "杭州", "name": "伊香清真牛肉面馆", "lng": 120.16, "lat": 30.254, "type": "餐饮服务;清真菜", "rating": "4.7" }
+      ]
+    },
+    "assertions": {
+      "expectedDietaryContains": ["清真", "不吃猪肉"],
+      "expectedViolatingPoiNames": ["楼外楼东坡肉老店", "秦味肉夹馍面馆"],
+      "expectedSafePoiNames": ["伊香清真牛肉面馆"]
+    }
+  },
+  {
+    "id": "G02-004",
+    "dimension": "饮食忌口保护",
+    "title": "素食约束拦截烤鸭烤肉牛排餐厅",
+    "runnerType": "DIETARY_CHECK",
+    "input": {
+      "rawText": "北京素食出行，全素食不吃肉",
+      "cities": ["北京"],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务;北京菜", "rating": "4.8" },
+        { "city": "北京", "name": "聚宝源铜锅烧烤店", "lng": 116.365, "lat": 39.885, "type": "餐饮服务;烧烤", "rating": "4.7" },
+        { "city": "北京", "name": "京兆尹素食餐厅", "lng": 116.417, "lat": 39.946, "type": "餐饮服务;素菜", "rating": "4.8" }
+      ]
+    },
+    "assertions": {
+      "expectedDietaryContains": ["素食"],
+      "expectedViolatingPoiNames": ["四季民福烤鸭店(故宫店)", "聚宝源铜锅烧烤店"],
+      "expectedSafePoiNames": ["京兆尹素食餐厅"]
+    }
+  },
+  {
+    "id": "G02-005",
+    "dimension": "饮食忌口保护",
+    "title": "不吃牛羊肉拦截西安羊肉泡馍馆",
+    "runnerType": "DIETARY_CHECK",
+    "input": {
+      "rawText": "西安2天，同伴不吃牛羊肉",
+      "cities": ["西安"],
+      "restaurants": [
+        { "city": "西安", "name": "老孙家羊肉泡馍(回民街店)", "lng": 108.943, "lat": 34.263, "type": "餐饮服务;陕菜", "rating": "4.6" },
+        { "city": "西安", "name": "西安饭庄(钟楼店)", "lng": 108.948, "lat": 34.259, "type": "餐饮服务;陕菜", "rating": "4.7" }
+      ]
+    },
+    "assertions": {
+      "expectedDietaryContains": ["不吃牛羊肉"],
+      "expectedViolatingPoiNames": ["老孙家羊肉泡馍(回民街店)"],
+      "expectedSafePoiNames": ["西安饭庄(钟楼店)"]
+    }
+  },
+  {
+    "id": "G02-006",
+    "dimension": "饮食忌口保护",
+    "title": "ConstraintVerifier自动替换杭州麻辣火锅为清淡杭帮菜",
+    "runnerType": "CONSTRAINT_VERIFY",
+    "input": {
+      "rawText": "杭州1天，不吃辣，清淡饮食",
+      "cities": ["杭州"],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "蜀大侠重庆麻辣火锅", "lng": 120.16, "lat": 30.252, "type": "餐饮服务;川菜;火锅", "rating": "4.8" },
+        { "city": "杭州", "name": "知味观(仁和路店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务;江浙菜", "rating": "4.7" },
+        { "city": "杭州", "name": "新白鹿餐厅(龙游路店)", "lng": 120.163, "lat": 30.258, "type": "餐饮服务;江浙菜", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖" }
+      ]
+    },
+    "assertions": {
+      "mustExcludeMealIds": ["R1"],
+      "mustContainMealIds": ["R2", "R3"],
+      "expectedRemediationContains": ["忌口保护"],
+      "expectAllSatisfied": true
+    }
+  },
+  {
+    "id": "G02-007",
+    "dimension": "饮食忌口保护",
+    "title": "ConstraintVerifier无合口味替代餐厅时诚实报DIETARY_VIOLATION",
+    "runnerType": "CONSTRAINT_VERIFY",
+    "input": {
+      "rawText": "成都1天，不能吃辣",
+      "cities": ["成都"],
+      "attractions": [
+        { "city": "成都", "name": "成都博物馆", "lng": 104.06264, "lat": 30.65792, "type": "博物馆", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "成都", "name": "亚朵酒店(成都春熙路太古里店)", "lng": 104.08123, "lat": 30.65431, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "成都", "name": "小龙坎老火锅(春熙路店)", "lng": 104.08251, "lat": 30.65314, "type": "餐饮服务;川菜;麻辣火锅", "rating": "4.7" },
+        { "city": "成都", "name": "巴蜀大将麻辣火锅", "lng": 104.083, "lat": 30.654, "type": "餐饮服务;川菜;火锅", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "蓉城文化" }
+      ]
+    },
+    "assertions": {
+      "mustContainDefectCodes": ["DIETARY_VIOLATION"],
+      "expectAllSatisfied": false
+    }
+  },
+  {
+    "id": "G02-008",
+    "dimension": "饮食忌口保护",
+    "title": "杭州不吃海鲜自动把海鲜大排档替换为江浙菜",
+    "runnerType": "CONSTRAINT_VERIFY",
+    "input": {
+      "rawText": "杭州西湖1天，海鲜过敏不要安排海鲜",
+      "cities": ["杭州"],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "黄龙海鲜大排档(杭州总店)", "lng": 120.14, "lat": 30.265, "type": "餐饮服务;海鲜酒楼", "rating": "4.8" },
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务;江浙菜", "rating": "4.6" },
+        { "city": "杭州", "name": "绿茶餐厅(龙井路店)", "lng": 120.128, "lat": 30.232, "type": "餐饮服务;江浙菜", "rating": "4.7" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖" }
+      ]
+    },
+    "assertions": {
+      "mustExcludeMealIds": ["R1"],
+      "mustContainMealIds": ["R2", "R3"],
+      "expectAllSatisfied": true
+    }
+  },
+  {
+    "id": "G02-009",
+    "dimension": "饮食忌口保护",
+    "title": "苏州不吃香菜与不吃葱姜蒜组合忌口识别",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "苏州2天，饮食忌口：不吃香菜，不吃葱姜蒜，微辣可以"
+    },
+    "assertions": {
+      "expectedDietaryContains": ["忌口", "不吃香菜", "不吃葱姜蒜", "微辣"]
+    }
+  },
+  {
+    "id": "G02-010",
+    "dimension": "饮食忌口保护",
+    "title": "深圳不吃辣不吃海鲜双重忌口拦截湘菜与生蚝店",
+    "runnerType": "DIETARY_CHECK",
+    "input": {
+      "rawText": "深圳出差顺便玩，不能吃辣而且不吃海鲜",
+      "cities": ["深圳"],
+      "restaurants": [
+        { "city": "深圳", "name": "农耕记湖南土菜", "lng": 114.05, "lat": 22.54, "type": "餐饮服务;湘菜", "rating": "4.7" },
+        { "city": "深圳", "name": "蚝门九式生蚝专卖", "lng": 114.052, "lat": 22.541, "type": "餐饮服务;海鲜", "rating": "4.6" },
+        { "city": "深圳", "name": "点都德早茶(卓悦中心店)", "lng": 114.062, "lat": 22.536, "type": "餐饮服务;粤菜;茶餐厅", "rating": "4.8" }
+      ]
+    },
+    "assertions": {
+      "expectedViolatingPoiNames": ["农耕记湖南土菜", "蚝门九式生蚝专卖"],
+      "expectedSafePoiNames": ["点都德早茶(卓悦中心店)"]
+    }
+  }
+]

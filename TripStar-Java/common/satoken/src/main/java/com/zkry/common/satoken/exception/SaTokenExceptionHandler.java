@@ -5,6 +5,9 @@ import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
 import com.zkry.common.core.domain.R;
 import com.zkry.common.core.exception.CommonErrorCode;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -23,6 +26,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  *
  * <p>这样前端可以很明确地处理登录过期、跳转登录页、展示无权限提示等场景。
  */
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class SaTokenExceptionHandler {
 
@@ -34,6 +38,7 @@ public class SaTokenExceptionHandler {
     @ExceptionHandler(NotLoginException.class)
     public ResponseEntity<R<Void>> handleNotLoginException(NotLoginException ex) {
         return ResponseEntity.status(CommonErrorCode.UNAUTHORIZED.httpStatus())
+            .contentType(MediaType.APPLICATION_JSON)
             .body(R.fail(CommonErrorCode.UNAUTHORIZED, CommonErrorCode.UNAUTHORIZED.message()));
     }
 
@@ -45,6 +50,7 @@ public class SaTokenExceptionHandler {
     @ExceptionHandler({NotPermissionException.class, NotRoleException.class})
     public ResponseEntity<R<Void>> handleForbiddenException(RuntimeException ex) {
         return ResponseEntity.status(CommonErrorCode.FORBIDDEN.httpStatus())
+            .contentType(MediaType.APPLICATION_JSON)
             .body(R.fail(CommonErrorCode.FORBIDDEN, CommonErrorCode.FORBIDDEN.message()));
     }
 }

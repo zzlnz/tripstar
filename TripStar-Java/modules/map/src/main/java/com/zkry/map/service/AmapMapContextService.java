@@ -1,8 +1,13 @@
 package com.zkry.map.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import com.github.benmanes.caffeine.cache.Expiry;
+import com.zkry.common.core.concurrency.SingleFlightGroup;
 import com.zkry.common.core.config.TripstarRuntimeSettingsService;
 import com.zkry.common.core.config.TripstarSettingKeys;
 import com.zkry.common.core.exception.BizException;
+import com.zkry.common.core.observability.TripstarMetrics;
 import com.zkry.common.json.utils.JsonUtils;
 import com.zkry.map.dto.MapPoi;
 import com.zkry.map.dto.MapPoint;
@@ -14,6 +19,7 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -21,11 +27,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -33,9 +41,8 @@ import tools.jackson.databind.JsonNode;
 /**
  * 高德 REST API 访问层。
  *
- * <p>这里放确定性、可测试的 HTTP 能力：地理编码、POI、天气。上层通过
- * {@link AmapGeoPoiTools}、{@link AmapWeatherTools} 和 {@link AmapHotelTools}
- * 暴露给 ReactAgent 调用。这样 Tool 只是“外壳”，不会复制一套高德请求逻辑。
+ * <p>这里放确定性、可测试的 HTTP 能力：地理编码、POI、天气。上层通过业务工具层
+ * 暴露给 Agent 调用，不复制高德请求逻辑。
  */
 @Service
 public class AmapMapContextService {
@@ -47,19 +54,57 @@ public class AmapMapContextService {
     private static final long WEATHER_CACHE_TTL_MS = Duration.ofMinutes(30).toMillis();
     private static final long DIRECTION_CACHE_TTL_MS = Duration.ofHours(6).toMillis();
     private static final long DIRECTION_MIN_INTERVAL_MS = 350L;
-    private static final int MAX_CACHE_ENTRIES = 2000;
+    private static final int MAX_CACHE_ENTRIES = 4000;
 
     private final HttpClient httpClient = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(4))
         .build();
     private final ReentrantLock rateLimitLock = new ReentrantLock();
-    private final ConcurrentHashMap<String, CacheEntry<?>> cache = new ConcurrentHashMap<>();
+    private final SingleFlightGroup singleFlight = new SingleFlightGroup();
+    private final Cache<String, CacheEntry<?>> cache = Caffeine.newBuilder()
+        .maximumSize(MAX_CACHE_ENTRIES)
+        .expireAfter(new Expiry<String, CacheEntry<?>>() {
+            @Override
+            public long expireAfterCreate(String key, CacheEntry<?> value, long currentTime) {
+                return TimeUnit.MILLISECONDS.toNanos(Math.max(1000L, value.ttlMs()));
+            }
+
+            @Override
+            public long expireAfterUpdate(String key, CacheEntry<?> value, long currentTime, long currentDuration) {
+                return TimeUnit.MILLISECONDS.toNanos(Math.max(1000L, value.ttlMs()));
+            }
+
+            @Override
+            public long expireAfterRead(String key, CacheEntry<?> value, long currentTime, long currentDuration) {
+                return currentDuration;
+            }
+        })
+        .recordStats()
+        .build();
 
     private final TripstarRuntimeSettingsService runtimeSettingsService;
+    private final TripstarMetrics tripstarMetrics;
     private long lastRequestAt;
 
     public AmapMapContextService(TripstarRuntimeSettingsService runtimeSettingsService) {
+        this(runtimeSettingsService, (TripstarMetrics) null);
+    }
+
+    @Autowired
+    public AmapMapContextService(
+        TripstarRuntimeSettingsService runtimeSettingsService,
+        ObjectProvider<TripstarMetrics> tripstarMetricsProvider
+    ) {
+        this(runtimeSettingsService, tripstarMetricsProvider == null ? null : tripstarMetricsProvider.getIfAvailable());
+    }
+
+    public AmapMapContextService(
+        TripstarRuntimeSettingsService runtimeSettingsService,
+        TripstarMetrics tripstarMetrics
+    ) {
         this.runtimeSettingsService = runtimeSettingsService;
+        this.tripstarMetrics = tripstarMetrics != null ? tripstarMetrics : new TripstarMetrics();
+        this.tripstarMetrics.registerCaffeineCache("amap_context", this.cache);
     }
 
     @Value("${tripstar.map.amap.enabled:false}")
@@ -85,23 +130,29 @@ public class AmapMapContextService {
             log.debug("[AMap] 地理编码命中缓存 city={}", city);
             return cached;
         }
-        log.info("[AMap] 地理编码 city={}", city);
-        Map<String, String> params = new LinkedHashMap<>();
-        params.put("address", city);
-        params.put("city", city);
-        params.put("output", "JSON");
-        JsonNode root = get("/v3/geocode/geo", params);
-        JsonNode geocodes = root.path("geocodes");
-        if (!geocodes.isArray() || geocodes.isEmpty()) {
-            log.info("[AMap] 地理编码无结果 city={}", city);
-            return new GeocodeResult("", null);
-        }
-        JsonNode first = geocodes.get(0);
-        GeocodeResult result = new GeocodeResult(text(first.path("adcode")), parsePoint(text(first.path("location"))));
-        putCache(cacheKey, result, GEOCODE_CACHE_TTL_MS);
-        log.info("[AMap] 地理编码成功 city={} adcode={} location={}",
-            city, result.adcode(), result.point() == null ? "-" : result.point().longitude() + "," + result.point().latitude());
-        return result;
+        return executeSingleFlight(cacheKey, () -> {
+            GeocodeResult recheck = getCached(cacheKey, GeocodeResult.class);
+            if (recheck != null) {
+                return recheck;
+            }
+            log.info("[AMap] 地理编码 city={}", city);
+            Map<String, String> params = new LinkedHashMap<>();
+            params.put("address", city);
+            params.put("city", city);
+            params.put("output", "JSON");
+            JsonNode root = get("/v3/geocode/geo", params);
+            JsonNode geocodes = root.path("geocodes");
+            if (!geocodes.isArray() || geocodes.isEmpty()) {
+                log.info("[AMap] 地理编码无结果 city={}", city);
+                return new GeocodeResult("", null);
+            }
+            JsonNode first = geocodes.get(0);
+            GeocodeResult result = new GeocodeResult(text(first.path("adcode")), parsePoint(text(first.path("location"))));
+            putCache(cacheKey, result, GEOCODE_CACHE_TTL_MS);
+            log.info("[AMap] 地理编码成功 city={} adcode={} location={}",
+                city, result.adcode(), result.point() == null ? "-" : result.point().longitude() + "," + result.point().latitude());
+            return result;
+        });
     }
 
     public List<MapPoi> searchPois(String city, String keywords, int limit) throws IOException, InterruptedException {
@@ -142,33 +193,40 @@ public class AmapMapContextService {
                 city, keywords, types, safePage, cached.size());
             return cached;
         }
-        log.info("[AMap] POI 搜索 city={} keywords={} types={} limit={} page={}",
-            city, keywords, types == null || types.isBlank() ? "-" : types, limit, safePage);
-        Map<String, String> params = new LinkedHashMap<>();
-        params.put("keywords", keywords);
-        params.put("region", city);
-        params.put("city_limit", "true");
-        params.put("page_size", String.valueOf(limit));
-        if (safePage > 1) {
-            params.put("page_num", String.valueOf(safePage));
-        }
-        if (types != null && !types.isBlank()) {
-            params.put("types", types);
-        }
-        params.put("show_fields", "business,photos");
-        params.put("output", "JSON");
-        JsonNode root = get("/v5/place/text", params);
-        JsonNode pois = root.path("pois");
-        if (!pois.isArray()) {
-            log.info("[AMap] POI 搜索无数组结果 city={} keywords={}", city, keywords);
-            return List.of();
-        }
+        return executeSingleFlight(cacheKey, () -> {
+            @SuppressWarnings("unchecked")
+            List<MapPoi> recheck = getCached(cacheKey, List.class);
+            if (recheck != null) {
+                return recheck;
+            }
+            log.info("[AMap] POI 搜索 city={} keywords={} types={} limit={} page={}",
+                city, keywords, types == null || types.isBlank() ? "-" : types, limit, safePage);
+            Map<String, String> params = new LinkedHashMap<>();
+            params.put("keywords", keywords);
+            params.put("region", city);
+            params.put("city_limit", "true");
+            params.put("page_size", String.valueOf(limit));
+            if (safePage > 1) {
+                params.put("page_num", String.valueOf(safePage));
+            }
+            if (types != null && !types.isBlank()) {
+                params.put("types", types);
+            }
+            params.put("show_fields", "business,photos");
+            params.put("output", "JSON");
+            JsonNode root = get("/v5/place/text", params);
+            JsonNode pois = root.path("pois");
+            if (!pois.isArray()) {
+                log.info("[AMap] POI 搜索无数组结果 city={} keywords={}", city, keywords);
+                return List.of();
+            }
 
-        List<MapPoi> immutable = parsePois(root.path("pois"), limit);
-        putCache(cacheKey, immutable, POI_CACHE_TTL_MS);
-        log.info("[AMap] POI 搜索完成 city={} keywords={} types={} resultCount={}",
-            city, keywords, types == null || types.isBlank() ? "-" : types, immutable.size());
-        return immutable;
+            List<MapPoi> immutable = parsePois(root.path("pois"), limit);
+            putCache(cacheKey, immutable, POI_CACHE_TTL_MS);
+            log.info("[AMap] POI 搜索完成 city={} keywords={} types={} resultCount={}",
+                city, keywords, types == null || types.isBlank() ? "-" : types, immutable.size());
+            return immutable;
+        });
     }
 
     /**
@@ -194,25 +252,32 @@ public class AmapMapContextService {
         if (cached != null) {
             return cached;
         }
-        log.info("[AMap] 周边 POI 搜索 city={} center={},{} radius={} types={} keywords={}",
-            city, center.longitude(), center.latitude(), radiusMeters, types, keywords);
-        Map<String, String> params = new LinkedHashMap<>();
-        params.put("location", center.longitude() + "," + center.latitude());
-        params.put("radius", String.valueOf(Math.max(100, radiusMeters)));
-        params.put("page_size", String.valueOf(limit));
-        if (types != null && !types.isBlank()) {
-            params.put("types", types);
-        }
-        if (keywords != null && !keywords.isBlank()) {
-            params.put("keywords", keywords);
-        }
-        params.put("show_fields", "business,photos");
-        params.put("output", "JSON");
-        JsonNode root = get("/v5/place/around", params);
-        List<MapPoi> result = parsePois(root.path("pois"), limit);
-        putCache(cacheKey, result, POI_CACHE_TTL_MS);
-        log.info("[AMap] 周边 POI 完成 city={} resultCount={}", city, result.size());
-        return result;
+        return executeSingleFlight(cacheKey, () -> {
+            @SuppressWarnings("unchecked")
+            List<MapPoi> recheck = getCached(cacheKey, List.class);
+            if (recheck != null) {
+                return recheck;
+            }
+            log.info("[AMap] 周边 POI 搜索 city={} center={},{} radius={} types={} keywords={}",
+                city, center.longitude(), center.latitude(), radiusMeters, types, keywords);
+            Map<String, String> params = new LinkedHashMap<>();
+            params.put("location", center.longitude() + "," + center.latitude());
+            params.put("radius", String.valueOf(Math.max(100, radiusMeters)));
+            params.put("page_size", String.valueOf(limit));
+            if (types != null && !types.isBlank()) {
+                params.put("types", types);
+            }
+            if (keywords != null && !keywords.isBlank()) {
+                params.put("keywords", keywords);
+            }
+            params.put("show_fields", "business,photos");
+            params.put("output", "JSON");
+            JsonNode root = get("/v5/place/around", params);
+            List<MapPoi> result = parsePois(root.path("pois"), limit);
+            putCache(cacheKey, result, POI_CACHE_TTL_MS);
+            log.info("[AMap] 周边 POI 完成 city={} resultCount={}", city, result.size());
+            return result;
+        });
     }
 
     /**
@@ -238,38 +303,44 @@ public class AmapMapContextService {
         if (cached != null) {
             return cached;
         }
-        String path = switch (normalized) {
-            case "walking" -> "/v5/direction/walking";
-            case "transit" -> "/v5/direction/transit/integrated";
-            default -> "/v5/direction/driving";
-        };
-        Map<String, String> params = new LinkedHashMap<>();
-        params.put("origin", origin.longitude() + "," + origin.latitude());
-        params.put("destination", destination.longitude() + "," + destination.latitude());
-        params.put("show_fields", "cost");
-        if ("transit".equals(normalized)) {
-            String cityCode = "";
-            try {
-                cityCode = geocode(city).adcode();
-            } catch (Exception ignore) {
-                // 地理编码失败时退回城市名，仍有机会命中。
+        return executeSingleFlight(cacheKey, () -> {
+            TravelLeg recheck = getCached(cacheKey, TravelLeg.class);
+            if (recheck != null) {
+                return recheck;
             }
-            if (cityCode == null || cityCode.isBlank()) {
-                cityCode = city == null ? "" : city.trim();
+            String path = switch (normalized) {
+                case "walking" -> "/v5/direction/walking";
+                case "transit" -> "/v5/direction/transit/integrated";
+                default -> "/v5/direction/driving";
+            };
+            Map<String, String> params = new LinkedHashMap<>();
+            params.put("origin", origin.longitude() + "," + origin.latitude());
+            params.put("destination", destination.longitude() + "," + destination.latitude());
+            params.put("show_fields", "cost");
+            if ("transit".equals(normalized)) {
+                String cityCode = "";
+                try {
+                    cityCode = geocode(city).adcode();
+                } catch (Exception ignore) {
+                    // 地理编码失败时退回城市名，仍有机会命中。
+                }
+                if (cityCode == null || cityCode.isBlank()) {
+                    cityCode = city == null ? "" : city.trim();
+                }
+                params.put("city1", cityCode);
+                params.put("city2", cityCode);
             }
-            params.put("city1", cityCode);
-            params.put("city2", cityCode);
-        }
-        params.put("output", "JSON");
-        JsonNode root = get(path, params);
-        TravelLeg leg = parseTravelLeg(root, normalized);
-        if (leg != null) {
-            putCache(cacheKey, leg, DIRECTION_CACHE_TTL_MS);
-        }
-        log.debug("[AMap] 路径查询完成 mode={} origin={},{} destination={},{} leg={}",
-            normalized, origin.longitude(), origin.latitude(),
-            destination.longitude(), destination.latitude(), leg);
-        return leg;
+            params.put("output", "JSON");
+            JsonNode root = get(path, params);
+            TravelLeg leg = parseTravelLeg(root, normalized);
+            if (leg != null) {
+                putCache(cacheKey, leg, DIRECTION_CACHE_TTL_MS);
+            }
+            log.debug("[AMap] 路径查询完成 mode={} origin={},{} destination={},{} leg={}",
+                normalized, origin.longitude(), origin.latitude(),
+                destination.longitude(), destination.latitude(), leg);
+            return leg;
+        });
     }
 
     private List<MapPoi> parsePois(JsonNode pois, int limit) {
@@ -456,87 +527,121 @@ public class AmapMapContextService {
             log.debug("[AMap] 天气查询命中缓存 city={} cityCode={} count={}", city, cityCode, cached.size());
             return cached;
         }
-        log.info("[AMap] 天气查询 city={} cityCode={}", city, cityCode);
-        Map<String, String> params = new LinkedHashMap<>();
-        params.put("city", cityCode);
-        params.put("extensions", "all");
-        params.put("output", "JSON");
-        JsonNode root = get("/v3/weather/weatherInfo", params);
-        JsonNode forecasts = root.path("forecasts");
-        if (!forecasts.isArray() || forecasts.isEmpty()) {
-            log.info("[AMap] 天气查询无 forecasts city={}", city);
-            return List.of();
-        }
-        JsonNode casts = forecasts.get(0).path("casts");
-        if (!casts.isArray()) {
-            log.info("[AMap] 天气查询无 casts city={}", city);
-            return List.of();
-        }
+        return executeSingleFlight(cacheKey, () -> {
+            @SuppressWarnings("unchecked")
+            List<MapWeatherForecast> recheck = getCached(cacheKey, List.class);
+            if (recheck != null) {
+                return recheck;
+            }
+            log.info("[AMap] 天气查询 city={} cityCode={}", city, cityCode);
+            Map<String, String> params = new LinkedHashMap<>();
+            params.put("city", cityCode);
+            params.put("extensions", "all");
+            params.put("output", "JSON");
+            JsonNode root = get("/v3/weather/weatherInfo", params);
+            JsonNode forecasts = root.path("forecasts");
+            if (!forecasts.isArray() || forecasts.isEmpty()) {
+                log.info("[AMap] 天气查询无 forecasts city={}", city);
+                return List.of();
+            }
+            JsonNode casts = forecasts.get(0).path("casts");
+            if (!casts.isArray()) {
+                log.info("[AMap] 天气查询无 casts city={}", city);
+                return List.of();
+            }
 
-        List<MapWeatherForecast> result = new ArrayList<>();
-        for (JsonNode cast : casts) {
-            result.add(new MapWeatherForecast(
-                text(cast.path("date")),
-                city,
-                text(cast.path("dayweather")),
-                text(cast.path("nightweather")),
-                parseInteger(text(cast.path("daytemp"))),
-                parseInteger(text(cast.path("nighttemp"))),
-                text(cast.path("daywind")),
-                text(cast.path("daypower"))
-            ));
-        }
-        List<MapWeatherForecast> immutable = List.copyOf(result);
-        putCache(cacheKey, immutable, WEATHER_CACHE_TTL_MS);
-        log.info("[AMap] 天气查询完成 city={} forecastDays={}", city, immutable.size());
-        return immutable;
+            List<MapWeatherForecast> result = new ArrayList<>();
+            for (JsonNode cast : casts) {
+                result.add(new MapWeatherForecast(
+                    text(cast.path("date")),
+                    city,
+                    text(cast.path("dayweather")),
+                    text(cast.path("nightweather")),
+                    parseInteger(text(cast.path("daytemp"))),
+                    parseInteger(text(cast.path("nighttemp"))),
+                    text(cast.path("daywind")),
+                    text(cast.path("daypower"))
+                ));
+            }
+            List<MapWeatherForecast> immutable = List.copyOf(result);
+            putCache(cacheKey, immutable, WEATHER_CACHE_TTL_MS);
+            log.info("[AMap] 天气查询完成 city={} forecastDays={}", city, immutable.size());
+            return immutable;
+        });
     }
 
     private JsonNode get(String path, Map<String, String> params) throws IOException, InterruptedException {
-        Map<String, String> finalParams = new LinkedHashMap<>();
-        finalParams.put("key", apiKey());
-        finalParams.putAll(params);
-        URI requestUri = uri(path, finalParams);
-        int maxAttempts = Math.max(1, rateLimitRetries + 1);
-        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-            waitForAmapSlot(path, attempt);
-            HttpRequest request = HttpRequest.newBuilder(requestUri)
-                .timeout(Duration.ofSeconds(8))
-                .GET()
-                .build();
-            long startedAt = System.currentTimeMillis();
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            log.debug("[AMap] HTTP GET path={} status={} attempt={}/{} elapsedMs={} bodyLength={}",
-                path,
-                response.statusCode(),
-                attempt,
-                maxAttempts,
-                System.currentTimeMillis() - startedAt,
-                response.body() == null ? 0 : response.body().length());
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                log.warn("[AMap] HTTP 状态异常 path={} status={} attempt={}/{}",
-                    path, response.statusCode(), attempt, maxAttempts);
-                throw new BizException("高德 HTTP 状态异常 path=" + path + " status=" + response.statusCode());
+        String toolName = resolveToolName(path);
+        long callStartedAt = System.currentTimeMillis();
+        String outcome = "error";
+        try {
+            Map<String, String> finalParams = new LinkedHashMap<>();
+            finalParams.put("key", apiKey());
+            finalParams.putAll(params);
+            URI requestUri = uri(path, finalParams);
+            int maxAttempts = Math.max(1, rateLimitRetries + 1);
+            for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+                waitForAmapSlot(path, attempt);
+                HttpRequest request = HttpRequest.newBuilder(requestUri)
+                    .timeout(Duration.ofSeconds(8))
+                    .GET()
+                    .build();
+                long startedAt = System.currentTimeMillis();
+                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                log.debug("[AMap] HTTP GET path={} status={} attempt={}/{} elapsedMs={} bodyLength={}",
+                    path,
+                    response.statusCode(),
+                    attempt,
+                    maxAttempts,
+                    System.currentTimeMillis() - startedAt,
+                    response.body() == null ? 0 : response.body().length());
+                if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                    log.warn("[AMap] HTTP 状态异常 path={} status={} attempt={}/{}",
+                        path, response.statusCode(), attempt, maxAttempts);
+                    throw new BizException("高德 HTTP 状态异常 path=" + path + " status=" + response.statusCode());
+                }
+                JsonNode root = JsonUtils.getObjectMapper().readTree(response.body());
+                if (!"0".equals(root.path("status").asText(""))) {
+                    outcome = "ok";
+                    return root;
+                }
+                String infocode = text(root.path("infocode"));
+                String info = text(root.path("info"));
+                if (isRateLimited(infocode) && attempt < maxAttempts) {
+                    log.warn("[AMap] 触发高德 QPS 限流，等待后重试 path={} infocode={} info={} attempt={}/{} retryDelayMs={}",
+                        path, infocode, info, attempt, maxAttempts, safeRetryDelayMs());
+                    Thread.sleep(safeRetryDelayMs());
+                    continue;
+                }
+                log.warn("[AMap] 业务状态失败 path={} infocode={} info={} attempt={}/{}",
+                    path, infocode, info, attempt, maxAttempts);
+                throw new BizException("高德接口返回失败 path=" + path
+                    + " infocode=" + infocode
+                    + " info=" + info);
             }
-            JsonNode root = JsonUtils.getObjectMapper().readTree(response.body());
-            if (!"0".equals(root.path("status").asText(""))) {
-                return root;
-            }
-            String infocode = text(root.path("infocode"));
-            String info = text(root.path("info"));
-            if (isRateLimited(infocode) && attempt < maxAttempts) {
-                log.warn("[AMap] 触发高德 QPS 限流，等待后重试 path={} infocode={} info={} attempt={}/{} retryDelayMs={}",
-                    path, infocode, info, attempt, maxAttempts, safeRetryDelayMs());
-                Thread.sleep(safeRetryDelayMs());
-                continue;
-            }
-            log.warn("[AMap] 业务状态失败 path={} infocode={} info={} attempt={}/{}",
-                path, infocode, info, attempt, maxAttempts);
-            throw new BizException("高德接口返回失败 path=" + path
-                + " infocode=" + infocode
-                + " info=" + info);
+            throw new BizException("高德接口调用失败 path=" + path);
+        } catch (HttpTimeoutException ex) {
+            outcome = "timeout";
+            throw ex;
+        } finally {
+            tripstarMetrics.recordToolCall(toolName, outcome, System.currentTimeMillis() - callStartedAt);
         }
-        throw new BizException("高德接口调用失败 path=" + path);
+    }
+
+    private static String resolveToolName(String path) {
+        if (path == null) {
+            return "amap_poi";
+        }
+        if (path.startsWith("/v3/geocode")) {
+            return "amap_geocode";
+        }
+        if (path.startsWith("/v3/weather")) {
+            return "amap_weather";
+        }
+        if (path.startsWith("/v5/direction")) {
+            return "amap_direction";
+        }
+        return "amap_poi";
     }
 
     private void waitForAmapSlot(String path, int attempt) throws InterruptedException {
@@ -654,30 +759,30 @@ public class AmapMapContextService {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
+    private <T> T executeSingleFlight(String key, SingleFlightGroup.CheckedSupplier<T> loader)
+        throws IOException, InterruptedException {
+        try {
+            return singleFlight.execute(key, loader);
+        } catch (IOException | InterruptedException | RuntimeException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IOException(ex.getMessage(), ex);
+        }
+    }
+
     private <T> T getCached(String key, Class<T> type) {
-        CacheEntry<?> entry = cache.get(key);
+        CacheEntry<?> entry = cache.getIfPresent(key);
         if (entry == null) {
             return null;
         }
-        if (System.currentTimeMillis() > entry.expiresAt) {
-            cache.remove(key, entry);
-            return null;
-        }
-        return type.isInstance(entry.value) ? type.cast(entry.value) : null;
+        return type.isInstance(entry.value()) ? type.cast(entry.value()) : null;
     }
 
     private void putCache(String key, Object value, long ttlMs) {
-        if (cache.size() >= MAX_CACHE_ENTRIES) {
-            long now = System.currentTimeMillis();
-            cache.entrySet().removeIf(e -> now > e.getValue().expiresAt);
-            if (cache.size() >= MAX_CACHE_ENTRIES) {
-                cache.clear();
-            }
-        }
-        cache.put(key, new CacheEntry<>(value, System.currentTimeMillis() + ttlMs));
+        cache.put(key, new CacheEntry<>(value, ttlMs));
     }
 
-    private record CacheEntry<T>(T value, long expiresAt) {
+    private record CacheEntry<T>(T value, long ttlMs) {
     }
 
     public record GeocodeResult(String adcode, MapPoint point) {

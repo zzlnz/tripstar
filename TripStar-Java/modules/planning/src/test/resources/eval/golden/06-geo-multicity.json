@@ -1,0 +1,377 @@
+[
+  {
+    "id": "G06-001",
+    "dimension": "地理防折返与多城衔接",
+    "title": "北京同日混排市区与远郊八达岭长城触发LEG_TOO_LONG",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "北京1日游",
+      "cities": ["北京"],
+      "startDate": "2026-12-20",
+      "transportation": "公共交通",
+      "attractions": [
+        { "city": "北京", "name": "故宫博物院", "lng": 116.397026, "lat": 39.918058, "type": "风景名胜", "rating": "4.9" },
+        { "city": "北京", "name": "八达岭长城", "lng": 116.020, "lat": 40.354, "type": "风景名胜", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "全季酒店(北京王府井店)", "lng": 116.41268, "lat": 39.91452, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8" },
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "故宫长城" }
+      ]
+    },
+    "assertions": {
+      "mustContainDefectCodes": ["LEG_TOO_LONG"]
+    }
+  },
+  {
+    "id": "G06-002",
+    "dimension": "地理防折返与多城衔接",
+    "title": "北京转西安高铁4.5h转场日延迟至14:00起步且上限1站",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "北京西安双城游",
+      "cityStays": [{ "city": "北京", "days": 1 }, { "city": "西安", "days": 1 }],
+      "startDate": "2026-12-20",
+      "intercityTransports": [
+        { "fromCity": "北京", "toCity": "西安", "mode": "高铁", "durationMinutes": 270, "estimatedCost": 515, "summary": "北京西→西安北 高铁二等座约4.5小时 ¥515" }
+      ],
+      "attractions": [
+        { "city": "北京", "name": "故宫博物院", "lng": 116.397026, "lat": 39.918058, "type": "风景名胜", "rating": "4.9" },
+        { "city": "西安", "name": "回民街", "lng": 108.943, "lat": 34.263, "type": "风景名胜;历史街区", "rating": "4.7" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "全季酒店(北京王府井店)", "lng": 116.41268, "lat": 39.91452, "type": "住宿服务", "rating": "4.8" },
+        { "city": "西安", "name": "全季酒店(西安钟楼店)", "lng": 108.948, "lat": 34.260, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8" },
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5" },
+        { "city": "西安", "name": "西安饭庄(钟楼店)", "lng": 108.948, "lat": 34.259, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "西安", "name": "老孙家羊肉泡馍", "lng": 108.943, "lat": 34.263, "type": "餐饮服务", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "北京故宫" },
+        { "dayIndex": 1, "stops": [{ "poiId": "A2" }], "mealIds": ["R3", "R4"], "hotelId": "H2", "theme": "初抵长安" }
+      ]
+    },
+    "assertions": {
+      "expectedMaxStopsForDayIndex": 1,
+      "expectedMaxStopsForDay": 1,
+      "expectedTransferStartDayIndex": 1,
+      "expectedTransferStartMinute": 840
+    }
+  },
+  {
+    "id": "G06-003",
+    "dimension": "地理防折返与多城衔接",
+    "title": "杭州转苏州高铁1.5h转场日11:00起步且上限2站",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "杭州苏州连游",
+      "cityStays": [{ "city": "杭州", "days": 1 }, { "city": "苏州", "days": 1 }],
+      "startDate": "2026-12-20",
+      "intercityTransports": [
+        { "fromCity": "杭州", "toCity": "苏州", "mode": "高铁", "durationMinutes": 90, "estimatedCost": 118, "summary": "杭州东→苏州 高铁约1.5小时 ¥118" }
+      ],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" },
+        { "city": "苏州", "name": "平江路历史街区", "lng": 120.633, "lat": 31.316, "type": "风景名胜", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" },
+        { "city": "苏州", "name": "全季酒店(苏州观前街店)", "lng": 120.624, "lat": 31.313, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "苏州", "name": "松鹤楼菜馆(观前店)", "lng": 120.623, "lat": 31.314, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "苏州", "name": "得月楼(太监弄店)", "lng": 120.621, "lat": 31.312, "type": "餐饮服务", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖" },
+        { "dayIndex": 1, "stops": [{ "poiId": "A2" }], "mealIds": ["R3", "R4"], "hotelId": "H2", "theme": "平江路" }
+      ]
+    },
+    "assertions": {
+      "expectedMaxStopsForDayIndex": 1,
+      "expectedMaxStopsForDay": 2,
+      "expectedTransferStartDayIndex": 1,
+      "expectedTransferStartMinute": 660
+    }
+  },
+  {
+    "id": "G06-004",
+    "dimension": "地理防折返与多城衔接",
+    "title": "北京西安双城跨城高铁真实票价¥515精确纳入预算",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "北京西安双城游",
+      "cityStays": [{ "city": "北京", "days": 1 }, { "city": "西安", "days": 1 }],
+      "startDate": "2026-12-20",
+      "budget": 5000,
+      "runSchedule": true,
+      "intercityTransports": [
+        { "fromCity": "北京", "toCity": "西安", "mode": "高铁", "durationMinutes": 270, "estimatedCost": 515, "summary": "北京西→西安北 高铁二等座 ¥515" }
+      ],
+      "attractions": [
+        { "city": "北京", "name": "故宫博物院", "lng": 116.397026, "lat": 39.918058, "type": "风景名胜", "rating": "4.9" },
+        { "city": "西安", "name": "大雁塔", "lng": 108.964, "lat": 34.219, "type": "风景名胜", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "全季酒店(北京王府井店)", "lng": 116.41268, "lat": 39.91452, "type": "住宿服务", "rating": "4.8" },
+        { "city": "西安", "name": "全季酒店(西安钟楼店)", "lng": 108.948, "lat": 34.260, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8" },
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5" },
+        { "city": "西安", "name": "长安大牌档(赛格店)", "lng": 108.947, "lat": 34.222, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "西安", "name": "西安饭庄(钟楼店)", "lng": 108.948, "lat": 34.259, "type": "餐饮服务", "rating": "4.7" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "北京" },
+        { "dayIndex": 1, "stops": [{ "poiId": "A2" }], "mealIds": ["R3", "R4"], "hotelId": "H2", "theme": "西安" }
+      ]
+    },
+    "assertions": {
+      "expectedMinIntercityCost": 515
+    }
+  },
+  {
+    "id": "G06-005",
+    "dimension": "地理防折返与多城衔接",
+    "title": "西安远郊兵马俑距市中心超过30km连续多天远郊触发REMOTE_DAY_OVERFLOW",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "西安2天",
+      "cityStays": [{ "city": "西安", "days": 2 }],
+      "startDate": "2026-12-20",
+      "transportation": "公共交通",
+      "attractions": [
+        { "city": "西安", "name": "秦始皇帝陵博物院(兵马俑)", "lng": 109.278, "lat": 34.384, "type": "风景名胜;博物馆", "rating": "4.9" },
+        { "city": "西安", "name": "华清宫", "lng": 109.212, "lat": 34.364, "type": "风景名胜", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "西安", "name": "全季酒店(西安钟楼店)", "lng": 108.948, "lat": 34.260, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "西安", "name": "西安饭庄(钟楼店)", "lng": 108.948, "lat": 34.259, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "西安", "name": "老孙家羊肉泡馍", "lng": 108.943, "lat": 34.263, "type": "餐饮服务", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "兵马俑" },
+        { "dayIndex": 1, "stops": [{ "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "华清宫" }
+      ]
+    },
+    "assertions": {
+      "mustContainDefectCodes": ["REMOTE_DAY_OVERFLOW"]
+    }
+  },
+  {
+    "id": "G06-006",
+    "dimension": "地理防折返与多城衔接",
+    "title": "杭州西湖周边片区聚类3站短距离顺路0个LEG_TOO_LONG",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "杭州西湖片区游",
+      "cities": ["杭州"],
+      "startDate": "2026-12-20",
+      "runPostProcessor": true,
+      "runSchedule": true,
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" },
+        { "city": "杭州", "name": "雷峰塔景区", "lng": 120.148, "lat": 30.231, "type": "风景名胜", "rating": "4.7" },
+        { "city": "杭州", "name": "中国丝绸博物馆", "lng": 120.15284, "lat": 30.22063, "type": "博物馆", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A3" }, { "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖南线" }
+      ]
+    },
+    "assertions": {
+      "mustExcludeDefectCodes": ["LEG_TOO_LONG", "REMOTE_DAY_OVERFLOW"]
+    }
+  },
+  {
+    "id": "G06-007",
+    "dimension": "地理防折返与多城衔接",
+    "title": "杭州+苏州双城3天端到端不串城不空天",
+    "runnerType": "END_TO_END_DETERMINISTIC",
+    "input": {
+      "rawText": "杭州2天加苏州1天",
+      "cityStays": [{ "city": "杭州", "days": 2 }, { "city": "苏州", "days": 1 }],
+      "startDate": "2026-12-20",
+      "intercityTransports": [
+        { "fromCity": "杭州", "toCity": "苏州", "mode": "高铁", "durationMinutes": 90, "estimatedCost": 118, "summary": "杭州东→苏州 高铁约1.5小时 ¥118" }
+      ],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" },
+        { "city": "杭州", "name": "灵隐飞来峰景区", "lng": 120.10142, "lat": 30.24089, "type": "风景名胜", "rating": "4.8" },
+        { "city": "杭州", "name": "中国丝绸博物馆", "lng": 120.15284, "lat": 30.22063, "type": "博物馆", "rating": "4.8" },
+        { "city": "杭州", "name": "清河坊历史文化特色街区", "lng": 120.170, "lat": 30.241, "type": "风景名胜;历史街区", "rating": "4.7" },
+        { "city": "苏州", "name": "拙政园", "lng": 120.629, "lat": 31.324, "type": "风景名胜;园林", "rating": "4.9" },
+        { "city": "苏州", "name": "平江路历史街区", "lng": 120.633, "lat": 31.316, "type": "风景名胜;历史街区", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" },
+        { "city": "苏州", "name": "全季酒店(苏州观前街店)", "lng": 120.624, "lat": 31.313, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "知味观(仁和路店)", "lng": 120.162, "lat": 30.255, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "绿茶餐厅(龙井路店)", "lng": 120.128, "lat": 30.232, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "苏州", "name": "松鹤楼菜馆(观前店)", "lng": 120.623, "lat": 31.314, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "苏州", "name": "得月楼(太监弄店)", "lng": 120.621, "lat": 31.312, "type": "餐饮服务", "rating": "4.6" }
+      ]
+    },
+    "assertions": {
+      "expectedMinDays": 3,
+      "expectedMinIntercityCost": 118,
+      "mustExcludeDefectCodes": ["EMPTY_DAY", "DUPLICATE_STOP"]
+    }
+  },
+  {
+    "id": "G06-008",
+    "dimension": "地理防折返与多城衔接",
+    "title": "成都远郊青城山超越22km公交半径默认过滤但自驾模式保留",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "成都自驾游青城山",
+      "cityStays": [{ "city": "成都", "days": 2 }],
+      "transportation": "自驾",
+      "attractions": [
+        { "city": "成都", "name": "锦里古街", "lng": 104.04982, "lat": 30.64586, "type": "风景名胜", "rating": "4.7" },
+        { "city": "成都", "name": "青城山风景名胜区", "lng": 103.571, "lat": 30.900, "type": "风景名胜", "rating": "4.9" }
+      ]
+    },
+    "assertions": {
+      "expectedPoolContains": ["锦里古街", "青城山风景名胜区"]
+    }
+  },
+  {
+    "id": "G06-009",
+    "dimension": "地理防折返与多城衔接",
+    "title": "同城重复景点排在不同天触发DUPLICATE_STOP",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "深圳2天",
+      "cityStays": [{ "city": "深圳", "days": 2 }],
+      "startDate": "2026-12-20",
+      "attractions": [
+        { "city": "深圳", "name": "深圳湾公园", "lng": 113.99, "lat": 22.52, "type": "风景名胜", "rating": "4.9" },
+        { "city": "深圳", "name": "世界之窗", "lng": 113.973, "lat": 22.536, "type": "风景名胜", "rating": "4.7" }
+      ],
+      "hotels": [
+        { "city": "深圳", "name": "全季酒店(深圳福田市民中心店)", "lng": 114.058, "lat": 22.542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "深圳", "name": "润园四季椰子鸡", "lng": 114.055, "lat": 22.542, "type": "餐饮服务", "rating": "4.8" },
+        { "city": "深圳", "name": "点都德(卓悦中心店)", "lng": 114.062, "lat": 22.536, "type": "餐饮服务", "rating": "4.7" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "Day1" },
+        { "dayIndex": 1, "stops": [{ "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "Day2" }
+      ]
+    },
+    "assertions": {
+      "mustContainDefectCodes": ["DUPLICATE_STOP"]
+    }
+  },
+  {
+    "id": "G06-010",
+    "dimension": "地理防折返与多城衔接",
+    "title": "空天行程立即触发EMPTY_DAY硬缺陷",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "苏州2天",
+      "cityStays": [{ "city": "苏州", "days": 2 }],
+      "startDate": "2026-12-20",
+      "attractions": [
+        { "city": "苏州", "name": "拙政园", "lng": 120.629, "lat": 31.324, "type": "风景名胜", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "苏州", "name": "全季酒店(苏州观前街店)", "lng": 120.624, "lat": 31.313, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "苏州", "name": "松鹤楼菜馆(观前店)", "lng": 120.623, "lat": 31.314, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "苏州", "name": "得月楼(太监弄店)", "lng": 120.621, "lat": 31.312, "type": "餐饮服务", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "Day1" },
+        { "dayIndex": 1, "stops": [], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "Day2" }
+      ]
+    },
+    "assertions": {
+      "mustContainDefectCodes": ["EMPTY_DAY"]
+    }
+  },
+  {
+    "id": "G06-011",
+    "dimension": "地理防折返与多城衔接",
+    "title": "强预约大馆故宫与国博同日塞入经RoutePostProcessor跨天分散",
+    "runnerType": "END_TO_END_DETERMINISTIC",
+    "input": {
+      "rawText": "北京2天文化之旅",
+      "cityStays": [{ "city": "北京", "days": 2 }],
+      "startDate": "2026-12-22",
+      "mustSee": ["故宫博物院", "中国国家博物馆"],
+      "attractions": [
+        { "city": "北京", "name": "故宫博物院", "lng": 116.397026, "lat": 39.918058, "type": "风景名胜;博物馆", "rating": "4.9" },
+        { "city": "北京", "name": "中国国家博物馆", "lng": 116.401394, "lat": 39.905514, "type": "科教文化服务;博物馆", "rating": "4.9" },
+        { "city": "北京", "name": "天坛公园", "lng": 116.410886, "lat": 39.881949, "type": "风景名胜;公园", "rating": "4.8" },
+        { "city": "北京", "name": "景山公园", "lng": 116.396574, "lat": 39.924885, "type": "风景名胜;公园", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "全季酒店(北京王府井店)", "lng": 116.41268, "lat": 39.91452, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8" },
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5" },
+        { "city": "北京", "name": "全聚德烤鸭店(前门店)", "lng": 116.398, "lat": 39.898, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "北京", "name": "便宜坊烤鸭店(鲜鱼口店)", "lng": 116.401, "lat": 39.897, "type": "餐饮服务", "rating": "4.6" }
+      ]
+    },
+    "assertions": {
+      "expectedMinDays": 2,
+      "expectedPlanAttractionContains": ["故宫博物院", "中国国家博物馆"],
+      "mustExcludeDefectCodes": ["MUST_SEE_MISSING", "DUPLICATE_STOP"]
+    }
+  },
+  {
+    "id": "G06-012",
+    "dimension": "地理防折返与多城衔接",
+    "title": "北京同城少餐食传参触发MEAL_MISSING校验",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "北京1日",
+      "cities": ["北京"],
+      "startDate": "2026-12-20",
+      "attractions": [
+        { "city": "北京", "name": "天坛公园", "lng": 116.410886, "lat": 39.881949, "type": "风景名胜", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "全季酒店(北京王府井店)", "lng": 116.41268, "lat": 39.91452, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1"], "hotelId": "H1", "theme": "天坛" }
+      ]
+    },
+    "assertions": {
+      "mustContainDefectCodes": ["MEAL_MISSING"]
+    }
+  }
+]

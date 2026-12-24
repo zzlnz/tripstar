@@ -1,0 +1,3617 @@
+[
+  {
+    "chunk_uid": "tkc-hz-001",
+    "city": "杭州",
+    "topic": "night_show",
+    "related_pois": [
+      "钱江新城灯光秀",
+      "钱江世纪公园"
+    ],
+    "season": "all",
+    "content": "钱江新城灯光秀仅在夜间亮灯，通常周五、周六18:30和19:30各一场，周日至周四19:30一场，白天前往完全无灯光效果。建议18:00后抵达城市阳台占靠江前排位，也可隔江在钱江世纪公园远眺全景，避开散场地铁拥堵。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-002",
+    "city": "杭州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "灵隐飞来峰景区",
+      "灵隐寺",
+      "法喜寺"
+    ],
+    "season": "all",
+    "content": "灵隐寺与灵隐飞来峰景区节假日极易堵车限行，建议早7:30前入园避开旅行团大军，且需注意景区约17:00起停止入园，切勿下午四点半后赶去。游完灵隐可顺路步行或乘接驳车前往法喜寺拍黄墙网红机位，全程不走回头路。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-003",
+    "city": "杭州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "灵隐寺",
+      "灵隐飞来峰景区"
+    ],
+    "season": "all",
+    "content": "前往灵隐寺需先买飞来峰景区门票进入，再于灵隐寺入口单独购买香花券入寺，二者均建议提前通过官方公众号实名预约。周末及初一十五灵隐路实施单双号或公交接驳管控，自驾易在灵隐支路长时间滞留，推荐地铁转接驳专线。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-004",
+    "city": "杭州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "浙江省博物馆(之江馆)",
+      "浙江省博物馆(孤山馆区)",
+      "中国丝绸博物馆"
+    ],
+    "season": "all",
+    "content": "浙江省博物馆(之江馆)、孤山馆区及中国丝绸博物馆均实行周一例行闭馆（法定节假日除外），规划周一行程务必提前避开室内馆。之江馆空间大需提前在官方平台分时段预约，入馆请携带本人有效身份证件原件。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-005",
+    "city": "杭州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "浙江省博物馆(之江馆)",
+      "中国丝绸博物馆",
+      "浙江大学艺术与考古博物馆"
+    ],
+    "season": "rainy",
+    "content": "杭州阴雨或梅雨季非常适合转入全室内展馆慢游：首选浙江省博物馆(之江馆)看十大镇馆之宝，或去西湖南线的中国丝绸博物馆拍旋梯光影，馆内空调恒温且无需撑伞淋雨，半天即可轻松消磨。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-006",
+    "city": "杭州",
+    "topic": "route_flow",
+    "related_pois": [
+      "西湖风景名胜区",
+      "杭州西湖风景名胜区-断桥残雪",
+      "浙江省博物馆(孤山馆区)",
+      "楼外楼(孤山路店)"
+    ],
+    "season": "all",
+    "content": "西湖北线经典不折返动线：早8:00从杭州西湖风景名胜区-断桥残雪出发走白堤，沿途经平湖秋月进入孤山路，串联浙江省博物馆(孤山馆区)与西泠印社，中午顺路在楼外楼(孤山路店)歇脚用午餐，全程平坦树荫多。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-007",
+    "city": "杭州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "西湖风景名胜区",
+      "杭州西湖风景名胜区-断桥残雪"
+    ],
+    "season": "all",
+    "content": "西湖断桥残雪与湖滨音乐喷泉区在上午10:00至下午16:00客流最为密集，拍照几乎全是人头。想拍空镜或晨雾湖面建议7:30前上白堤；若傍晚逛湖滨，音乐喷泉开演前半小时广场就会开始限流疏导。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-008",
+    "city": "杭州",
+    "topic": "route_flow",
+    "related_pois": [
+      "雷峰塔景区",
+      "西湖风景名胜区-太子湾公园",
+      "中国丝绸博物馆"
+    ],
+    "season": "all",
+    "content": "西湖南线顺路串联推荐：上午先游太子湾公园或花港观鱼，随后步行前往雷峰塔景区登塔俯瞰苏堤全景，下午顺道去玉皇山路的中国丝绸博物馆避暑休整。雷峰塔配有垂直电梯对膝盖友好，无需硬爬台阶。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-009",
+    "city": "杭州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "西湖风景名胜区-太子湾公园",
+      "太子湾郁金香花海公园"
+    ],
+    "season": "spring",
+    "content": "春季3月至4月太子湾郁金香花海公园与樱花盛放期实行分时段免费实名预约制，未预约现场无法入园。建议选择工作日早8:30第一批入园光线柔和且人少，周末南山路极度拥堵，务必乘公交或骑单车前往。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-010",
+    "city": "杭州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "西溪国家湿地公园",
+      "中国湿地博物馆"
+    ],
+    "season": "rainy",
+    "content": "西溪国家湿地公园遇中雨时摇橹船易停航且户外栈道湿滑，建议雨天直接改去湿地天目山路入口旁的中国湿地博物馆室内逛展；晴天则推荐走周家村进出，坐电瓶船搭配步行更省体力。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-011",
+    "city": "杭州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "西溪国家湿地公园",
+      "杭州西湖风景名胜区"
+    ],
+    "season": "all",
+    "content": "带父母老人或低龄儿童游西溪国家湿地公园，切忌选择全徒步深潭口长线，建议购买公园电瓶船加电瓶车联票，在烟水渔庄与河渚街上下船，单日步行可控制在轻松范围，船行湖面微风吹拂长辈非常惬意。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-012",
+    "city": "杭州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "胡雪岩旧居",
+      "清河坊历史文化特色街区",
+      "鼓楼"
+    ],
+    "season": "all",
+    "content": "胡雪岩旧居通常在16:30停止入场、17:00闭园，千万不要傍晚逛完河坊街再去而吃闭门羹。正确动线是下午14:30先逛胡雪岩旧居精雕细琢的江南园林建筑，16:30出来经鼓楼顺步走进清河坊历史文化特色街区吃晚餐看夜景。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-013",
+    "city": "杭州",
+    "topic": "route_flow",
+    "related_pois": [
+      "清河坊历史文化特色街区",
+      "南宋御街中山路步行街",
+      "五柳巷历史街区",
+      "鼓楼"
+    ],
+    "season": "all",
+    "content": "老杭州烟火气半日漫步线：从鼓楼穿过南宋御街中山路步行街，东拐进人少清幽、小河流水相伴的五柳巷历史街区喝咖啡晒太阳，傍晚再接清河坊历史文化特色街区看灯笼亮起，沿途平路好走适合慢节奏逛拍。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-014",
+    "city": "杭州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "清河坊历史文化特色街区",
+      "杭州酒家(延安路店)",
+      "奎元馆(解放路店)"
+    ],
+    "season": "all",
+    "content": "清河坊主街景区门口的叫花鸡、定胜糕和小海鲜摊位偏游客流水线，建议正餐移步周边老字号：想吃正宗虾爆鳝面和片儿川可去奎元馆(解放路店)，想点经典杭帮热菜去杭州酒家(延安路店)更稳妥，11:00前取号少排长队。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-015",
+    "city": "杭州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "楼外楼(孤山路店)",
+      "知味观(仁和路店)",
+      "外婆家(湖滨店)"
+    ],
+    "season": "all",
+    "content": "杭帮菜点菜避坑提示：传统西湖醋鱼用草鱼制作且醋味浓烈、部分食客觉得土腥偏酸，若不习惯建议改点龙井虾仁、宋嫂鱼羹、东坡肉或干炸响铃。外婆家(湖滨店)饭点等位久，16:45提前线上取号能省一小时。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-016",
+    "city": "杭州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "知味观(仁和路店)",
+      "新白鹿餐厅(龙游路店)",
+      "新周记·巷子里的江南味(平海路店)"
+    ],
+    "season": "all",
+    "content": "湖滨商圈周边高性价比江浙菜排队长，新白鹿餐厅(龙游路店)和新周记·巷子里的江南味(平海路店)建议11:00或17:00前开餐；早餐想尝小笼包、猫耳朵、条头糕等老杭州味，直接去知味观(仁和路店)一楼小吃档口更快。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-017",
+    "city": "杭州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "绿茶餐厅(龙井路店)",
+      "茶人村·龙井菜馆",
+      "叶叶菩提(灵隐寺店)"
+    ],
+    "season": "all",
+    "content": "在灵隐或龙井片区游玩时，叶叶菩提(灵隐寺店)主打精致素斋适合陪长辈或素食者；茶人村·龙井菜馆和绿茶餐厅(龙井路店)靠茶园景色好但周末翻台慢，建议午市11:00刚开档就到店，茶田小院傍晚蚊虫较多注意防蚊。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-018",
+    "city": "杭州",
+    "topic": "night_show",
+    "related_pois": [
+      "东河TAPROOM",
+      "镜·lounge bar(龙湖杭州西溪天街店)",
+      "钱江新城灯光秀"
+    ],
+    "season": "all",
+    "content": "杭州夜间微醺不用只在西湖边挤人潮：看完钱江新城灯光秀可打车回市中心，去东河边上的东河TAPROOM点一杯本地精酿坐露台吹风；若住在城西，镜·lounge bar(龙湖杭州西溪天街店)氛围安静适合情侣或朋友小酌聊天。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-019",
+    "city": "杭州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "亚朵酒店(杭州西湖湖滨店)",
+      "杭州西湖湖滨银泰亚朵酒店",
+      "杭州西湖湖滨凤起路地铁站亚朵酒店"
+    ],
+    "season": "all",
+    "content": "带老人或孩子住杭州优先选地铁龙翔桥或凤起路附近，如亚朵酒店(杭州西湖湖滨店)及周边银泰、凤起路店，步行即可达西湖湖滨与餐厅集群，午后回酒店午休非常方便，减少带着老人孩子换乘打车的折腾。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-020",
+    "city": "杭州",
+    "topic": "route_flow",
+    "related_pois": [
+      "杭州钱江新城钱江路亚朵酒店",
+      "钱江新城灯光秀",
+      "钱江世纪公园"
+    ],
+    "season": "all",
+    "content": "若计划连看钱江新城灯光秀与江滨夜跑散步，或次日需要从杭州东站赶早班高铁，入住杭州钱江新城钱江路亚朵酒店最顺路，晚上步行即可看灯光秀，避开西湖湖滨晚高峰堵车。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-021",
+    "city": "杭州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "浙江大学艺术与考古博物馆",
+      "中国湿地博物馆"
+    ],
+    "season": "summer",
+    "content": "杭州盛夏七八月地表酷热晒伤风险高，户外环西湖建议留给清晨或17:30以后，正午11:30至15:30最适合躲进浙江大学艺术与考古博物馆或中国湿地博物馆吹空调看特展，两馆展陈专业且客流相对西湖少很多。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-022",
+    "city": "杭州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "西湖风景名胜区",
+      "杭州西湖风景名胜区"
+    ],
+    "season": "all",
+    "content": "西湖外圈环湖步行超过十公里，带长辈千万别硬走苏堤和杨公堤全程。推荐在湖滨或断桥附近直接乘坐西湖环湖观光游览车（招手即停按段或环线乘坐），既能吹风赏湖光山色，又能让老人膝盖零负担。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-023",
+    "city": "杭州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "西湖风景名胜区",
+      "雷峰塔景区"
+    ],
+    "season": "autumn",
+    "content": "杭州十月桂花季与十一月秋叶季是西湖最美时段，北山街梧桐与满觉陇桂雨客流暴增。建议早上先游苏堤南端或雷峰塔景区，避开14:00后南山路堵车高峰，傍晚在长桥公园看雷峰塔夕照剪影性价比最高。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-024",
+    "city": "杭州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "中国丝绸博物馆",
+      "中国湿地博物馆",
+      "浙江大学艺术与考古博物馆"
+    ],
+    "season": "all",
+    "content": "中国湿地博物馆与浙江大学艺术与考古博物馆均需提前在官方小程序实名预约入馆，其中浙大艺博馆常设与特展水准极高但周一闭馆且限流，务必核对开放日，入校或入馆携带身份证件。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-025",
+    "city": "杭州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "浙帮人面馆(平海路)",
+      "奎元馆(解放路店)",
+      "点都德(杭州湖滨in77店)"
+    ],
+    "season": "all",
+    "content": "杭州湖滨片区如果同行有忌辣、老人或小朋友偏好清淡，除了本地面馆浙帮人面馆(平海路)与奎元馆(解放路店)（点单时提醒师傅少油少胡椒），也可选择点都德(杭州湖滨in77店)吃广式蒸点虾饺红米肠，清淡适口不易踩雷。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-026",
+    "city": "杭州",
+    "topic": "route_flow",
+    "related_pois": [
+      "西湖",
+      "灵隐寺",
+      "法喜寺"
+    ],
+    "season": "winter",
+    "content": "冬季杭州湿冷但游客比春秋少很多，上午顺游灵隐寺与法喜寺静心祈福，中午下山沿杨公堤或龙井路穿行，下午在西湖茅家埠或孤山赏残荷晒太阳，人少清净，穿防风羽绒服和防滑鞋即可。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-027",
+    "city": "杭州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "乔村二十八道(钱江世纪城店)",
+      "新周记·巷子里的江南味(平海路店)"
+    ],
+    "season": "all",
+    "content": "在钱江新城或奥体看夜景前后用餐，乔村二十八道(钱江世纪城店)主打家常江浙菜与小海鲜，菜量实在适合家庭聚餐；若在西湖边选新周记·巷子里的江南味(平海路店)，椒盐猪手和东坡肉较腻，建议搭配清炒时蔬解腻。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-028",
+    "city": "杭州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "杭州西湖风景名胜区-断桥残雪",
+      "西湖风景名胜区"
+    ],
+    "season": "winter",
+    "content": "冬日西湖一旦遇降雪，“断桥残雪”清晨极早便会聚集摄影爱好者，7:00前雪景最完整；若非下雪天，冬季晴日15:30至17:00太阳西斜时走白堤与北山街，光线柔和温暖，拍湖面波光最好看。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-029",
+    "city": "杭州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "浙江省博物馆(孤山馆区)",
+      "楼外楼(孤山路店)"
+    ],
+    "season": "rainy",
+    "content": "小雨天游西湖其实别有“烟雨江南”韵味：推荐打伞逛孤山，将浙江省博物馆(孤山馆区)作为室内避雨站，出来后就近到楼外楼(孤山路店)喝一杯热西湖龙井配定胜糕，赏雨打湖面而不必暴走。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-030",
+    "city": "杭州",
+    "topic": "night_show",
+    "related_pois": [
+      "清河坊历史文化特色街区",
+      "南宋御街中山路步行街",
+      "鼓楼"
+    ],
+    "season": "all",
+    "content": "河坊街与南宋御街夜晚亮灯后比白天更有古韵，推荐晚饭后19:00至21:00从鼓楼城墙下开始漫步，多数商铺21:30左右陆续打烊，无需太晚前往；街头现打麻糍与葱包桧现做热吃口感更好。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-031",
+    "city": "杭州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "西湖风景名胜区",
+      "杭州西湖风景名胜区"
+    ],
+    "season": "all",
+    "content": "西湖风景名胜区外围公园全天免费开放且无需预约，但若计划乘船登三潭印月小瀛洲岛，末班返程船通常在17:00左右收班（夏季略延后），请最晚15:30前上船登岛，避免只剩匆忙赶末班船。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-032",
+    "city": "杭州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "浙江省博物馆(之江馆)",
+      "中国丝绸博物馆"
+    ],
+    "season": "all",
+    "content": "带娃去浙江省博物馆(之江馆)非常合适，馆内空间开阔有大量文创互动、休息座椅与母婴室，建议一早9:00开馆入内，先直奔镇馆展厅，中午在馆内简餐区休整，避免小朋友在西湖景区暴走哭闹。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-033",
+    "city": "杭州",
+    "topic": "route_flow",
+    "related_pois": [
+      "如家精选酒店(杭州武林广场店)",
+      "杭州酒家(延安路店)",
+      "西湖风景名胜区"
+    ],
+    "season": "all",
+    "content": "预算友好住武林广场一带（如如家精选酒店(杭州武林广场店)）性价比极高，延安路一路向南步行或地铁一两站即可直达杭州酒家(延安路店)与西湖湖滨，相比景区内老旧客栈隔音更好且夜间点外卖便利。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-034",
+    "city": "杭州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "藏鲜工坊·西悦餐厅(西溪店)",
+      "西溪国家湿地公园"
+    ],
+    "season": "all",
+    "content": "逛西溪国家湿地公园周边正餐选择相对集中，藏鲜工坊·西悦餐厅(西溪店)环境安静适合家庭或商务聚餐，但节假日包厢与靠窗位紧张；若多人有海鲜过敏忌口，点餐时需主动向服务员确认汤底是否含虾蟹干货。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-035",
+    "city": "杭州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "法喜寺",
+      "灵隐寺"
+    ],
+    "season": "all",
+    "content": "法喜寺相比灵隐寺更安静清雅，但下午15:00至16:30网红御守店和最高层平台拍大殿屋檐的机位仍需排队。建议先早7:30游灵隐，10:30前乘电瓶车上法喜寺，顺道吃一碗清淡斋面体验极佳。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-036",
+    "city": "杭州",
+    "topic": "night_show",
+    "related_pois": [
+      "西湖风景名胜区",
+      "钱江新城灯光秀"
+    ],
+    "season": "all",
+    "content": "杭州夜游不要把西湖与钱江新城灯光秀勉强硬塞在同一晚赶场，两地高峰期车程需半小时以上。推荐西湖湖滨看音乐喷泉归为一晚（通常19:30场），钱江新城灯光秀与钱江世纪公园江景单独归为一晚，节奏更从容。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-037",
+    "city": "杭州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "杭州酒家(延安路店)",
+      "外婆家(湖滨店)"
+    ],
+    "season": "all",
+    "content": "杭州延安路与湖滨商圈正餐高峰（12:00、18:30）排队动辄一小时以上，杭州酒家(延安路店)和外婆家(湖滨店)均支持线上提前取号，建议在西湖乘船或逛街结束前45分钟线上领号，估算过号规则免于干等。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-038",
+    "city": "杭州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "清河坊历史文化特色街区",
+      "胡雪岩旧居",
+      "鼓楼"
+    ],
+    "season": "rainy",
+    "content": "杭州中到大雨天气如果不想待在博物馆，胡雪岩旧居内部回廊相连、木雕厅堂多，大半区域可在廊檐下避雨参观；之后移步清河坊历史文化特色街区两边骑楼屋檐避雨吃热汤面或茶点，体验同样不差。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-039",
+    "city": "杭州",
+    "topic": "route_flow",
+    "related_pois": [
+      "杭州西湖风景名胜区",
+      "雷峰塔景区",
+      "绿茶餐厅(龙井路店)"
+    ],
+    "season": "all",
+    "content": "喜欢西湖山水与茶园风光的游客，下午可从西湖杨公堤或雷峰塔景区一侧拐入龙井路，一路翠竹茶山相伴，傍晚直接在绿茶餐厅(龙井路店)吃晚餐，比挤在湖滨商场吃连锁店更有度假松弛感。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-040",
+    "city": "杭州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "雷峰塔景区",
+      "杭州雷峰塔景区"
+    ],
+    "season": "all",
+    "content": "雷峰塔景区节假日傍晚登塔看西湖日落人数极多，电梯口常常排长队。建议提前在线上购好实名电子票直接刷码或刷身份证入园，若只想拍塔影而不执着登顶，长桥公园或净慈寺外围机位同样出片。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-041",
+    "city": "杭州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "南宋御街中山路步行街",
+      "五柳巷历史街区"
+    ],
+    "season": "all",
+    "content": "带长辈漫步杭州老城区，五柳巷历史街区和南宋御街中山路步行街几乎全线无陡坡台阶，沿河石板路平缓且长椅多，上午人车稀少，既能看老杭州民居风貌又方便随时停下来歇脚喝茶。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-042",
+    "city": "杭州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "浙江省博物馆(之江馆)",
+      "浙江大学艺术与考古博物馆"
+    ],
+    "season": "all",
+    "content": "浙江省博物馆(之江馆)位于之江文化中心，距离西湖核心区约半小时地铁车程，切勿把之江馆和灵隐寺硬塞在同一个半天里。建议单独划出一个上午或下午专程前往之江馆，开馆9:00第一批进场拍照体验最佳。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-043",
+    "city": "杭州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "叶叶菩提(灵隐寺店)",
+      "灵隐飞来峰景区"
+    ],
+    "season": "all",
+    "content": "灵隐飞来峰景区入口周边商业街快餐性价比偏低，若不吃素斋，也可自带少量便携干粮和饮用水补充体力，游玩结束后乘车回到黄龙或武林湖滨商圈再吃正式杭帮菜。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-044",
+    "city": "杭州",
+    "topic": "night_show",
+    "related_pois": [
+      "钱江世纪公园",
+      "钱江新城灯光秀"
+    ],
+    "season": "summer",
+    "content": "夏夜杭州闷热无风时，建议吃完晚饭20:00后再赴钱江世纪公园江堤散步或吹风看对岸钱江新城灯光秀余晖，江面晚风凉爽且无日晒，公园绿道宽敞非常受本地家庭和情侣欢迎。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-hz-045",
+    "city": "杭州",
+    "topic": "route_flow",
+    "related_pois": [
+      "杭州西湖风景名胜区",
+      "西溪国家湿地公园",
+      "东河TAPROOM"
+    ],
+    "season": "all",
+    "content": "杭州3天经典快慢结合节奏：第一天西湖核心环线与湖滨夜游，第二天上午灵隐飞来峰景区与法喜寺、下午进西溪国家湿地公园坐船，第三天补上浙江省博物馆与清河坊老街，夜间可在东河TAPROOM轻松收尾。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-001",
+    "city": "成都",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "成都大熊猫繁育研究基地"
+    ],
+    "season": "all",
+    "content": "成都大熊猫繁育研究基地千万不要下午才入园，大熊猫天热喜阴，上午10:30之后多数就会回室内空调房呼呼大睡。强烈建议赶7:30开园第一批从南门或西门进，直奔月亮产房、太阳产房看熊猫吃早饭和爬树打闹最活跃。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-002",
+    "city": "成都",
+    "topic": "route_flow",
+    "related_pois": [
+      "成都大熊猫繁育研究基地"
+    ],
+    "season": "all",
+    "content": "成都大熊猫繁育研究基地园区面积很大，老区（南门近）遮阴密、幼崽多，新区（西门近）面积宽阔有熊猫塔。不想走废腿建议买观光车票，采用“坐车到高处、一路下坡逛回出口”的省力动线，大约3小时可尽兴。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-003",
+    "city": "成都",
+    "topic": "booking_rule",
+    "related_pois": [
+      "成都大熊猫繁育研究基地",
+      "成都博物馆"
+    ],
+    "season": "all",
+    "content": "成都大熊猫繁育研究基地实行实名制分时段（上午场/下午场）购票，刷身份证入园且节假日极易约满，建议提前7天官方小程序锁定上午场；成都博物馆同样必须提前实名免费预约且周一闭馆，请错开周一前往。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-004",
+    "city": "成都",
+    "topic": "weather_rain",
+    "related_pois": [
+      "成都博物馆",
+      "宽窄巷子",
+      "陈锦茶铺"
+    ],
+    "season": "rainy",
+    "content": "成都下雨或高温天躲室内首推天府广场西侧的成都博物馆，全室内五层展厅涵盖巴蜀青铜器、汉代说唱俑、四川皮影木偶，趣味性强。若逛宽窄巷子遇雨，也可进街巷茶馆或陈锦茶铺喝盖碗茶看川剧变脸听书消遣。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-005",
+    "city": "成都",
+    "topic": "route_flow",
+    "related_pois": [
+      "武侯祠博物馆",
+      "锦里古街",
+      "李记老妈蹄花(武侯店)"
+    ],
+    "season": "all",
+    "content": "武侯祠博物馆与锦里古街一墙之隔，完美联动顺序是下午14:30先逛武侯祠红墙竹影拍古风大片、听三国讲解，17:30出西门或侧门直接步入锦里古街看红灯笼亮灯夜景，晚间顺路步行去附近的李记老妈蹄花(武侯店)吃宵夜。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-006",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "锦里古街",
+      "宽窄巷子",
+      "小龙坎老火锅(春熙路店)"
+    ],
+    "season": "all",
+    "content": "锦里古街与宽窄巷子主街里的三大炮、兔头、串串杯多针对外地游客，尝鲜拍照可以，正餐不建议在古街内解决。想吃地道川菜或火锅建议回春熙路、奎星楼或武侯周边老店，如小龙坎老火锅(春熙路店)或饕林餐厅。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-007",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "小龙坎老火锅(春熙路店)",
+      "翠孃孃老火锅(文殊院店)",
+      "陈麻婆豆腐"
+    ],
+    "season": "all",
+    "content": "成都火锅不能吃辣星人点单警示：本地老火锅“微辣”往往已是外地人口中的中辣，带不吃辣的长辈、孩子或肠胃敏感者务必点“鸳鸯锅（番茄/菌汤+微辣）”或让服务员直接下特轻油辣锅，并备好香油蒜泥碗解辣护胃。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-008",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "银杏金阁粤菜茶点",
+      "点都德(太古里店)",
+      "钟水饺(人民公园店)",
+      "玉笼轩(春熙路店)"
+    ],
+    "season": "all",
+    "content": "带娃或不吃辣的朋友在成都完全不用发愁：正餐可选银杏金阁粤菜茶点或点都德(太古里店)吃虾饺、清蒸鱼、煲仔饭；本地小吃里的钟水饺(人民公园店)可要纯清汤不加辣子，玉笼轩(春熙路店)也有不辣鲜肉小笼和菌汤。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-009",
+    "city": "成都",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "人民公园",
+      "鹤鸣茶社",
+      "钟水饺(人民公园店)"
+    ],
+    "season": "all",
+    "content": "带爸妈体验成都“巴适慢生活”首选人民公园，平地无台阶且绿树成荫。上午10:00前到百年鹤鸣茶社临湖选一把竹椅喝碧潭飘雪晒太阳，顺便请掏耳朵师傅体验采耳，中午步行出园就能吃钟水饺(人民公园店)和担担面，零劳累。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-010",
+    "city": "成都",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "人民公园",
+      "鹤鸣茶社"
+    ],
+    "season": "all",
+    "content": "人民公园鹤鸣茶社周末下午13:30至16:30湖边黄金座位一席难求，排队等位常超过半小时。想安静喝茶吹风建议早上9:30前或工作日上午到店，光线穿过银杏树叶洒在湖面上最出片。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-011",
+    "city": "成都",
+    "topic": "route_flow",
+    "related_pois": [
+      "春熙路-太古里商圈",
+      "亚朵酒店(成都春熙路太古里店)",
+      "饕林餐厅(春熙路店)"
+    ],
+    "season": "all",
+    "content": "成都首游住宿锚点推荐春熙路-太古里商圈（如亚朵酒店(成都春熙路太古里店)），地铁2/3号线交汇直达熊猫基地专线、宽窄巷子和武侯祠。傍晚回商圈拍IFS爬墙熊猫，晚饭就近在饕林餐厅(春熙路店)点河鲜川菜非常省心。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-012",
+    "city": "成都",
+    "topic": "night_show",
+    "related_pois": [
+      "双子塔夜景打卡点",
+      "铁像寺水街",
+      "九眼桥微醺清吧"
+    ],
+    "season": "all",
+    "content": "成都南门现代夜景打卡点天府双子塔亮灯时间通常为19:30至22:30，切勿下午六点半前就去干等亮灯！推荐先在城南铁像寺水街吃晚饭喝茶，19:40后步行或短途打车前往交子大道双子塔夜景打卡点，拍完还可在九眼桥微醺清吧小酌。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-013",
+    "city": "成都",
+    "topic": "night_show",
+    "related_pois": [
+      "九眼桥微醺清吧",
+      "锦里古街"
+    ],
+    "season": "all",
+    "content": "成都夜生活微醺体验别错位：九眼桥沿河一带晚上20:30之后才逐步热闹起来，民谣清吧与廊桥倒影夜景很有氛围；而锦里古街21:30后摊位陆续收摊，适合先逛锦里古街再转场九眼桥微醺清吧。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-014",
+    "city": "成都",
+    "topic": "booking_rule",
+    "related_pois": [
+      "杜甫草堂博物馆",
+      "武侯祠博物馆",
+      "成都博物馆"
+    ],
+    "season": "all",
+    "content": "杜甫草堂博物馆与武侯祠博物馆基本全年开放且通常18:00闭馆（17:00左右停售当日票），而成都博物馆周一闭馆。规划文化线时可把成都博物馆放周二至周日，周一优先安排杜甫草堂、武侯祠或人民公园。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-015",
+    "city": "成都",
+    "topic": "route_flow",
+    "related_pois": [
+      "青城山风景名胜区",
+      "都江堰景区"
+    ],
+    "season": "all",
+    "content": "都江堰景区与青城山距离成都市区约一小时城际快铁车程，绝对不要把它们和市内熊猫基地塞在同一天暴走。经典一日游建议早起坐犀浦出发的城际动车先游都江堰（从秦堰楼俯瞰鱼嘴顺流而下更省力），下午再去青城山前山吸氧。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-016",
+    "city": "成都",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "都江堰景区",
+      "青城山风景名胜区"
+    ],
+    "season": "all",
+    "content": "带老人或低龄孩子同游都江堰景区，推荐逆向省力走法：打车或乘景区接驳车直接到达最高处的秦堰楼六号门入园，一路下坡游览二王庙、安澜索桥和鱼嘴，全程不爬山；青城山后山台阶陡湿，带老人仅建议前山坐索道体验。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-017",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "陈麻婆豆腐",
+      "陈麻婆豆腐(青羊店)",
+      "回水镇·江湖川菜(春熙路泰华店)"
+    ],
+    "season": "all",
+    "content": "百年老店陈麻婆豆腐正宗做法麻味重、热油滚烫，点餐建议配一碗白米饭和一份清淡鸡豆花或炖汤；若偏爱年轻人喜欢的创意下饭菜，回水镇·江湖川菜(春熙路泰华店)的双椒兔和沸腾鱼份量大，2人点两菜一汤足够，切忌点多浪费。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-018",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "赖汤圆(总府路店)",
+      "西月城谭豆花(春熙路店)",
+      "龙抄手(春熙路店)"
+    ],
+    "season": "all",
+    "content": "成都传统甜咸小吃很适合拼单打卡：西月城谭豆花(春熙路店)的冰醉豆花与馓子豆花解辣一流，赖汤圆(总府路店)黑芝麻馅配鸡汁蘸碟很有特色，但甜点糖分高且饱腹感强，正餐前不要一次点太多碗。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-019",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "李记老妈蹄花(武侯店)",
+      "翠孃孃老火锅(文殊院店)"
+    ],
+    "season": "all",
+    "content": "成都深夜暖胃宵夜推荐李记老妈蹄花(武侯店)，白芸豆炖猪蹄汤奶白浓稠且本身完全不辣，怕腻可配清炒豌豆尖；想吃文殊院附近老火锅可选翠孃孃老火锅(文殊院店)，下午17:00刚开市到店基本不用等位。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-020",
+    "city": "成都",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "宽窄巷子",
+      "陈锦茶铺"
+    ],
+    "season": "all",
+    "content": "宽窄巷子中午至傍晚人潮汹涌，体验很像商业步行街；若想拍青砖黛瓦的静谧川西院落感，最好在早8:30至9:30前抵达，此时店铺刚开门、晨光斜照巷弄几乎无人，随后下午顺路去铁像寺水街的陈锦茶铺歇脚。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-021",
+    "city": "成都",
+    "topic": "route_flow",
+    "related_pois": [
+      "铁像寺水街",
+      "双子塔夜景打卡点"
+    ],
+    "season": "all",
+    "content": "铁像寺水街位于城南高新区，离锦里和宽窄巷子较远，不要在一天内频繁南北跨城折返。把它与交子大道双子塔夜景打卡点安排在同一下午和傍晚最顺路：下午水街散步喝盖碗茶，晚上顺路看双子塔灯光秀。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-022",
+    "city": "成都",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "成都大熊猫繁育研究基地",
+      "成都博物馆"
+    ],
+    "season": "all",
+    "content": "带小朋友逛成都大熊猫繁育研究基地记得提前备好轻便折叠推车（园内上下坡多，电动或轻便伞车省力）、防晒帽和驱蚊液；基地内餐饮选择较少且溢价高，可随身带少量小面包和饮用水，逛完回市区再好好吃午饭。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-023",
+    "city": "成都",
+    "topic": "weather_rain",
+    "related_pois": [
+      "青城山",
+      "成都大熊猫繁育研究基地"
+    ],
+    "season": "summer",
+    "content": "成都七八月盆地湿热，白天逛市区景点容易中暑烦躁，强烈建议挑两天中的一天转去青城山吸氧避暑，山上林荫覆盖率极高比市区凉快很多；大熊猫基地夏季尽量7:30进园，10:00前看全户外猫熊随后迅速撤离。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-024",
+    "city": "成都",
+    "topic": "weather_rain",
+    "related_pois": [
+      "杜甫草堂博物馆",
+      "锦里古街"
+    ],
+    "season": "winter",
+    "content": "成都冬季多阴天湿冷，杜甫草堂博物馆红墙翠竹在细雨薄雾中别有诗意，且客流只有旺季一半，穿防风保暖外套慢走很舒适；逛完可去小龙坎老火锅(春熙路店)涮一顿热腾腾牛油火锅驱寒。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-025",
+    "city": "成都",
+    "topic": "booking_rule",
+    "related_pois": [
+      "都江堰景区",
+      "青城山风景名胜区"
+    ],
+    "season": "all",
+    "content": "前往都江堰景区与青城山，除景区官方门票需实名预约外，成都犀浦站往返离堆公园或青城山站的城际动车班次虽多但周末极易售罄，务必提前几天在12306买好往返车票，尤其是下午17:00至19:00的返程车次。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-026",
+    "city": "成都",
+    "topic": "route_flow",
+    "related_pois": [
+      "成都博物馆",
+      "宽窄巷子",
+      "人民公园"
+    ],
+    "season": "all",
+    "content": "成都老城青羊区半日紧凑精品线：上午9:30逛天府广场西侧的成都博物馆看巴蜀文物，中午步行十多分钟去人民公园鹤鸣茶社歇脚吃钟水饺，下午顺路进宽窄巷子漫步拍老院落，全程三站间距极近不绕路。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-027",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "钟水饺(总店)",
+      "龙抄手(春熙路店)",
+      "赖汤圆(总府路店)"
+    ],
+    "season": "all",
+    "content": "在春熙路和总府路一带尝成都传统小吃，老字号大店如龙抄手(春熙路店)和赖汤圆(总府路店)常有“小吃套餐”拼盘，但部分游客反馈套餐温度不够热、品相略标准化，不如单点一两样招牌现煮红油水饺或鸡汤抄手更美味。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-028",
+    "city": "成都",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "全季酒店(成都天府广场店)",
+      "桔子酒店(成都春熙路步行街店)",
+      "汉庭酒店(成都玉林生活广场店)"
+    ],
+    "season": "all",
+    "content": "带父母来成都，若偏好闹中取静去博物馆和公园近，可选全季酒店(成都天府广场店)或桔子酒店(成都春熙路步行街店)；若想体验老成都社区烟火气、早晚在玉林菜市和小酒馆慢逛，汉庭酒店(成都玉林生活广场店)位置十分地道。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-029",
+    "city": "成都",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "武侯祠博物馆",
+      "锦里古街"
+    ],
+    "season": "all",
+    "content": "武侯祠红墙竹影长廊是游客必拍打卡点，上午10:30至下午15:30几乎人满为患。推荐刚开园9:00或者16:30临近傍晚旅行团散去时进去拍，光线柔和且能拍到干净的红墙夹道，拍完刚好接锦里夜景。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-030",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "小龙坎老火锅(春熙路店)",
+      "饕林餐厅(春熙路店)"
+    ],
+    "season": "all",
+    "content": "春熙路热门火锅如小龙坎老火锅(春熙路店)晚餐高峰18:00至20:30经常排号百桌以上，极度建议下午16:30提前到店或通过官方公众号线上取号，或者选择13:30午后错峰开涮，节省两小时排队时间。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-031",
+    "city": "成都",
+    "topic": "weather_rain",
+    "related_pois": [
+      "春熙路-太古里商圈",
+      "点都德(太古里店)",
+      "成都博物馆"
+    ],
+    "season": "rainy",
+    "content": "成都中雨天户外古街与公园游览体验会打折，可切换为“成都博物馆室内看展 + 春熙路-太古里商圈地下连廊逛街 + 点都德(太古里店)叹茶”组合，全程几乎都有室内通道或遮雨棚，不必在雨里狼狈赶路。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-032",
+    "city": "成都",
+    "topic": "night_show",
+    "related_pois": [
+      "铁像寺水街",
+      "陈锦茶铺"
+    ],
+    "season": "all",
+    "content": "晚上不想挤进太古里或喧闹酒吧，铁像寺水街夜晚灯光倒映在小桥流水间格外清雅，在陈锦茶铺点一壶盖碗花茶配点心，伴着戏台吹晚风聊天，适合情侣约会与带长辈夜间漫步。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-033",
+    "city": "成都",
+    "topic": "booking_rule",
+    "related_pois": [
+      "成都博物馆",
+      "武侯祠博物馆",
+      "杜甫草堂博物馆"
+    ],
+    "season": "all",
+    "content": "参观成都博物馆、武侯祠博物馆、杜甫草堂博物馆时，请勿在景区外路边轻信低价“免预约黄牛”或拼团野导。成都博物馆本身实名免费预约即可进入，需要讲解可直接租用馆内官方语音导览器或参加公益定点讲解。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-034",
+    "city": "成都",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "杜甫草堂博物馆",
+      "人民公园"
+    ],
+    "season": "all",
+    "content": "杜甫草堂博物馆园内林木葱郁、溪流平缓、石板路宽阔，既有茅屋故居文化氛围又有江南园林般幽静感，非常对长辈和文史爱好者胃口。游览约2小时后可直接打车十来分钟去人民公园喝茶歇脚。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-035",
+    "city": "成都",
+    "topic": "route_flow",
+    "related_pois": [
+      "锦里古街",
+      "宽窄巷子",
+      "春熙路-太古里商圈"
+    ],
+    "season": "all",
+    "content": "成都两日或三日精华取舍：宽窄巷子与锦里古街同属仿古商业街区，若时间有限二选一即可（想看三国红墙选锦里，想顺游人民公园和成都博物馆选宽窄），余下时间留给大熊猫基地和春熙路-太古里城市漫步更充实。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-036",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "饕林餐厅(春熙路店)",
+      "回水镇·江湖川菜(春熙路泰华店)"
+    ],
+    "season": "all",
+    "content": "外地游客吃正宗川菜常见踩坑点是全点水煮牛肉、毛血旺、辣子鸡等重油重辣大荤菜，连吃两顿肠胃极易上火不适。点单时务必搭配一道干煸四季豆、白灼芥兰或手撕包菜，加一碗冰粉或唯怡豆奶舒缓辣度。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-037",
+    "city": "成都",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "青城山",
+      "都江堰景区"
+    ],
+    "season": "autumn",
+    "content": "深秋十月底至十一月中旬，青城山银杏与杜甫草堂银杏陆续金黄，是成都全年出片颜值巅峰。此时周末上山索道易排长队，建议选工作日出发或提前一晚住在都江堰市区，次日一早错峰进山。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-038",
+    "city": "成都",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "翠孃孃老火锅(文殊院店)",
+      "李记老妈蹄花(武侯店)"
+    ],
+    "season": "all",
+    "content": "成都不少老牌火锅店如翠孃孃老火锅(文殊院店)主打老派社区风，毛肚、鸭肠、黄喉现切新鲜，但店面不大、油烟感较明显，建议穿深色不易吸味的休闲外套前往，吃完再去街边喝一碗冰粉解腻。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-039",
+    "city": "成都",
+    "topic": "route_flow",
+    "related_pois": [
+      "成都大熊猫繁育研究基地",
+      "成都博物馆",
+      "宽窄巷子"
+    ],
+    "season": "all",
+    "content": "合理利用地铁避堵：从成都大熊猫繁育研究基地逛完返回市区，可乘地铁3号线直转2号线到达人民公园或宽窄巷子一带，避开北三环与川陕路早晚高峰地面打车拥堵，全程耗时稳定可控。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-040",
+    "city": "成都",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "陈麻婆豆腐(青羊店)",
+      "银杏金阁粤菜茶点"
+    ],
+    "season": "all",
+    "content": "如果同行既有爱吃川菜的年轻人又有忌辣的老人与小朋友，陈麻婆豆腐(青羊店)旁边或市内商圈可协调多口味菜品，更推荐直接安排银杏金阁粤菜茶点搭配少量川式冷菜，兼顾全家胃口且就餐环境安静体面。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-041",
+    "city": "成都",
+    "topic": "night_show",
+    "related_pois": [
+      "双子塔夜景打卡点",
+      "春熙路-太古里商圈"
+    ],
+    "season": "all",
+    "content": "想看裸眼3D大屏和现代都市灯海，白天可先逛春熙路-太古里商圈，入夜后20:00左右专程去交子大道双子塔夜景打卡点（最佳机位在交子之环人行天桥上），灯光倒映与双塔动画变换很有赛博都市感。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-042",
+    "city": "成都",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "成都大熊猫繁育研究基地"
+    ],
+    "season": "spring",
+    "content": "清明、五一或春季晴好周末，成都大熊猫繁育研究基地热门明星大熊猫“花花”所在的六号别墅排队常常超过一小时，进门前先评估队伍长度，若时间紧可优先逛太阳产房、月亮产房与无限山丘其他园区同样能看近距离吃竹子。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-043",
+    "city": "成都",
+    "topic": "weather_rain",
+    "related_pois": [
+      "小龙坎老火锅(春熙路店)",
+      "亚朵酒店(成都春熙路太古里店)"
+    ],
+    "season": "rainy",
+    "content": "成都夜雨频发，雨夜游览计划应尽量压缩在春熙路-太古里商圈及酒店周边500米步行圈内，如晚上在亚朵酒店(成都春熙路太古里店)附近吃小龙坎老火锅(春熙路店)或逛室内书店，省去雨夜排队打不到车的烦恼。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-044",
+    "city": "成都",
+    "topic": "booking_rule",
+    "related_pois": [
+      "成都大熊猫繁育研究基地"
+    ],
+    "season": "all",
+    "content": "成都大熊猫繁育研究基地严禁投喂大熊猫、严禁使用闪光灯拍照、且园区内不得携带宠物及无人机入内；园区观光车单向循环运营，上车前请听清站点播报以免坐过站。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-cd-045",
+    "city": "成都",
+    "topic": "route_flow",
+    "related_pois": [
+      "人民公园",
+      "宽窄巷子",
+      "武侯祠博物馆",
+      "锦里古街"
+    ],
+    "season": "all",
+    "content": "成都经典市区二日游骨架：Day1上午成都大熊猫繁育研究基地看早场熊猫，下午回春熙路-太古里商圈休整吃火锅；Day2上午成都博物馆与人民公园鹤鸣茶社，下午武侯祠博物馆接锦里古街夜游，轻松充实零折返。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-001",
+    "city": "北京",
+    "topic": "booking_rule",
+    "related_pois": [
+      "故宫博物院",
+      "中国国家博物馆",
+      "首都博物馆",
+      "中国科学技术馆"
+    ],
+    "season": "all",
+    "content": "北京四大核心场馆——故宫博物院、中国国家博物馆、首都博物馆、中国科学技术馆均严格执行“周一例行闭馆（法定节假日除外）”，且全部提前实名预约制，绝对不能把它们排在周一！周一可优先安排天坛公园、颐和园或八达岭长城。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-002",
+    "city": "北京",
+    "topic": "booking_rule",
+    "related_pois": [
+      "故宫博物院"
+    ],
+    "season": "all",
+    "content": "故宫博物院门票提前7天每晚20:00在官方小程序放票，旺季常常秒空，务必提前设闹钟拼手速，未购到票现场无窗口补票！入宫统一从南端“午门”检票进入，北门“神武门”及东华门仅出不进，切勿打车定位到神武门下车。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-003",
+    "city": "北京",
+    "topic": "booking_rule",
+    "related_pois": [
+      "中国国家博物馆"
+    ],
+    "season": "all",
+    "content": "中国国家博物馆免费但预约难度极高，需提前7天17:00准时在官方渠道抢票，且进天安门广场周边需配合安检或天安门广场单独预约，建议预留充足排队安检时间，尽量不带大型背包和打火机等违禁品。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-004",
+    "city": "北京",
+    "topic": "route_flow",
+    "related_pois": [
+      "故宫博物院",
+      "景山公园",
+      "四季民福烤鸭店(故宫店)"
+    ],
+    "season": "all",
+    "content": "故宫经典零折返中轴线：早上从南侧午门进故宫博物院，沿中轴线及东西六宫向北游览至下午出神武门，过马路对面直接进景山公园登万春亭俯瞰故宫金色屋顶全景与夕阳，晚上顺路步行去东华门外四季民福烤鸭店(故宫店)吃烤鸭。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-005",
+    "city": "北京",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "故宫博物院",
+      "景山公园"
+    ],
+    "season": "all",
+    "content": "游故宫博物院最舒服的时段是早上8:30第一批入午门直接冲太和殿拍空旷广场，或者下午14:30后等大批一日游旅行团往神武门撤离再慢逛珍宝馆。冬季故宫16:30即停止入馆、17:00清场闭馆，午后入园务必抓紧时间。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-006",
+    "city": "北京",
+    "topic": "route_flow",
+    "related_pois": [
+      "八达岭长城"
+    ],
+    "season": "all",
+    "content": "八达岭长城位于北京远郊延庆区，往返交通及攀登至少需占用大半天到一整天时间，切勿同日再塞入颐和园或故宫等大景点。建议早起从清河站或北京北站乘高铁直达八达岭长城站（约半小时），比大巴省时且不堵车。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-007",
+    "city": "北京",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "八达岭长城"
+    ],
+    "season": "all",
+    "content": "八达岭长城分南楼和北楼，北段（尤其北八楼好汉坡）陡峭人挤。带长辈或低龄小朋友强烈建议走相对平缓人少的南段，或直接购北段缆车/地面缆车上下直达北七楼，拍完“不到长城非好汉”碑即返程，切勿硬爬累伤膝盖。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-008",
+    "city": "北京",
+    "topic": "route_flow",
+    "related_pois": [
+      "颐和园",
+      "听鹂馆饭庄(颐和园店)"
+    ],
+    "season": "all",
+    "content": "颐和园园区极广，最省力不走回头路的游法是：从北宫门或新建宫门进，游苏州街或十七孔桥，经长廊、石舫至万寿山脚下，中午可在园内老字号听鹂馆饭庄(颐和园店)歇脚，下午乘昆明湖游船出东宫门或南如意门。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-009",
+    "city": "北京",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "颐和园",
+      "天坛公园"
+    ],
+    "season": "all",
+    "content": "带父母逛颐和园切忌爬佛香阁几十米高陡峭石阶，沿着昆明湖东岸至长廊一线完全平路走，风景最好且长椅众多；逛天坛公园则建议从东门或南门进，直接看祈年殿与回音壁直线退出，节省一半以上暴走里程。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-010",
+    "city": "北京",
+    "topic": "booking_rule",
+    "related_pois": [
+      "天坛公园",
+      "颐和园"
+    ],
+    "season": "all",
+    "content": "购买天坛公园门票时注意区分“大门票”与“联票”：只买大门票进公园后，祈年殿、回音壁和圜丘核心古建院落是进不去的！且祈年殿等核心院落通常17:00或17:30关闭（周一亦可能闭院，务必看清开放日），建议购联票并在15:30前入园。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-011",
+    "city": "北京",
+    "topic": "weather_rain",
+    "related_pois": [
+      "中国国家博物馆",
+      "首都博物馆",
+      "中国科学技术馆"
+    ],
+    "season": "rainy",
+    "content": "北京遇大雨、寒潮大风或夏季酷暑日，极度建议把全天重心调整为室内展馆：历史爱好者首选中国国家博物馆或首都博物馆（首都博物馆展陈精致、预约相对宽松），亲子科普首推中国科学技术馆，全程室内恒温且休息区充足。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-012",
+    "city": "北京",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "中国科学技术馆"
+    ],
+    "season": "all",
+    "content": "带娃来中国科学技术馆，除了提前预约主展厅外，球幕影院、巨幕影院和儿童科学乐园（限低龄段）均为独立抢票项目，放票后很快抢空；周末入馆记得自带水杯（馆内有直饮水）和轻便小零食方便孩子随时补充能量。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-013",
+    "city": "北京",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "四季民福烤鸭店(故宫店)",
+      "全聚德烤鸭店(前门店)",
+      "便宜坊烤鸭店(鲜鱼口店)"
+    ],
+    "season": "all",
+    "content": "四季民福烤鸭店(故宫店)因窗边可见东华门护城河景观，晚餐黄金时段线上排号常达数小时！建议10:30开餐前提前在小程序取号，或选择错峰14:00下午茶时段吃；若实在排不上，全聚德烤鸭店(前门店)或便宜坊烤鸭店(鲜鱼口店)（焖炉烤鸭不油腻）也是稳妥选择。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-014",
+    "city": "北京",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "护国寺小吃(总店)",
+      "锦芳小吃(磁器口店)"
+    ],
+    "season": "all",
+    "content": "老北京传统小吃体验避坑：护国寺小吃(总店)的豆汁儿发酵酸馊味极冲，外地游客初次尝试建议两人先买一小碗尝一口，千万别一人点一碗；豌豆黄、驴打滚、奶油炸糕和面茶非常友好，锦芳小吃(磁器口店)的糖火烧和元宵也备受本地长辈喜爱。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-015",
+    "city": "北京",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "东来顺饭庄(王府井店)",
+      "京兆尹素食餐厅"
+    ],
+    "season": "all",
+    "content": "在北京想吃正宗老北京清汤铜锅涮肉（非川味麻辣锅），东来顺饭庄(王府井店)清水锅底配手切鲜羊肉、糖蒜和芝麻酱小料最地道，长辈和忌辣游客都能大快朵颐；如有全素或禅意饮食需求，雍和宫旁的京兆尹素食餐厅环境雅致需提前订位。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-016",
+    "city": "北京",
+    "topic": "route_flow",
+    "related_pois": [
+      "什刹海",
+      "南锣鼓巷",
+      "景山公园"
+    ],
+    "season": "all",
+    "content": "老北京胡同水岸半日漫步线：下午15:30先逛景山公园后山出北门，沿地安门外大街走进什刹海前海、后海吹风看落日与老四合院倒影，避开过度商业化的南锣鼓巷主街拥堵，改拐进周边帽儿胡同或烟袋斜街闲逛更清静有味。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-017",
+    "city": "北京",
+    "topic": "night_show",
+    "related_pois": [
+      "什刹海",
+      "前门大街"
+    ],
+    "season": "all",
+    "content": "北京夜晚文化夜景首选什刹海与前门大街：夏秋夜晚什刹海湖畔有民谣驻唱清吧，冬夜结冰后可看冰场灯光（注意安全时段）；前门大街夜色下铛铛车与仿古牌楼灯火通明，且邻近鲜鱼口与大栅栏老字号适合晚饭后溜达消食。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-018",
+    "city": "北京",
+    "topic": "route_flow",
+    "related_pois": [
+      "全季酒店(北京王府井店)",
+      "汉庭酒店(北京前门大街店)",
+      "北京王府井希尔顿酒店",
+      "北京华尔道夫酒店"
+    ],
+    "season": "all",
+    "content": "北京景区跨度大、地铁最核心，住宿选二环内东城/前门/王府井一带（如全季酒店(北京王府井店)、汉庭酒店(北京前门大街店)或北京王府井希尔顿酒店、北京华尔道夫酒店）出行最省时，早上去故宫、国博、天坛均可地铁或步行直达，省去长距离堵车。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-019",
+    "city": "北京",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "颐和园",
+      "天坛公园"
+    ],
+    "season": "autumn",
+    "content": "十月下旬至十一月中上旬是北京秋色黄金期，颐和园西堤、后溪河与天坛公园北门银杏大道铺满金叶。此时天黑较早（17:15后日落），拍颐和园十七孔桥和佛香阁夕照建议15:40左右站位，拍完顺势出新建宫门。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-020",
+    "city": "北京",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "天坛公园"
+    ],
+    "season": "winter",
+    "content": "冬季冬至前后（约12月中旬左右），颐和园十七孔桥傍晚会出现著名的“金光穿洞”奇观，吸引大量摄影人群；而天坛公园全年清晨都有本地老人踢毽子、练合唱，早晨7:30进天坛既避开旅游大巴又能感受最鲜活的皇城晨练市井气。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-021",
+    "city": "北京",
+    "topic": "booking_rule",
+    "related_pois": [
+      "故宫博物院",
+      "八达岭长城",
+      "天坛公园"
+    ],
+    "season": "all",
+    "content": "进入故宫博物院、中国国家博物馆、八达岭长城及天坛公园等核心景区，务必随身携带实体二代身份证原件，现场均为刷证核验入园（电子身份证部分闸机可能无法识别）；带儿童出行需携带户口本照片或身份证办理实名核验。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-022",
+    "city": "北京",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "便宜坊烤鸭店(前门店)",
+      "全聚德烤鸭店(前门店)",
+      "前门大街"
+    ],
+    "season": "all",
+    "content": "在前门大街一带就餐，街边部分无名网红小店或挂着“老北京”招牌的炸酱面馆性价比和卫生参差不齐。建议正餐直接认准品牌直营老字号，如便宜坊烤鸭店(前门店)或全聚德烤鸭店(前门店)，明码标价品质更可控。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-023",
+    "city": "北京",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "首都博物馆",
+      "中国国家博物馆"
+    ],
+    "season": "all",
+    "content": "带长辈或怕挤的游客看北京历史展，如果没抢到中国国家博物馆预约号，千万别沮丧，西城区复兴门外大街的首都博物馆同样精彩——老北京民俗展区、玉器瓷器展陈极佳，且人流密度明显低于国博，逛起来更轻松不累。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-024",
+    "city": "北京",
+    "topic": "weather_rain",
+    "related_pois": [
+      "八达岭长城",
+      "颐和园"
+    ],
+    "season": "winter",
+    "content": "冬季去八达岭长城气温常比北京城区低五度以上且山脊寒风刺骨，遇到雨雪天城砖结冰非常滑！一定要穿防风羽绒服、戴防风帽手套、穿防滑抓地力强的运动鞋；遇大雪或结冰封路时及时切换为首都博物馆等室内备用路线。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-025",
+    "city": "北京",
+    "topic": "route_flow",
+    "related_pois": [
+      "天坛公园",
+      "前门大街",
+      "汉庭酒店(北京前门大街店)"
+    ],
+    "season": "all",
+    "content": "北京南中轴线经典一日串联：上午从天坛公园东门进看祈年殿与回音壁，午间出西门或北门前往前门大街吃老北京小吃或烤鸭，下午顺路逛大栅栏和胡同，晚上回汉庭酒店(北京前门大街店)休息，全程基本一线直走。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-026",
+    "city": "北京",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "南锣鼓巷",
+      "什刹海"
+    ],
+    "season": "all",
+    "content": "南锣鼓巷周末与节假日全天实行单向客流管控或人挤人水泄不通，不建议午后去挤主街。如果一定要打卡，清晨9:00前或者晚21:00后人流散去才有老胡同味道，或者直接逛平行旁边的雨儿胡同、北锣鼓巷与什刹海周边。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-027",
+    "city": "北京",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "四季民福烤鸭店(故宫店)",
+      "东来顺饭庄(王府井店)"
+    ],
+    "season": "all",
+    "content": "点北京烤鸭通常半只就够两位成年人吃（配鸭饼、甜面酱、黄瓜葱丝，再加一两个清爽时蔬和贝勒烤肉或炸酱面即可），整只鸭偏油腻且两人容易吃不完；在东来顺饭庄(王府井店)吃涮肉同样如此，先点两盘核心鲜切肉再视胃口加菜。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-028",
+    "city": "北京",
+    "topic": "weather_rain",
+    "related_pois": [
+      "故宫博物院",
+      "景山公园"
+    ],
+    "season": "rainy",
+    "content": "北京中雨或小雨天进故宫博物院其实很出片（雨水打湿红墙金瓦有“紫禁城雨韵”），但故宫空旷露天区域广、几乎无避雨长廊，务必穿防水防滑鞋并带结实雨伞或雨衣（景区内售卖雨具选择有限），尽量别选在大暴雨日硬闯。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-029",
+    "city": "北京",
+    "topic": "booking_rule",
+    "related_pois": [
+      "故宫博物院",
+      "颐和园"
+    ],
+    "season": "all",
+    "content": "进故宫博物院如果想参观“珍宝馆”和“钟表馆”，注意必须在购故宫大门票时同步勾选或入口扫官方码加购小门票；珍宝馆的九龙壁与皇极殿非常值得一看，而钟表馆常有整点古董钟演示，需留意具体场次。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-030",
+    "city": "北京",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "故宫博物院",
+      "四季民福烤鸭店(故宫店)"
+    ],
+    "season": "all",
+    "content": "带老人游故宫博物院如果从神武门出来腿脚已经酸乏，从神武门广场往东拐走东筒子夹道出东华门一带打车非常容易被交通管制限制停靠，建议顺步走景山前街或公交一站到东华门外四季民福烤鸭店(故宫店)先坐下吃热饭歇脚。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-031",
+    "city": "北京",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "八达岭长城"
+    ],
+    "season": "summer",
+    "content": "夏季七八月八达岭长城白天暴晒无遮荫，中暑概率大，除了早7:30第一批入场外，夏季部分周五、周六及节假日八达岭会开放夜长城亮灯体验（通常夜间时段开放），既避开烈日又能看山脊金色灯龙，具体开放日需以官方公告为准。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-032",
+    "city": "北京",
+    "topic": "route_flow",
+    "related_pois": [
+      "中国国家博物馆",
+      "天坛公园",
+      "景山公园"
+    ],
+    "season": "all",
+    "content": "北京中轴线景点对体力消耗很大，建议每天最多安排1个超大型世界遗产（如故宫或颐和园或长城）配1个中小公园/博物馆，切勿将故宫博物院、中国国家博物馆与天坛公园全部塞在同一天，走下来不仅崩溃还只能走马观花。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-033",
+    "city": "北京",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "听鹂馆饭庄(颐和园店)",
+      "颐和园"
+    ],
+    "season": "all",
+    "content": "逛颐和园如果不想在园区外围景区快餐店踩雷，园区内的百年宫廷风味老店听鹂馆饭庄(颐和园店)环境古朴（需注意节假日午市排队），也可在入园前自备少许面包水果在昆明湖长廊长椅补给，出园后再去城区吃大餐。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-034",
+    "city": "北京",
+    "topic": "night_show",
+    "related_pois": [
+      "景山公园",
+      "故宫博物院"
+    ],
+    "season": "all",
+    "content": "虽然故宫博物院下午闭馆，但紧邻故宫西北角和东北角的角楼护城河畔全天免费开放且夜间亮灯！晚饭后散步到故宫角楼外拍照（带长焦或手机夜景模式拍护城河倒影）极出片，且不用买票不用预约，是绝佳夜景彩蛋。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-035",
+    "city": "北京",
+    "topic": "weather_rain",
+    "related_pois": [
+      "中国科学技术馆",
+      "全季酒店(北京王府井店)"
+    ],
+    "season": "summer",
+    "content": "暑假七八月北京高温暴晒又多亲子家庭，如果遇到持续高温预警日，上午9:30一开馆就进中国科学技术馆玩满半天（全馆冷气充足且互动项目多），傍晚日落气温降下来后再出街去王府井或什刹海散步。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-036",
+    "city": "北京",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "北京王府井希尔顿酒店",
+      "北京华尔道夫酒店",
+      "全季酒店(北京王府井店)"
+    ],
+    "season": "all",
+    "content": "如果是带三代同堂来北京休闲度假，选王府井金鱼胡同附近的北京王府井希尔顿酒店、北京华尔道夫酒店或全季酒店(北京王府井店)非常省心：下楼就是地铁站与大型商场食肆，距离故宫东华门步行可达，方便随时照顾老人孩子作息。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-037",
+    "city": "北京",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "锦芳小吃(磁器口店)",
+      "护国寺小吃(总店)"
+    ],
+    "season": "all",
+    "content": "清真与不吃猪肉旅客在北京找正餐小吃很方便：护国寺小吃(总店)、锦芳小吃(磁器口店)以及东来顺饭庄(王府井店)均为老字号清真风味，羊肉串、爆肚、芝麻烧饼、艾窝窝放心点，完全无需担心饮食禁忌。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-038",
+    "city": "北京",
+    "topic": "booking_rule",
+    "related_pois": [
+      "首都博物馆",
+      "中国科学技术馆"
+    ],
+    "season": "all",
+    "content": "首都博物馆与中国科学技术馆预约门票一般可提前7天在官方微信或网站预约，其中首都博物馆如若约满当天凌晨或整点偶有退票释放；两馆均须在预约时段内入场，若行程有变务必提前线上退票以免计入爽约记录。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-039",
+    "city": "北京",
+    "topic": "route_flow",
+    "related_pois": [
+      "中国国家博物馆",
+      "前门大街",
+      "锦芳小吃(磁器口店)"
+    ],
+    "season": "all",
+    "content": "下午结束中国国家博物馆参观后，出西门或北门顺地下通道或步行南行至前门大街、磁器口一线非常顺路，可顺道去锦芳小吃(磁器口店)买点糕点或去前门老字号吃晚饭，避开天安门东站散场地铁高峰。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-040",
+    "city": "北京",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "颐和园"
+    ],
+    "season": "spring",
+    "content": "每年三月月下旬至四月上旬，颐和园西堤山桃花与玉兰花盛放，搭配昆明湖和玉泉山远景堪称绝美。周末西堤小桥窄道人流密集，建议工作日上午8:00从西门或北如意门入园，沿西堤漫步半天独享春景。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-041",
+    "city": "北京",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "便宜坊烤鸭店(鲜鱼口店)",
+      "四季民福烤鸭店(故宫店)"
+    ],
+    "season": "all",
+    "content": "北京烤鸭常见两大流派：以全聚德、四季民福烤鸭店(故宫店)为代表的挂炉烤鸭皮酥肉嫩果木香浓，以便宜坊烤鸭店(鲜鱼口店)为代表的焖炉烤鸭不见明火、鸭肉更丰腴多汁且皮脆不腻，可根据同行人口味偏好自由挑选。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-042",
+    "city": "北京",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "什刹海",
+      "护国寺小吃(总店)"
+    ],
+    "season": "all",
+    "content": "什刹海西侧紧邻护国寺大街，带老人上午或午后漫步什刹海胡同后，顺路步行进护国寺小吃(总店)点碗热乎的面茶配豌豆黄和羊肉杂碎汤，分量合适、坐着休息方便，体验比景点里昂贵的下午茶接地气得多。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-043",
+    "city": "北京",
+    "topic": "night_show",
+    "related_pois": [
+      "前门大街",
+      "北京王府井希尔顿酒店"
+    ],
+    "season": "all",
+    "content": "北京二环内传统街区普遍关门较早，前门大街和王府井多数老字号正餐在21:00左右停止点单，晚上看完灯光夜景想加餐建议提前看好营业截止时间，别拖到21:30后才去找饭馆。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-044",
+    "city": "北京",
+    "topic": "weather_rain",
+    "related_pois": [
+      "首都博物馆",
+      "东来顺饭庄(王府井店)"
+    ],
+    "season": "rainy",
+    "content": "北京骤雨或沙尘大风天气，尽量缩短户外公园暴露时间：白天全盘转入首都博物馆看常设展，傍晚乘地铁直达王府井室内商场吃东来顺饭庄(王府井店)热气腾腾的铜锅涮肉，体感最舒适。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-bj-045",
+    "city": "北京",
+    "topic": "route_flow",
+    "related_pois": [
+      "故宫博物院",
+      "天坛公园",
+      "颐和园",
+      "八达岭长城"
+    ],
+    "season": "all",
+    "content": "北京4天经典高效排程口诀：周一行走天坛公园或颐和园（或八达岭长城），周二至周日再排故宫博物院接景山公园，以及中国国家博物馆/首都博物馆；市内北城颐和园、南城天坛、中轴故宫分区独立安排，绝不跨城奔波。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-001",
+    "city": "西安",
+    "topic": "booking_rule",
+    "related_pois": [
+      "陕西历史博物馆"
+    ],
+    "season": "all",
+    "content": "陕西历史博物馆是西安最难抢票的顶流博物馆，且每周一例行闭馆（法定节假日除外）。门票通常提前几天定点在官方公众号释放且瞬秒，抢不到本馆可关注其“秦汉馆”分馆或同城其他展馆备选，严禁轻信高价黄牛代抢。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-002",
+    "city": "西安",
+    "topic": "route_flow",
+    "related_pois": [
+      "秦始皇帝陵博物院",
+      "秦始皇帝陵博物院(兵马俑)",
+      "华清宫"
+    ],
+    "season": "all",
+    "content": "秦始皇帝陵博物院(兵马俑)与华清宫位于西安远郊临潼区，单程地铁加公交或打车需约1小时，务必将两者合并为同一天的临潼东线专场，切勿当天再往返城墙或大雁塔。游玩顺序固定为：先趁早看兵马俑一二三号坑，下午再去华清宫。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-003",
+    "city": "西安",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "秦始皇帝陵博物院",
+      "秦始皇帝陵博物院(兵马俑)"
+    ],
+    "season": "all",
+    "content": "参观秦始皇帝陵博物院(兵马俑)最怕中午11:00至14:30旅行团挤满一号坑看台，既挤又热看不清细节。强烈建议8:30开园第一批进，先逛一号坑再逛三号坑、二号坑和铜车马展厅，切记兵马俑门票已包含丽山园免费摆渡车别漏坐。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-004",
+    "city": "西安",
+    "topic": "booking_rule",
+    "related_pois": [
+      "秦始皇帝陵博物院",
+      "秦始皇帝陵博物院(兵马俑)"
+    ],
+    "season": "all",
+    "content": "秦始皇帝陵博物院实行全网实名制分时段售票，节假日及寒暑假务必提前在官方小程序买票，刷身份证直接进站；注意官方讲解员在馆内固定窗口拼团或一对一服务，勿在景区停车场跟拉客的“野导游”走。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-005",
+    "city": "西安",
+    "topic": "night_show",
+    "related_pois": [
+      "大唐不夜城",
+      "大雁塔",
+      "大唐芙蓉园"
+    ],
+    "season": "all",
+    "content": "大唐不夜城白天其实只是一条宽阔的商业步行街，精华全在夜晚19:00亮灯之后！不倒翁小姐姐、盛唐密盒等街头演艺都在晚间轮番上演。推荐17:00先逛大雁塔或大唐芙蓉园，19:00后正式步入大唐不夜城看灯海演艺。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-006",
+    "city": "西安",
+    "topic": "night_show",
+    "related_pois": [
+      "华清宫"
+    ],
+    "season": "all",
+    "content": "华清宫除了白天逛唐玄宗杨贵妃御汤遗址和骊山，夜晚实景舞剧演出《长恨歌》极具震撼力（通常晚间分场次演出，冬季停演或改版）。若计划看演艺务必提前几天抢座，散场后提前规划好返城地铁9号线末班车或拼车。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-007",
+    "city": "西安",
+    "topic": "route_flow",
+    "related_pois": [
+      "陕西历史博物馆",
+      "大雁塔",
+      "大唐不夜城",
+      "长安十二时辰主题街区"
+    ],
+    "season": "all",
+    "content": "西安曲江大雁塔黄金串联动线：上午或下午先去陕西历史博物馆看文物，出来步行十来分钟即达大雁塔（可进长安十二时辰主题街区全室内吹空调沉浸式拍唐装），傍晚看大雁塔北广场音乐喷泉，晚上直接无缝衔接大唐不夜城。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-008",
+    "city": "西安",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "西安城墙"
+    ],
+    "season": "all",
+    "content": "西安城墙千万别在正午烈日下暴晒骑行，城墙上毫无遮阴极易晒伤中暑！最佳时间是傍晚17:30以后从永宁门（南门）登城墙，既能看夕阳余晖洒向钟楼与老城青瓦，19:00后城墙亮起金色轮廓灯更是美轮美奂，夜间21:30前通常可从主要门下城。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-009",
+    "city": "西安",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "西安城墙",
+      "西安钟楼"
+    ],
+    "season": "all",
+    "content": "带长辈或低龄孩子游西安城墙不建议挑战骑单车绕一圈（十几公里石板路非常颠簸费膝盖），推荐直接从南门（永宁门）上城墙走走拍拍，或分段乘坐城墙电动观光车代步；拍西安钟楼夜景去开元商城观景台或街角机位即可，不必专门爬窄楼梯登楼。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-010",
+    "city": "西安",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "回民街",
+      "老孙家羊肉泡馍(回民街店)",
+      "马文学腊牛羊肉(马宗元老店)"
+    ],
+    "season": "all",
+    "content": "逛回民街别只在北院门主街挤着买网红大鱿鱼和竹筒奶茶，往西羊市、大皮院、洒金桥等深巷里走才是老西安人的厨房！想吃正宗泡馍（推荐自己掰黄豆粒大小再让师傅煮）可选老孙家羊肉泡馍(回民街店)，买伴手礼认准马文学腊牛羊肉(马宗元老店)等本地口碑店。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-011",
+    "city": "西安",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "老孙家羊肉泡馍(回民街店)",
+      "同盛祥饭庄(钟楼店)",
+      "回民街"
+    ],
+    "season": "all",
+    "content": "西安回民街、老孙家泡馍、同盛祥饭庄等老字号大多为清真餐饮（全牛羊肉、绝无猪肉，且部分清真馆禁外带非清真食品和酒精饮品入内）。同时泡馍、肉夹馍碳水极其扎实，点餐建议两人分食一碗泡馍再拼几串烤肉配冰峰汽水解腻。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-012",
+    "city": "西安",
+    "topic": "weather_rain",
+    "related_pois": [
+      "长安十二时辰主题街区",
+      "陕西历史博物馆",
+      "大唐西市"
+    ],
+    "season": "rainy",
+    "content": "西安遇降雨或酷热天气首选两大室内避险神器：一是曲江的长安十二时辰主题街区，全室内立体唐风街市，雨天拍照演出全不受影响；二是陕西历史博物馆或大唐西市博物馆，有空调避雨又能深度感受盛唐气象。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-013",
+    "city": "西安",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "西安饭庄(钟楼店)",
+      "长安大牌档(赛格店)",
+      "长安大牌档(大悦城店)",
+      "醉长安(大雁塔店)"
+    ],
+    "season": "all",
+    "content": "想一站吃齐葫芦鸡、毛笔酥、陕味油泼面和凉皮，钟楼旁的西安饭庄(钟楼店)适合长辈和家庭正式宴请，小寨与大雁塔旁的长安大牌档(赛格店)、长安大牌档(大悦城店)和醉长安(大雁塔店)氛围喜庆年轻人喜欢，但晚餐饭点极火建议17:00前取号。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-014",
+    "city": "西安",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "长安十二时辰主题街区"
+    ],
+    "season": "all",
+    "content": "长安十二时辰主题街区平日下午和周末极度火爆，想看重头大戏或和唐风NPC互动建议上午10:30入场先抢看开市演出，提前在公众号查好当日《霓裳羽衣舞》等核心演出时间表卡点占位，穿浅色衣服或租借汉服出片率翻倍。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-015",
+    "city": "西安",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "魏家凉皮(小寨店)",
+      "老孙家泡馍(东大街店)"
+    ],
+    "season": "all",
+    "content": "忌辣或带娃游客在西安吃小吃别乱点纯红油油泼面：魏家凉皮(小寨店)除招牌秘制凉皮（可微辣或免辣）外，还有清淡的南瓜粥、肉夹馍和玉米汁；吃泡馍和胡辣汤时也可点三鲜煮馍或加份清炒时蔬，非常暖胃安全。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-016",
+    "city": "西安",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "青龙寺樱花园赏樱区"
+    ],
+    "season": "spring",
+    "content": "每年三月月下旬至四月上旬，青龙寺樱花园赏樱区盛花期游客如织且实行分时实名免费预约制。建议选工作日早晨8:30开园入场（顺便买好地铁出站口引导），避开周末中午连拍照落脚地都找不到的拥堵。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-017",
+    "city": "西安",
+    "topic": "route_flow",
+    "related_pois": [
+      "全季酒店(西安钟楼店)",
+      "亚朵酒店(西安钟楼店)",
+      "全季酒店(西安大雁塔店)"
+    ],
+    "season": "all",
+    "content": "西安住宿两大黄金核心区：偏爱夜逛回民街、登西安城墙、看西安钟楼夜色选全季酒店(西安钟楼店)或亚朵酒店(西安钟楼店)；如果主要重心在陕西历史博物馆、大唐不夜城、大唐芙蓉园和赛格商圈，住全季酒店(西安大雁塔店)少坐几趟夜班地铁。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-018",
+    "city": "西安",
+    "topic": "night_show",
+    "related_pois": [
+      "大唐芙蓉园",
+      "大雁塔"
+    ],
+    "season": "all",
+    "content": "大唐芙蓉园白天园子虽大但遮阴有限，最惊艳的时段是下午16:30以后入园，先逛紫云楼和御宴宫，天黑后全园唐风建筑亮起璀璨金灯并上演水舞光影秀，逛完刚好步行去看大雁塔北广场夜间喷泉。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-019",
+    "city": "西安",
+    "topic": "booking_rule",
+    "related_pois": [
+      "陕西历史博物馆",
+      "西安城墙",
+      "大唐芙蓉园"
+    ],
+    "season": "all",
+    "content": "大唐芙蓉园、西安城墙等热门景区对老人和儿童均有优待政策（需带身份证或户口本核验），但即使是免费免票人群，前往陕西历史博物馆等限流场馆时仍必须在官方系统同步预约免费优待票，否则门禁无法通过。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-020",
+    "city": "西安",
+    "topic": "weather_rain",
+    "related_pois": [
+      "西安浐灞国家湿地公园",
+      "汉城湖旅游风景区"
+    ],
+    "season": "spring",
+    "content": "如果想避开市中心景区人海晒太阳散步，春季或秋高气爽时可去西安浐灞国家湿地公园或汉城湖旅游风景区走走，园内绿道开阔、水鸟丰富且人很少，非常适宜本地慢节奏家庭野餐漫步（夏季正午太阳晒注意防暑）。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-021",
+    "city": "西安",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "白鹿原·白鹿仓",
+      "西安浐灞国家湿地公园"
+    ],
+    "season": "all",
+    "content": "自驾或包车亲子出游若想找有传统民俗演艺和宽阔场地的近郊去处，白鹿原·白鹿仓集关中风貌街区与演艺体验于一体，但距离城区有半小时以上车程且周末停车位紧，更建议有半天以上富余时间再专程前往。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-022",
+    "city": "西安",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "回民街",
+      "老孙家羊肉泡馍"
+    ],
+    "season": "all",
+    "content": "在回民街选购石榴汁、桂花糕、柿子饼或镜糕等街边小吃，注意提前问清分量和计价单位（按盒还是按斤），切勿随意进店试吃后被强推整盒伴手礼；正餐吃泡馍优选老孙家羊肉泡馍或洒金桥本地早市老店。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-023",
+    "city": "西安",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "大唐不夜城"
+    ],
+    "season": "all",
+    "content": "大唐不夜城在节假日及周末晚上20:00至21:30核心段人流极大，甚至会实施单向通行或临近地铁站（大雁塔站）只出不进管控。建议带老人和小孩的家庭在19:15亮灯后看一小时主街演出便提早乘地铁或向北步行打车返回，避开散场高峰。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-024",
+    "city": "西安",
+    "topic": "route_flow",
+    "related_pois": [
+      "西安钟楼",
+      "回民街",
+      "西安城墙"
+    ],
+    "season": "all",
+    "content": "西安城内老城区半日动线：下午16:00从钟楼旁进回民街穿西羊市、大皮院边走边吃小吃，18:00左右走到西安城墙永宁门（南门）登城看日落和城墙亮灯，20:00下城墙步行回钟楼看夜景，全程集中在一两公里半径内。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-025",
+    "city": "西安",
+    "topic": "weather_rain",
+    "related_pois": [
+      "秦始皇帝陵博物院(兵马俑)"
+    ],
+    "season": "rainy",
+    "content": "兵马俑的一号、二号、三号俑坑和铜车马展厅全部都在大型室内大厅内，下中雨完全不影响参观兵马俑本体！只是大厅之间需露天步行几分钟并乘短途接驳车，雨天带好轻便折叠伞与防滑运动鞋即可照常前往。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-026",
+    "city": "西安",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "长安大牌档(赛格店)",
+      "西安饭庄(钟楼店)"
+    ],
+    "season": "all",
+    "content": "西安老牌陕菜里的“葫芦鸡”外酥里嫩几乎不辣，非常受外地小孩和长辈欢迎，但整只鸡份量较大且偏油润，2人出行点一份葫芦鸡再配一盘凉拌黄瓜或浆水菜面即可，点太多肉菜极易吃腻。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-027",
+    "city": "西安",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "秦始皇帝陵博物院(兵马俑)",
+      "大唐芙蓉园"
+    ],
+    "season": "all",
+    "content": "带七十岁以上长辈逛秦始皇帝陵博物院(兵马俑)注意：景区入口安检至一号坑检票口还有一段上坡路，可租用景区内的电瓶代步车直达展厅外围；且兵马俑馆内无免费手推轮椅无限量供给，行动不便长辈建议早点进场租用。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-028",
+    "city": "西安",
+    "topic": "booking_rule",
+    "related_pois": [
+      "大唐西市",
+      "长安十二时辰主题街区"
+    ],
+    "season": "all",
+    "content": "大唐西市博物馆部分常设区域免费而临展可能另行开放，且周一闭馆（街区商圈正常营业）；而长安十二时辰主题街区属于室内演艺主题乐园全年大多正常营业，但热门节假日需提前购票预约入场。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-029",
+    "city": "西安",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "大雁塔",
+      "大唐不夜城"
+    ],
+    "season": "all",
+    "content": "大雁塔北广场亚洲大型音乐喷泉每天固定多个整点场次（具体时刻随冬夏微调，通常中午12:00及晚间19:00、21:00左右各一场），每场仅约十分钟，想站前排看水幕夜景建议提前二十分钟占好台阶位置。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-030",
+    "city": "西安",
+    "topic": "weather_rain",
+    "related_pois": [
+      "大唐不夜城",
+      "西安城墙"
+    ],
+    "season": "winter",
+    "content": "西安冬季乾冷且傍晚北风大，去西安城墙和户外大唐不夜城逛夜景务必戴好帽子围巾和暖宝宝；如果当天冷风刺骨，可以把晚间户外活动提前压缩，优先安排室内的长安十二时辰主题街区或去吃一碗热乎泡馍。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-031",
+    "city": "西安",
+    "topic": "route_flow",
+    "related_pois": [
+      "西安钟楼",
+      "大唐西市",
+      "回民街"
+    ],
+    "season": "all",
+    "content": "如果想避开回民街纯游客打卡区，下午可顺道逛一逛大唐西市（丝绸之路起点遗址博物馆与古风商业区），随后傍晚回钟楼商圈用餐，节奏悠闲不会被人潮推着走。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-032",
+    "city": "西安",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "马文学腊牛羊肉(马宗元老店)",
+      "老孙家泡馍(东大街店)"
+    ],
+    "season": "all",
+    "content": "在西安买真空包装腊牛羊肉或甑糕等伴手礼，千万别提前几天就买好背着到处暴走，既沉又在夏季高温下容易变质；建议最后一天临上高铁前再去马文学腊牛羊肉(马宗元老店)现切现抽真空带走。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-033",
+    "city": "西安",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "全季酒店(西安钟楼店)",
+      "全季酒店(西安大雁塔店)"
+    ],
+    "season": "all",
+    "content": "带娃或老人游西安切忌每天早上六点多起床暴走：长安文旅景点夜间亮点多（不夜城、城墙夜灯、喷泉），推荐上午9:30再出门游主景点，中午就近回全季酒店(西安大雁塔店)或全季酒店(西安钟楼店)午休一小时，傍晚精气神充足再出来看夜景。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-034",
+    "city": "西安",
+    "topic": "booking_rule",
+    "related_pois": [
+      "陕西历史博物馆",
+      "大唐不夜城"
+    ],
+    "season": "all",
+    "content": "在西安穿汉服拍照时，切记陕西历史博物馆等文博场馆不允许商业跟拍团队架设大型反光板、三脚架阻塞通道；拍古装大片建议选择大唐芙蓉园、长安十二时辰主题街区或傍晚的大唐不夜城外围。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-035",
+    "city": "西安",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "华清宫",
+      "秦始皇帝陵博物院"
+    ],
+    "season": "autumn",
+    "content": "十月下旬华清宫骊山与临潼周边秋叶泛黄，气候凉爽不晒，是最适合走“兵马俑 + 华清宫”东线的季节。上午8:30进兵马俑后中午在临潼当地吃饭，14:00入华清宫，既不赶时间又能把汤池遗迹逛透。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-036",
+    "city": "西安",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "醉长安(大雁塔店)",
+      "魏家凉皮(小寨店)"
+    ],
+    "season": "all",
+    "content": "带不吃油腻厚重肉食的清淡饮食者，西安除了烤肉泡馍外，也有大量爽口面点和清蒸素菜：如醉长安(大雁塔店)的妙笔生花、金丝麦饼与清汤野菜，或者魏家凉皮(小寨店)的清爽面皮配绿豆汤、番茄鸡蛋面，清口好消化。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-037",
+    "city": "西安",
+    "topic": "night_show",
+    "related_pois": [
+      "西安城墙",
+      "西安钟楼"
+    ],
+    "season": "all",
+    "content": "西安钟楼通常19:00后亮起金碧辉煌的轮廓灯光（具体随季节日落微调），站在钟楼盘道地下通道出口往南大街或西大街拍过去最安全好看，千万不要为了拍照横穿马路翻越护栏，西安城墙南门晚上灯影同样极佳。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-038",
+    "city": "西安",
+    "topic": "weather_rain",
+    "related_pois": [
+      "西安饭庄(钟楼店)",
+      "亚朵酒店(西安钟楼店)"
+    ],
+    "season": "rainy",
+    "content": "雨天夜晚西安老城容易堵车难打车，住在地铁2号线钟楼站旁（如亚朵酒店(西安钟楼店)）即可直接走地下过街通道去西安饭庄(钟楼店)或开元商城，完全不用淋雨过地面车流，省时安全。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-039",
+    "city": "西安",
+    "topic": "route_flow",
+    "related_pois": [
+      "秦始皇帝陵博物院",
+      "华清宫",
+      "西安城墙"
+    ],
+    "season": "all",
+    "content": "如果是第一次来西安的三日游，最稳妥的三天分块方案是：Day1 钟楼 + 回民街 + 西安城墙傍晚骑行；Day2 临潼东线（秦始皇帝陵博物院 + 华清宫）；Day3 曲江线（陕西历史博物馆 + 大雁塔 + 大唐不夜城），完全避免交叉往返。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-040",
+    "city": "西安",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "汉城湖旅游风景区",
+      "西安城墙"
+    ],
+    "season": "all",
+    "content": "西安城墙虽然经典但全长十多公里、高台阶上下对部分腿脚不便老人有门槛；如果长辈膝盖受不了登城墙陡梯，可改去汉城湖旅游风景区平地乘游船赏汉代大风阁风光，同样能感受古城水韵且几乎无爬坡。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-041",
+    "city": "西安",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "回民街",
+      "西安钟楼"
+    ],
+    "season": "all",
+    "content": "回民街早上7:30至9:30才是当地早市氛围最好的时候，洒金桥一带胡辣汤、牛肉饼、水盆羊肉现做现卖、人少不用排长队；而晚上18:30后主街变成全游客小吃夜市，挤得水泄不通，吃地道早餐千万早起。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-042",
+    "city": "西安",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "同盛祥饭庄(钟楼店)",
+      "长安大牌档(大悦城店)"
+    ],
+    "season": "all",
+    "content": "在西安大悦城等大雁塔商圈吃长安大牌档(大悦城店)时，商场顶楼平台还是拍大雁塔红墙与现代潮流雕像合影的绝佳免费机位，吃饭取号等位期间刚好可以上顶楼天台打卡拍照，一举两得不浪费时间。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-043",
+    "city": "西安",
+    "topic": "booking_rule",
+    "related_pois": [
+      "华清宫",
+      "大唐芙蓉园"
+    ],
+    "season": "all",
+    "content": "华清宫包含骊山景区，若打算登骊山看兵谏亭和老君殿且体力一般，可购买单程或往返索道减少爬山负担；大唐芙蓉园夜场入园如看大型剧场演出需与园区大门票分开核验，购票前看清包含项目说明。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-044",
+    "city": "西安",
+    "topic": "weather_rain",
+    "related_pois": [
+      "长安十二时辰主题街区",
+      "陕西历史博物馆"
+    ],
+    "season": "summer",
+    "content": "盛夏七八月西安正午室外体感温度极高，强烈建议把11:30至15:30最酷热的时段锁在陕西历史博物馆或长安十二时辰主题街区等恒温室内馆，17:30之后再踏上西安城墙或去大雁塔与大唐不夜城。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-xa-045",
+    "city": "西安",
+    "topic": "route_flow",
+    "related_pois": [
+      "大雁塔",
+      "大唐芙蓉园",
+      "大唐不夜城"
+    ],
+    "season": "all",
+    "content": "曲江片区大雁塔、大唐芙蓉园与大唐不夜城距离极近，完全不必打车来回绕高架（晚高峰雁塔南路非常堵），靠双脚步行或骑共享单车即可串联三站，夜间散场多走两站到小寨或纬一街坐地铁更快。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-001",
+    "city": "苏州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "苏州博物馆",
+      "拙政园",
+      "狮子林",
+      "留园"
+    ],
+    "season": "all",
+    "content": "苏州博物馆本馆由贝聿铭大师设计，全年周一例行闭馆（法定节假日除外），且必须提前7天官方小程序实名免费预约，现场不设临时人工加票！拙政园、狮子林与留园周一正常开放，周一游苏州可专攻园林避开苏博。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-002",
+    "city": "苏州",
+    "topic": "route_flow",
+    "related_pois": [
+      "拙政园",
+      "苏州博物馆",
+      "平江路",
+      "狮子林"
+    ],
+    "season": "all",
+    "content": "苏州老城东北街零折返黄金动线：早7:30第一批入拙政园避开旅行团，9:30出园步行几步即进紧邻的苏州博物馆（注意提前约好9:00~10:00入馆时段），中午逛狮子林或直接穿进平江路吃苏帮菜与评弹歇脚。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-003",
+    "city": "苏州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "拙政园",
+      "狮子林"
+    ],
+    "season": "all",
+    "content": "拙政园和狮子林上午9:30至下午15:30是全天人流峰值，小桥亭台全部挤满拍照团。要想独享苏州园林移步换景的清幽意境，务必卡7:30开园门第一波进去，或16:00后闭园前最后一小时游园，光线柔美如画。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-004",
+    "city": "苏州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "拙政园",
+      "虎丘山风景区",
+      "留园"
+    ],
+    "season": "all",
+    "content": "苏州园林旺季门票实行分时段实名预约入园制（官方微信公众号即可直接预订），特别是拙政园旺季上午8:30至11:00时段常提前售罄。入园请随身携带实体身份证刷证通过，勿买路边兜售的“拼团低价票”。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-005",
+    "city": "苏州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "狮子林",
+      "留园",
+      "拙政园"
+    ],
+    "season": "all",
+    "content": "苏州几大名园风格差异大：狮子林太湖石假山迷宫多、孔洞高低起伏，带低龄孩子探险乐趣无穷，但对腿脚不便长辈容易磕碰绕晕；带父母老人最推荐去拙政园或精致清雅的留园，平地回廊多、长椅歇脚位密，非常友好。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-006",
+    "city": "苏州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "苏州博物馆",
+      "拙政园",
+      "留园",
+      "平江路"
+    ],
+    "season": "rainy",
+    "content": "“晴看山水，雨听芭蕉”是苏州园林的灵魂！小雨天去留园或拙政园可沿着全覆盖的曲折雕花长廊看雨打荷叶，根本不用打伞走泥路；若遇到中到大雨，直接进全室内的苏州博物馆看文物与片石假山雨景最为惬意。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-007",
+    "city": "苏州",
+    "topic": "route_flow",
+    "related_pois": [
+      "寒山寺",
+      "虎丘山风景区",
+      "七里山塘景区"
+    ],
+    "season": "all",
+    "content": "苏州古城西线顺路串联：上午先去寒山寺听钟声抚石碑（院落小巧1小时逛完），随后北上前往“吴中第一名胜”虎丘山风景区看斜塔与剑池，傍晚17:30后坐车到七里山塘景区看两岸红灯笼亮灯与水巷夜景，绝不绕回东边平江路。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-008",
+    "city": "苏州",
+    "topic": "night_show",
+    "related_pois": [
+      "七里山塘景区",
+      "金鸡湖景区"
+    ],
+    "season": "all",
+    "content": "苏州两大必看夜游截然不同：七里山塘景区夜晚19:00红灯笼全亮后乘画舫摇橹船看古桥水影，充满江南水乡温柔；金鸡湖景区（东方之门与音乐喷泉）则是现代都市湖滨天际线，周六晚常有音乐喷泉（视官方排期）和摩天轮夜色。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-009",
+    "city": "苏州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "七里山塘景区",
+      "平江路"
+    ],
+    "season": "all",
+    "content": "七里山塘景区从山塘街入口至新民桥一段在晚19:00至21:00往往摩肩接踵几乎走不动，想拍水乡灯火静美建议先穿过拥挤主段往西走过通贵桥，或者早8:00前趁水巷早市刚开走一趟，能看到最真实的老苏州生活。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-010",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "松鹤楼菜馆(观前店)",
+      "得月楼(太监弄店)",
+      "小欢喜苏帮菜"
+    ],
+    "season": "all",
+    "content": "苏帮菜口味明显偏甜且浓油赤酱，招牌松鼠鳜鱼、响油鳝糊、樱桃肉糖分较高，外地不喜甜食的游客如果全点甜口硬菜容易发腻！点餐务必混搭一份清炒虾仁、鸡头米炒时蔬或清淡腌笃鲜/纯菜汤平衡胃口。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-011",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "同得兴精品面馆",
+      "裕兴记面馆",
+      "姑苏桥·文人苏式面馆(北寺塔店)"
+    ],
+    "season": "all",
+    "content": "吃正宗苏式汤面有“头汤面”讲究：老牌面馆如同得兴精品面馆或裕兴记面馆推荐早上7:30至10:30去吃（同得兴部分门店午后14:00即闭市！），招牌枫镇大肉面通常只限夏季供应（白汤鲜甜带酒酿香），面条可自由选择加硬或免青。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-012",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "哑巴生煎(临顿路店)",
+      "李百蟹·蟹黄面·平江河畔(平江路店)",
+      "义昌福包子(金门路店)"
+    ],
+    "season": "all",
+    "content": "苏州小吃避坑提示：哑巴生煎(临顿路店)的生煎皮底酥脆但内馅偏甜且汤汁极烫，咬开第一口先吸小口汁防止烫伤喷溅；平江路网红店李百蟹·蟹黄面·平江河畔(平江路店)饭点常排队且蟹粉偏厚重，对海鲜甲壳类过敏或胃寒者切勿尝试。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-013",
+    "city": "苏州",
+    "topic": "route_flow",
+    "related_pois": [
+      "周庄古镇",
+      "木渎古镇"
+    ],
+    "season": "all",
+    "content": "苏州周边古镇取舍别贪多：周庄古镇名气最大但离苏州市区约一小时以上车程（且夜景门票或进镇需预留整日或住宿一晚），而木渎古镇地铁5号线直达（灵岩山、严家花园园林精致且商业味轻），时间紧张只留半天选木渎比赶去周庄顺路得多。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-014",
+    "city": "苏州",
+    "topic": "route_flow",
+    "related_pois": [
+      "亚朵酒店(苏州平江路店)",
+      "全季酒店(苏州观前街店)",
+      "桔子酒店(苏州寒山寺山塘街店)"
+    ],
+    "season": "all",
+    "content": "苏州住宿选姑苏老城核心最省地铁打车：去拙政园、苏州博物馆与平江路方便选亚朵酒店(苏州平江路店)或全季酒店(苏州观前街店)，步行即达餐饮名店；若次日打算早起去寒山寺、虎丘或七里山塘景区，住桔子酒店(苏州寒山寺山塘街店)最近。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-015",
+    "city": "苏州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "平江路",
+      "平江路历史街区"
+    ],
+    "season": "all",
+    "content": "平江路历史街区不仅是网红拍照地，午后在临河茶馆听一曲软糯的苏州评弹极有韵味。注意热门评弹馆（如琵琶语等）下午14:00~17:00常场场爆满需提前订座，上午9:00前去平江路散步则能独享青石板路和摇橹小船。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-016",
+    "city": "苏州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "虎丘山风景区",
+      "虎丘山风景名胜区"
+    ],
+    "season": "all",
+    "content": "虎丘山风景区虽然带个“山”字，但实际海拔极低、坡道平缓绿荫浓密，带父母老人走南门主干道缓坡上山看剑池与云岩寺塔仅十几分钟步程，几乎不喘气，怕走回头路还可乘景区电瓶车往返。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-017",
+    "city": "苏州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "拙政园",
+      "留园"
+    ],
+    "season": "autumn",
+    "content": "苏州深秋红枫银杏极美（通常十一月下旬至十二月上旬），留园红枫与拙政园残荷金秋映照水池堪称一绝；此外十月秋风起也是品阳澄湖大闸蟹的黄金季，可以前往品鲜村农家菜·阳澄湖大闸蟹(总店)或市内苏帮菜馆吃蟹粉豆腐。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-018",
+    "city": "苏州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "苏州上方山国家森林公园",
+      "金鸡湖景区"
+    ],
+    "season": "spring",
+    "content": "春季三四月去苏州上方山国家森林公园踏青赏樱花海和二月兰非常出片，适合全家带野餐垫铺开晒太阳；但遇连续雨天泥泞且园子偏远，雨天请果断放弃森林公园转入姑苏老城博物馆与园林廊道。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-019",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "吴越荣记(石湖景区店)",
+      "二十八里太湖船菜(胥口吉祥路店)",
+      "阿红私房菜"
+    ],
+    "season": "all",
+    "content": "想在苏州避开纯游客扎堆的观前街餐馆、尝更贴近本地口味的湖鲜和苏帮小炒，可去吴越荣记(石湖景区店)、二十八里太湖船菜(胥口吉祥路店)或阿红私房菜吃太湖三白（白鱼、银鱼、白虾），清蒸银鱼炒蛋鲜嫩且毫无辣味，极受长辈孩子欢迎。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-020",
+    "city": "苏州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "苏州博物馆",
+      "拙政园"
+    ],
+    "season": "all",
+    "content": "高铁跨城（例如从杭州或上海乘高铁来苏州）行程衔接提示：苏州站就在姑苏老城北侧，打车去拙政园、苏州博物馆仅十来分钟；而苏州北站或苏州园区站离古城较远，订高铁票时优先抢到“苏州站”能省半小时市内接驳时间。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-021",
+    "city": "苏州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "平江路",
+      "七里山塘景区"
+    ],
+    "season": "all",
+    "content": "苏州平江路与七里山塘景区核心街巷均为石板铺路且桥面有台阶，推婴儿车或带轮椅长辈游览时，尽量走平江路主路靠水一侧宽石板，避免频繁跨越多座拱桥台阶；想坐手摇船可直接在指定码头排队购票，比走路更省力。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-022",
+    "city": "苏州",
+    "topic": "night_show",
+    "related_pois": [
+      "拙政园",
+      "平江路"
+    ],
+    "season": "all",
+    "content": "拙政园夜晚常规售票结束后，部分季节夜场会开放“拙政问雅”高端沉浸夜游项目（需单独实名预约且限流严格、闭园清场后另行入园），喜欢静谧园林光影美学可提前在官方平台查询档期，普通日票17:00左右即开始清园。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-023",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "裕兴记面馆",
+      "姑苏桥·文人苏式面馆(北寺塔店)"
+    ],
+    "season": "all",
+    "content": "点苏式三虾面或秃黄油蟹粉面等时令浇头面时注意：这类浇头分量浓缩、油脂和鲜味极重，一人吃整碗往往半碗就腻得发慌，强烈建议同行两人合点一碗蟹粉或三虾浇头，再搭一碗清爽葱油拌面或焖肉汤面换着吃。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-024",
+    "city": "苏州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "金鸡湖景区",
+      "苏州博物馆"
+    ],
+    "season": "summer",
+    "content": "盛夏七八月苏州潮湿闷热，午后户外园林石板路反射热浪极易头晕，建议早晨7:30游拙政园，中午躲进苏州博物馆吹冷气或回酒店午休，傍晚18:00太阳落山后再去金鸡湖景区（湖风凉爽）散步看日落和摩天轮夜景。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-025",
+    "city": "苏州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "寒山寺",
+      "虎丘山风景区"
+    ],
+    "season": "all",
+    "content": "寒山寺园区紧凑，上午9:30至11:30容易被旅游团大巴挤满拍照的黄墙照壁，建议8:00前趁清早香火人少时进寺，随后9:30前往虎丘山风景区，正好完美避开大巴主波峰。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-026",
+    "city": "苏州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "寒山寺",
+      "木渎古镇"
+    ],
+    "season": "all",
+    "content": "寒山寺与木渎古镇一般全天开放（木渎古镇街道公共区免门票，仅内部严家花园、虹饮山房等小景点需要联票核验，16:30至17:00停止验票进入），下午去逛木渎记得早点进园内小院以免吃闭门羹。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-027",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "松鹤楼(观前店)",
+      "得月楼(太监弄店)"
+    ],
+    "season": "all",
+    "content": "松鹤楼(观前店)与得月楼(太监弄店)均坐落在观前街太监弄美食老街，周末午晚餐高峰等位极长且景区周边拉客“帮带路免排队”小餐馆极多，切勿轻信拉客人员带去的冒牌侧巷店，务必看准正门招牌进店。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-028",
+    "city": "苏州",
+    "topic": "route_flow",
+    "related_pois": [
+      "苏州博物馆",
+      "平江路历史街区",
+      "金鸡湖景区"
+    ],
+    "season": "all",
+    "content": "苏州“古今双面绣”一日游走法：上午拙政园与苏州博物馆体会粉墙黛瓦古典雅韵，下午在平江路历史街区喝茶听评弹，傍晚乘地铁1号线一路向东直达金鸡湖景区看东方之门大裤衩夜景，由古入今一天体验苏州反差魅力。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-029",
+    "city": "苏州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "周庄古镇",
+      "苏州博物馆"
+    ],
+    "season": "all",
+    "content": "带七十岁以上长辈或低龄娃去周庄古镇游览，尽量避开中午进出镇高峰并选住一晚古镇内安静客栈（清晨8:00前没有旅游团时的双桥和沈厅才真正清幽，石板路也更好推车），或干脆改选交通轻松的木渎古镇当日往返。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-030",
+    "city": "苏州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "平江路",
+      "哑巴生煎(临顿路店)"
+    ],
+    "season": "rainy",
+    "content": "下雨天逛平江路其实很有诗意，沿街许多茶室和手作书店都能边看雨滴落入河面边休息；从临顿路地铁口出来遇雨，先去哑巴生煎(临顿路店)买份热腾腾生煎和泡泡小馄饨垫肚子，随后沿遮雨檐慢慢向北走。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-031",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "香榭糕点(金门商业街副食品店)",
+      "义昌福包子(金门路店)"
+    ],
+    "season": "all",
+    "content": "喜欢地道苏式早点和伴手糕点不用只盯着景区高价礼盒，金门路一带的老字号社区店如义昌福包子(金门路店)（泡泡小馄饨配鲜肉包）与香榭糕点(金门商业街副食品店)都是本地阿姨常排队的实在味道，早上去最热闹新鲜。",
+    "trust_score": 0.86,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-032",
+    "city": "苏州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "留园",
+      "拙政园"
+    ],
+    "season": "spring",
+    "content": "春天三月底至五月，留园的紫藤花、牡丹和拙政园的杜鹃花展相继盛开，但周末姑苏老城东北街和留园路周边单行道极易堵车半小时以上。建议乘地铁4号线到北寺塔站或地铁6号线步行过去，绝不要打车直接堵在景区门口。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-033",
+    "city": "苏州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "苏州博物馆"
+    ],
+    "season": "all",
+    "content": "若实在未约上苏州博物馆本馆（东北街），也可就近预约同一团队设计的苏州博物馆西馆（位于高新区狮山广场，全室内展厅面积更大、常设通史展与国际特展丰富，预约难度相对宽松且周一同样闭馆），不要扑空。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-034",
+    "city": "苏州",
+    "topic": "night_show",
+    "related_pois": [
+      "七里山塘景区",
+      "桔子酒店(苏州寒山寺山塘街店)"
+    ],
+    "season": "all",
+    "content": "七里山塘景区夜间游船码头排队常超过半小时，建议天刚擦黑18:15左右提前去排手摇船或画舫；如果住附近的桔子酒店(苏州寒山寺山塘街店)，夜晚散完步几分钟就能回酒店，完全不用和人群抢夜班出租车。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-035",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "小欢喜苏帮菜",
+      "松鹤楼菜馆(观前店)"
+    ],
+    "season": "all",
+    "content": "带吃不惯甜口苏帮菜或无辣不欢的朋友同行，在观前街或平江路选小欢喜苏帮菜这类新派江浙菜馆会更容易协调口味（既有松鼠鳜鱼等传统菜也有椒麻鸡、蒜蓉蒸菜等咸鲜菜品），点单时可提醒厨房减糖。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-036",
+    "city": "苏州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "苏州上方山国家森林公园"
+    ],
+    "season": "all",
+    "content": "带小朋友逛苏州上方山国家森林公园（邻近石湖景区）草坪大、可近距离看小动物和孔雀，非常适合春秋季亲子放电，建议早上入园并自带干粮水饮；园内山坡平缓但范围广，带低龄宝宝请务必携带推车。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-037",
+    "city": "苏州",
+    "topic": "route_flow",
+    "related_pois": [
+      "寒山寺",
+      "平江路",
+      "苏州博物馆"
+    ],
+    "season": "all",
+    "content": "苏州常见折返踩坑：把西边的寒山寺、南边的盘门或木渎、东边的苏州博物馆与金鸡湖景区杂糅在一个半天内。姑苏城内街巷窄常堵车，务必遵循“东线（拙政园+苏博+平江路）”、“西线（寒山寺+虎丘+山塘街）”、“东郊（金鸡湖）”分块推进。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-038",
+    "city": "苏州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "全季酒店(苏州观前街店)",
+      "苏州博物馆",
+      "拙政园"
+    ],
+    "season": "winter",
+    "content": "苏州冬季湿冷刺骨，园林湖边寒风明显，建议午后缩短户外水边停留时间，上午趁有太阳逛拙政园或虎丘，下午转进苏州博物馆或听评弹喝热碧螺春，晚上住在全季酒店(苏州观前街店)周边吃一顿热砂锅鱼头或焖肉汤面暖身。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-039",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "品鲜村农家菜·阳澄湖大闸蟹(总店)",
+      "二十八里太湖船菜(胥口吉祥路店)"
+    ],
+    "season": "autumn",
+    "content": "秋季去苏州专门吃大闸蟹注意避坑：景区拉客说“正宗阳澄湖农家乐”的野摊往往以次充好甚至缺斤少两，请去口碑稳定的正规门店如品鲜村农家菜·阳澄湖大闸蟹(总店)，大闸蟹性寒且易引发海鲜过敏，忌配冰饮柿子。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-040",
+    "city": "苏州",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "金鸡湖景区"
+    ],
+    "season": "all",
+    "content": "金鸡湖景区极大，不要大白天去绕湖走，最佳打卡点集中在湖西“东方之门-苏州中心”广场与湖东“圆融天幕/摩天轮”一带。傍晚17:30来吹湖风看日落，亮灯后拍东方之门倒影，若遇特定周末音乐喷泉需提前查官宣开放状态。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-041",
+    "city": "苏州",
+    "topic": "booking_rule",
+    "related_pois": [
+      "拙政园",
+      "狮子林",
+      "留园"
+    ],
+    "season": "all",
+    "content": "苏州园林和景区内禁止放飞无人机，部分古建筑室内展厅禁止拍照使用闪光灯，随身勿携带大号旅行箱进拙政园或苏州博物馆（大件行李需提前在门外或地铁站官方寄存柜寄存，否则可能无法过安检）。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-042",
+    "city": "苏州",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "苏州博物馆",
+      "平江路"
+    ],
+    "season": "all",
+    "content": "带长辈来苏州游览节奏宜慢不宜快：每天上午只安排一个园林（如拙政园或留园）或一座博物馆（苏州博物馆），中午在附近吃一顿清淡苏帮菜，下午回酒店小憩或就在平江路河边喝茶听曲，方能体会“苏式慢生活”。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-043",
+    "city": "苏州",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "裕兴记面馆",
+      "哑巴生煎(临顿路店)"
+    ],
+    "season": "all",
+    "content": "苏州不少传统早点铺和面馆营业时间很任性——像部分同得兴或裕兴记面馆、哑巴生煎(临顿路店)午后早早就卖完收工或下午休息，千万别拖到下午两点半后才去吃午饭，极易扑空！建议上午11:00前抵达。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-044",
+    "city": "苏州",
+    "topic": "weather_rain",
+    "related_pois": [
+      "木渎古镇",
+      "虎丘山风景区"
+    ],
+    "season": "rainy",
+    "content": "绵绵春雨中的苏州虽然雅致，但虎丘山风景区与木渎古镇多为青苔石板路，遇雨较滑！出行一定要穿鞋底带纹路的防滑运动鞋，避开单薄平底布鞋或光滑皮鞋，雨天走路拍照切记“观景不走路，走路不看景”。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-sz-045",
+    "city": "苏州",
+    "topic": "route_flow",
+    "related_pois": [
+      "拙政园",
+      "苏州博物馆",
+      "平江路",
+      "七里山塘景区"
+    ],
+    "season": "all",
+    "content": "苏州2日经典紧凑路线：Day1 早入拙政园，接苏州博物馆，午后平江路听评弹吃松鼠鳜鱼，傍晚移步金鸡湖景区看现代夜色；Day2 上午虎丘山风景区接寒山寺，晚上逛七里山塘景区乘游船，轻松覆盖经典又零折返。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-001",
+    "city": "深圳",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "深圳湾公园",
+      "深圳人才公园"
+    ],
+    "season": "all",
+    "content": "深圳湾公园和深圳人才公园白天太阳暴晒且缺乏遮荫，绝对不建议中午去徒步！最佳时间是16:30以后从深圳湾公园地铁站（海风广场/日出剧场）沿滨海绿道漫步，冬季十一月至次年三月还能看到成群红嘴海鸥飞舞，日落时分顺路走到深圳人才公园看春笋大厦灯光亮起。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-002",
+    "city": "深圳",
+    "topic": "night_show",
+    "related_pois": [
+      "深圳人才公园",
+      "莲花山公园"
+    ],
+    "season": "all",
+    "content": "看深圳CBD都市灯光秀切记核对时间：深圳人才公园后海片区与莲花山公园山顶俯瞰福田中心区灯光秀通常仅在每周五、周六及法定节假日晚间分场次亮灯（约19:00/20:00/21:00），周日至周四常规不开！白天或工作日盲目上去蹲点会扑空。",
+    "trust_score": 0.95,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-003",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "莲花山公园",
+      "莲花山公园-邓小平雕像",
+      "深圳博物馆(历史民俗馆)",
+      "卓悦中心"
+    ],
+    "season": "all",
+    "content": "深圳福田中心区零绕路一日线：上午先从莲花山公园南门缓步登顶瞻仰莲花山公园-邓小平雕像、俯瞰市民中心中轴，下山南行即达市民中心内的深圳博物馆(历史民俗馆)吹空调看改革开放史，傍晚步行过地下通道去卓悦中心吃晚饭逛街。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-004",
+    "city": "深圳",
+    "topic": "booking_rule",
+    "related_pois": [
+      "深圳博物馆(历史民俗馆)",
+      "深圳博物馆新馆",
+      "华强北博物馆"
+    ],
+    "season": "all",
+    "content": "深圳博物馆(历史民俗馆)、深圳博物馆新馆及华强北博物馆均实行周一例行闭馆（法定节假日除外），其中华强北博物馆和深圳博物馆需提前在官方公众号免费预约。周一想逛室内推荐改去各大热门购物中心、海上世界或南头古城。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-005",
+    "city": "深圳",
+    "topic": "weather_rain",
+    "related_pois": [
+      "深圳博物馆(历史民俗馆)",
+      "华强北博物馆",
+      "KK one时尚潮流购物中心",
+      "卓悦汇购物中心"
+    ],
+    "season": "rainy",
+    "content": "深圳台风或暴雨突发天气频繁，户外海滨与爬山行程应立刻切换为室内地铁直达方案：白天去深圳博物馆(历史民俗馆)或华强北博物馆看展，午后及晚上直接转入地铁连通的KK one时尚潮流购物中心、卓悦汇购物中心或卓悦中心吃饭喝咖啡。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-006",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "大梅沙海滨公园",
+      "大梅沙沙滩",
+      "小梅沙沙滩",
+      "杨梅坑",
+      "大鹏所城"
+    ],
+    "season": "all",
+    "content": "深圳东部大梅沙、小梅沙与大鹏所城、杨梅坑距离市区极远（单程至少1至2小时以上车程），绝对不要和南山或福田室内购物、世界之窗排在同一天！此外周末及节假日开车前往东部大鹏半岛常需提前在交警平台预约通行证，乘地铁8号线直达大梅沙沙滩最不堵车。",
+    "trust_score": 0.94,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-007",
+    "city": "深圳",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "大梅沙海滨公园",
+      "大梅沙沙滩",
+      "老地方盐田肠粉(大梅沙地铁口店)"
+    ],
+    "season": "summer",
+    "content": "夏季前往大梅沙海滨公园与大梅沙沙滩，午后海面紫外线极强，建议上午9:00前或16:30以后下海踩沙，早起出大梅沙地铁口还能顺道在老地方盐田肠粉(大梅沙地铁口店)吃份现蒸鲜虾肠粉垫肚子，完美避开正午热浪。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-008",
+    "city": "深圳",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "小梅沙海洋世界",
+      "深圳野生动物园"
+    ],
+    "season": "all",
+    "content": "带低龄小朋友来深圳看动物和海洋生物，小梅沙海洋世界地铁直达且全室内展馆多不怕暴晒下雨，比纯户外的深圳野生动物园更省腿；若去深圳野生动物园，务必一早9:30前入园租借手推车，按喂食表演时间表顺路逛。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-009",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "Silver spoon 银勺",
+      "香蜜公园",
+      "KK one时尚潮流购物中心",
+      "卓悦汇购物中心"
+    ],
+    "season": "all",
+    "content": "喜欢都市咖啡+商场Shopping组合的游客，福田香蜜湖到下沙梅林线超顺路：上午去绿树花海环绕的香蜜公园漫步，午后在香蜜湖旁的Silver spoon 银勺喝一杯精品咖啡享早午餐，下午到KK one时尚潮流购物中心或北侧卓悦汇购物中心逛街吃美食。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-010",
+    "city": "深圳",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "点都德(卓悦中心店)",
+      "点都德(岗厦北店)",
+      "蘩楼(南山南油店)",
+      "蘩楼(华强北店)"
+    ],
+    "season": "all",
+    "content": "来深圳吃广式早茶避坑提示：点都德(卓悦中心店)、点都德(岗厦北店)与老字号蘩楼(南山南油店)、蘩楼(华强北店)在周末上午9:30至12:00等位极其夸张！建议9:00前趁早茶刚开市进店，或者14:00午茶错峰吃；虾饺、红米肠与艇仔粥全年龄段都适口。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-011",
+    "city": "深圳",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "润园四季椰子鸡",
+      "润园四季椰子鸡(海岸城店)",
+      "陈鹏鹏潮汕菜",
+      "居竹·地道潮汕菜(梅林·卓悦汇店)"
+    ],
+    "season": "all",
+    "content": "带老人、小孩或不能吃辣星人来深圳正餐首选椰子鸡与潮汕菜：润园四季椰子鸡(海岸城店)用纯椰青水现煮文昌鸡汤清甜滋补、完全不辣，配一煲腊味煲仔饭堪称一绝；在商场里选陈鹏鹏潮汕菜或居竹·地道潮汕菜(梅林·卓悦汇店)吃卤鹅和蚝烙也很正宗。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-012",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "南头古城",
+      "华侨城创意文化园",
+      "世界之窗"
+    ],
+    "season": "all",
+    "content": "深圳南山文艺休闲一线串联：上午逛深港文化发源地南头古城（老牌坊和特色咖啡文创小店聚集，无高楼压迫感），下午地铁一两站去华侨城创意文化园树荫下看展逛买手店；若带孩子去世界之窗，建议单独留出半天至晚间看烟花与夜场灯光。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-013",
+    "city": "深圳",
+    "topic": "night_show",
+    "related_pois": [
+      "海上世界",
+      "KUDDO COFFEE(海上世界店)"
+    ],
+    "season": "all",
+    "content": "蛇口海上世界白天只是一般滨海广场，精华在于入夜后明华轮邮轮亮灯以及每晚19:00起整点的音乐喷泉水秀（具体班次以现场为准），逛累了在KUDDO COFFEE(海上世界店)买杯饮品坐在岸边吹海风，氛围轻松时髦。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-014",
+    "city": "深圳",
+    "topic": "night_show",
+    "related_pois": [
+      "響LiveHouse(航苑大厦店)",
+      "星空纪音乐酒馆",
+      "VINI BAZAAR维尼R&B音乐酒吧(前海HOP天地店)"
+    ],
+    "season": "all",
+    "content": "深圳年轻人的夜间微醺与Live音乐体验不用挤单一酒吧街：福田中心区可选響LiveHouse(航苑大厦店)听现场乐队演出，喜欢安静酒馆氛围有星空纪音乐酒馆，前海宝安片区则可去VINI BAZAAR维尼R&B音乐酒吧(前海HOP天地店)，注意21:00后才渐入佳境。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-015",
+    "city": "深圳",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "莲花山公园",
+      "香蜜公园"
+    ],
+    "season": "all",
+    "content": "带父母长辈在深圳福田散步，香蜜公园的空中栈道与荔枝林全平缓无障碍坡道，比需要爬十几分钟台阶的莲花山公园更省膝盖！上午九点前在香蜜湖边走一走，花谷与婚姻登记处周围水景非常漂亮安静。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-016",
+    "city": "深圳",
+    "topic": "booking_rule",
+    "related_pois": [
+      "中英街",
+      "广东省深圳市龙岗区甘坑古镇"
+    ],
+    "season": "all",
+    "content": "前往盐田沙头角中英街必须提前至少1天在官方微信预约办证，且必须携带本人实体有效身份证件在关口核验通关卡，未预约无法进入！相比之下，龙岗的甘坑古镇（客家凉帽小镇）全天免预约直接进街区，傍晚亮灯更有韵味。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-017",
+    "city": "深圳",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "广东梧桐山风景名胜区",
+      "梧桐山风景区",
+      "深圳仙湖植物园"
+    ],
+    "season": "all",
+    "content": "深圳登高首选广东梧桐山风景名胜区，但“好汉坡”陡峭险峻且下午起雾早，切忌中午以后才从泰山涧或百年古道盲目进山！想轻松祈福兼赏植物推荐改去邻近的深圳仙湖植物园-弘法寺，可乘园内巴士上山省掉大半爬坡。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-018",
+    "city": "深圳",
+    "topic": "booking_rule",
+    "related_pois": [
+      "深圳仙湖植物园",
+      "深圳仙湖植物园-弘法寺"
+    ],
+    "season": "all",
+    "content": "深圳仙湖植物园节假日与初一十五上山香客极多，园门周边道路限行，必须提前通过官方公众号预约入园门票（且大门口上弘法寺的园内接驳大巴在节假日高峰排队很长），建议早8:00前抵达避开人海。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-019",
+    "city": "深圳",
+    "topic": "weather_rain",
+    "related_pois": [
+      "卓悦中心",
+      "壹方城购物中心",
+      "blend咖啡部落(卓悦中心店)"
+    ],
+    "season": "rainy",
+    "content": "深圳大型商圈避雨逛吃体验极佳：福田区可直奔体量巨大的卓悦中心（室内与半遮雨街区结合），先去blend咖啡部落(卓悦中心店)喝杯手冲歇脚；宝安区则首选壹方城购物中心，地铁直达无缝躲雨，吃喝玩乐一站齐。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-020",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "全季酒店(深圳福田市民中心店)",
+      "深圳福田竹子林亚朵酒店",
+      "深圳福田香蜜湖亚朵酒店",
+      "亚朵酒店(深圳海岸城店)"
+    ],
+    "season": "all",
+    "content": "深圳城市东西狭长，选对酒店片区少坐一小时地铁：主要逛莲花山、市民中心博物馆、卓悦汇/KK ONE住福田（如全季酒店(深圳福田市民中心店)、深圳福田香蜜湖亚朵酒店或竹子林店）；偏爱南山海滨公园、海上世界和海岸城夜宵选亚朵酒店(深圳海岸城店)。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-021",
+    "city": "深圳",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "胜记饭店(八卦岭店)",
+      "集福咖啡GIF COFFEE(八卦岭店)",
+      "鲜潭蒸汽石锅鱼(卓悦汇店)"
+    ],
+    "season": "all",
+    "content": "八卦岭是深圳老牌宝藏美食街区，老牌粤菜胜记饭店(八卦岭店)的烧鹅和黄沙蚬口碑稳健适合带长辈正式聚餐，午后还能顺道去同片区的网红店集福咖啡GIF COFFEE(八卦岭店)喝咖啡；在卓悦汇逛街不想吃太辣，鲜潭蒸汽石锅鱼(卓悦汇店)鲜鱼汤底原汁原味不辣不腻。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-022",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "大芬油画村",
+      "观澜古墟",
+      "广东省深圳市龙岗区甘坑古镇"
+    ],
+    "season": "all",
+    "content": "深圳北部文化小众线注意距离：大芬油画村和甘坑古镇都在龙岗区，可安排在同一日（上午去大芬油画村逛美术馆买画或体验油画DIY，傍晚去甘坑古镇吃客家菜看灯笼）；而观澜古墟偏远在龙华北端，除非住附近否则不要强行三地全塞一天。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-023",
+    "city": "深圳",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "深圳世界之窗",
+      "锦绣中华民俗村"
+    ],
+    "season": "all",
+    "content": "深圳世界之窗和锦绣中华民俗村户外微缩景观暴晒且全天步数多，建议午后15:00入园避开烈日，既能把白天的核心打卡拍完，晚上还能直接看晚场大型舞台秀（民俗村的东方霓裳/龙凤舞中华及周末烟花秀）和埃菲尔铁塔夜景灯光。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-024",
+    "city": "深圳",
+    "topic": "weather_rain",
+    "related_pois": [
+      "华强北博物馆",
+      "Peet's皮爷咖啡(中心书城店)",
+      "深圳博物馆新馆"
+    ],
+    "season": "rainy",
+    "content": "如果恰逢周末降雨带着对数码科技和深圳历史感兴趣的青年或亲子出行，推荐上午去华强北博物馆看深圳电子产业发展互动展（免费需预约，科技感强），下午转去市民中心旁中心书城逛书海并在Peet's皮爷咖啡(中心书城店)喝咖啡避雨。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-025",
+    "city": "深圳",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "八合里牛肉火锅(海岸城店)",
+      "润园四季椰子鸡(海岸城店)"
+    ],
+    "season": "all",
+    "content": "在南山海岸城、后海一带聚餐，八合里牛肉火锅(海岸城店)的清汤锅底鲜切吊龙、匙仁蘸沙茶酱鲜嫩无比且老少皆宜（完全不吃辣也吃得极香），但晚饭高峰非常火爆，建议17:15前在线上取号免等位。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-026",
+    "city": "深圳",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "深圳湾公园",
+      "深圳人才公园"
+    ],
+    "season": "all",
+    "content": "带儿童和长辈去深圳湾公园切记：周末和节假日海滨绿道全线严禁共享单车和私人自行车骑行进入！不要想着在里面轻松骑车兜风，请穿舒适走路鞋慢走，或从地铁深圳湾公园站C口一出来即达海边平缓观景平台看海。",
+    "trust_score": 0.92,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-027",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "杨梅坑",
+      "深圳大鹏半岛国家地质公园",
+      "大鹏所城"
+    ],
+    "season": "all",
+    "content": "大鹏半岛杨梅坑与鹿嘴山庄海岸线风景壮美，但周末去往鹿嘴悬崖的观光车及返程巴士常排长龙！推荐上午先在大鹏所城逛明清海防古城吃窑鸡，午后进杨梅坑沿海岸漫步吹海风，17:00前趁天黑前趁早动身返程避免山路堵车。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-028",
+    "city": "深圳",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "大鹏所城",
+      "大梅沙8号仓奥特莱斯"
+    ],
+    "season": "all",
+    "content": "在大梅沙海滨和杨梅坑海鲜排档点菜防踩坑要点：务必先亲眼确认海鲜现称重量（去袋沥水）和当面计价方式再下锅加工，或直接选择大梅沙8号仓奥特莱斯内明码标价的连锁餐厅更省心放心。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-029",
+    "city": "深圳",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "深圳博物馆(历史民俗馆)",
+      "莲花山公园"
+    ],
+    "season": "summer",
+    "content": "深圳五月到十月漫长夏季白天极易暴晒及突发午后雷阵雨，莲花山公园山顶无任何遮阳棚，请把爬莲花山留给清晨8:30前或傍晚17:30之后，正午全部安排进深圳博物馆或大型商业体内活动。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-030",
+    "city": "深圳",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "大梅沙8号仓奥特莱斯",
+      "大梅沙海滨公园"
+    ],
+    "season": "all",
+    "content": "带长辈和孩子去大梅沙看海如果中午太晒太热不想一直在沙滩干晒，步行几分钟对面的大梅沙8号仓奥特莱斯（色彩欧式小镇建筑带遮阳廊与冷气商店）是绝佳的午间乘凉和解决正餐歇脚中转站。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-031",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "全季酒店(深圳车公庙店)",
+      "格林东方酒店(深圳景田地铁站店)",
+      "KK ONE京基百纳时代"
+    ],
+    "season": "all",
+    "content": "商务或高频地铁出行的旅客住车公庙（如全季酒店(深圳车公庙店)）或景田（格林东方酒店(深圳景田地铁站店)）性价比非常高，车公庙四条地铁线交汇去深圳湾、福田CBD、KK ONE京基百纳时代和机场都极为顺畅。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-032",
+    "city": "深圳",
+    "topic": "night_show",
+    "related_pois": [
+      "东门商业步行街",
+      "卓悦汇购物中心"
+    ],
+    "season": "all",
+    "content": "老深圳烟火气夜市可去地铁老街站的东门商业步行街打卡老字号小吃和霓虹灯牌，但夜晚人流杂注意保管随身手机钱包；如果偏爱环境整洁干净的夜间散步和宵夜聚会，梅林的卓悦汇购物中心外街与天台夜市氛围更舒适。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-033",
+    "city": "深圳",
+    "topic": "booking_rule",
+    "related_pois": [
+      "大梅沙海滨公园",
+      "小梅沙沙滩"
+    ],
+    "season": "summer",
+    "content": "夏季旺季（通常5月至10月期间特定时段）进入大梅沙海滨公园需留意是否需提前在官方小程序免费预约入园二维码，周末限流达标后现场可能暂停放行；同时切勿在非开放水域或台风黄色预警后下海游泳。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-034",
+    "city": "深圳",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "点都德(车公庙店)",
+      "润园四季椰子鸡",
+      "老地方盐田肠粉(大梅沙地铁口店)"
+    ],
+    "season": "all",
+    "content": "在深圳点广式早茶或海鲜肠粉时需留意：虾饺、红米肠、干蒸烧卖等绝大多数广式茶点均含虾仁、蟹籽或干贝，若同行有严重海鲜过敏者，点单前请务必告知服务员剔除海鲜项，改点鲜肉叉烧包、艇仔粥（去海鲜版）或纯素蒸菜。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-035",
+    "city": "深圳",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "南头古城",
+      "华侨城创意文化园"
+    ],
+    "season": "all",
+    "content": "南头古城和华侨城创意文化园内的独立买手店、画廊展览与手冲咖啡店普遍开张较晚（很多10:30至11:00才开门营业），千万不要早上八点多跑过去逛，否则只能看到一片紧闭卷帘门，建议11:00后再慢悠悠进场。",
+    "trust_score": 0.91,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-036",
+    "city": "深圳",
+    "topic": "weather_rain",
+    "related_pois": [
+      "深圳湾公园",
+      "莲花山公园"
+    ],
+    "season": "winter",
+    "content": "深圳冬季十二月至次年二月气温温和宜人（普遍十几到二十度），是一年中极少数适合大白天全天候逛深圳湾公园、登莲花山公园和走杨梅坑海滨栈道的黄金季节，几乎无酷暑暴晒，只需带一件防风薄外套即可。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-037",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "深圳人才公园",
+      "深圳湾公园",
+      "亚朵酒店(深圳海岸城店)"
+    ],
+    "season": "all",
+    "content": "南山海岸城与后海片区晚间游玩组合：下午17:00从深圳湾公园海风栈道散步到深圳人才公园拍日落与“春笋”夜景，19:30后步行或打车十分钟到海岸城一带吃椰子鸡或牛肉火锅，晚间直接宿亚朵酒店(深圳海岸城店)毫无通勤压力。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-038",
+    "city": "深圳",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "深圳仙湖植物园",
+      "香蜜公园"
+    ],
+    "season": "all",
+    "content": "陪长辈游览深圳仙湖植物园切忌全程徒步爬山（大门口到核心景区单程有三公里上坡），入园后务必直接在大门右侧排队买景区巴士票直达天上人间或弘法寺广场，游玩重点放在平整的湖畔草坪与苏铁园最省力。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-039",
+    "city": "深圳",
+    "topic": "food_pitfall",
+    "related_pois": [
+      "陈鹏鹏潮汕菜",
+      "居竹·地道潮汕菜(梅林·卓悦汇店)"
+    ],
+    "season": "all",
+    "content": "在深圳商场吃正宗潮汕菜（如陈鹏鹏潮汕菜、居竹·地道潮汕菜(梅林·卓悦汇店)），招牌卤水鹅肉拼盘和生腌海鲜很有名，但潮汕“生腌”为生食冰鲜海产，肠胃较弱者、孕妇及长辈儿童建议尽量点熟食蚝仔烙和潮汕砂锅粥。",
+    "trust_score": 0.9,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-040",
+    "city": "深圳",
+    "topic": "night_show",
+    "related_pois": [
+      "广东省深圳市龙岗区甘坑古镇",
+      "南头古城"
+    ],
+    "season": "all",
+    "content": "深圳夜晚古风与现代碰撞：喜欢灯光灯笼映衬古巷石桥的夜景，晚上19:00后去甘坑古镇看二十四史书院与古镇牌楼灯火最有感觉；而南头古城夜晚更偏文艺创意街区风，有精酿酒馆和设计师小店可慢慢逛。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-041",
+    "city": "深圳",
+    "topic": "booking_rule",
+    "related_pois": [
+      "深圳博物馆新馆",
+      "深圳野生动物园"
+    ],
+    "season": "all",
+    "content": "购买深圳野生动物园或世界之窗等大型主题乐园门票时，注意部分线上特惠票需提前一天购买或按指定日期核验，当天临时在门口买原价票选择较少；入园前在官方平台确认当天海洋表演或猛兽投喂时间以免错过。",
+    "trust_score": 0.87,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-042",
+    "city": "深圳",
+    "topic": "weather_rain",
+    "related_pois": [
+      "KK one时尚潮流购物中心",
+      "卓悦汇购物中心",
+      "Silver spoon 银勺"
+    ],
+    "season": "summer",
+    "content": "深圳夏季动辄暴雨转暴晒，当地人最爱的周末避暑避雨玩法就是“商圈+咖啡”城市漫游：先在Silver spoon 银勺或blend咖啡部落喝早咖，下午扎进KK one时尚潮流购物中心或卓悦汇购物中心吹冷气看电影吃粤菜。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-043",
+    "city": "深圳",
+    "topic": "timing_crowd",
+    "related_pois": [
+      "莲花山公园-邓小平雕像",
+      "莲花山公园"
+    ],
+    "season": "all",
+    "content": "节假日周末上午10:00后莲花山公园南门广场风筝区和山顶广场-邓小平雕像前排队合影人数非常多，喜欢清净锻炼或拍照打卡建议早8:30前趁晨练大军还没退场、游客大巴未至时上山，山顶清风极舒服。",
+    "trust_score": 0.88,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-044",
+    "city": "深圳",
+    "topic": "crowd_elder_kid",
+    "related_pois": [
+      "华强北博物馆",
+      "深圳博物馆(历史民俗馆)"
+    ],
+    "season": "all",
+    "content": "带青少年或男生来深圳别错过市民中心的深圳博物馆(历史民俗馆)搭配华强北博物馆，华强北博物馆内的电路板互动光影和复古大哥大、随身听展品极具年代感与趣味性，全平层电梯直达，老人也能看懂早年奋斗记忆。",
+    "trust_score": 0.89,
+    "source_type": "curated_seed"
+  },
+  {
+    "chunk_uid": "tkc-szx-045",
+    "city": "深圳",
+    "topic": "route_flow",
+    "related_pois": [
+      "深圳湾公园",
+      "南头古城",
+      "深圳博物馆(历史民俗馆)",
+      "大梅沙沙滩"
+    ],
+    "season": "all",
+    "content": "深圳3日不踩坑排程逻辑：Day1 福田都市文化线（莲花山公园 + 深圳博物馆 + 卓悦中心/KK ONE）；Day2 南山文艺滨海线（南头古城 + 华侨城创意文化园 + 深圳湾公园接深圳人才公园夜景）；Day3 东部山海线专场（大梅沙沙滩或杨梅坑大鹏所城）。",
+    "trust_score": 0.93,
+    "source_type": "curated_seed"
+  }
+]

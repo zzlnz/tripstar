@@ -171,6 +171,7 @@ export default function PlanWorkspace() {
   })
 
   useEffect(() => {
+    if (!getAuthToken()) return
     const storedJob = readJobId()
     if (!storedJob || readCompletedJobId() === storedJob) return
     if (job.jobId === storedJob) return
@@ -179,6 +180,11 @@ export default function PlanWorkspace() {
   }, [])
 
   const submitForm = async (form: TripForm) => {
+    if (!getAuthToken()) {
+      toast.info('请先登录后再使用 AI 智能规划')
+      navigate('/login', { state: { from: '/' } })
+      return
+    }
     if (job.jobId && job.running) {
       job.reset()
     }

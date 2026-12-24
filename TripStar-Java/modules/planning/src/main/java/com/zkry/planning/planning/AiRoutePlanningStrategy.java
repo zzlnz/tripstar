@@ -54,20 +54,48 @@ public class AiRoutePlanningStrategy implements PlanningStrategy {
     @Override
     public PlannedRoute plan(PlanningContext context) {
         long startedAt = System.currentTimeMillis();
+        Map<String, Integer> cityDays = new LinkedHashMap<>();
+        for (var stay : context.requirements().safeCities()) {
+            if (stay != null && stay.city() != null && !stay.city().isBlank()) {
+                cityDays.merge(stay.city().trim(), stay.safeDays(), Integer::sum);
+            }
+        }
+        Set<String> priorityIds = new java.util.LinkedHashSet<>();
+        for (String city : cityDays.keySet()) {
+            for (String attrId : context.catalog().attractionIds(city)) {
+                var poiOpt = context.catalog().attraction(attrId);
+                if (poiOpt.isEmpty() || poiOpt.get().name() == null) {
+                    continue;
+                }
+                String name = poiOpt.get().name();
+                for (String mustSee : context.requirements().safeMustSee()) {
+                    if (mustSee != null && !mustSee.isBlank()) {
+                        String m = mustSee.trim();
+                        if (name.contains(m) || m.contains(name)) {
+                            priorityIds.add(attrId);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
         Map<String, String> variables = new LinkedHashMap<>();
         variables.put("requirements", RequirementsFormatter.format(context.requirements()));
-        variables.put("catalog", context.catalog().renderPromptLines());
-        variables.put("format", structuredOutputService.format(RouteDraftAnswer.class));
+        variables.put("catalog", context.catalog().renderCompactPromptLines(cityDays, priorityIds, false));
+        String baseSystem = promptResourceService.load(TripstarPrompt.PLAN_V2_ROUTE_SYSTEM);
+        String systemPrompt = AiStructuredOutputService.composeStableSystemPrompt(
+            baseSystem, structuredOutputService.format(RouteDraftAnswer.class));
+        String userPrompt = promptResourceService.render(TripstarPrompt.PLAN_V2_ROUTE_USER, variables);
 
-        Optional<RouteDraftAnswer> answer = callDraft(variables, 0.5, 60);
+        Optional<RouteDraftAnswer> answer = callDraft(systemPrompt, userPrompt, 0.5, 60);
         if (answer.isEmpty()) {
-            // 首次可能因输出过长或格式漂移被截断：用最小示例再试一次。
+            // 首次可能因输出过长或格式漂移被截断：用最小示例前置到稳定 System Prompt 再试一次。
             log.warn("[PlanV2][Route] 首次选点解析失败，使用紧凑格式重试");
-            Map<String, String> retry = new LinkedHashMap<>(variables);
-            retry.put("format", "{\"days\":[{\"day_index\":0,\"attraction_ids\":[\"A1\",\"A2\"],"
+            String compactFormat = "{\"days\":[{\"day_index\":0,\"attraction_ids\":[\"A1\",\"A2\"],"
                 + "\"hotel_id\":\"H1\",\"lunch_id\":\"R1\",\"dinner_id\":\"R2\",\"theme\":\"当天主题\"}],"
-                + "\"strategy_note\":\"一句话\"}");
-            answer = callDraft(retry, 0.2, 40);
+                + "\"strategy_note\":\"一句话\"}";
+            answer = callDraft(AiStructuredOutputService.composeStableSystemPrompt(baseSystem, compactFormat),
+                userPrompt, 0.2, 40);
         }
         if (answer.isEmpty()) {
             throw new BizException("AI 选点失败");
@@ -78,12 +106,12 @@ public class AiRoutePlanningStrategy implements PlanningStrategy {
         return new PlannedRoute(days, id());
     }
 
-    private Optional<RouteDraftAnswer> callDraft(Map<String, String> variables, double temperature, long timeoutSeconds) {
+    private Optional<RouteDraftAnswer> callDraft(String systemPrompt, String userPrompt, double temperature, long timeoutSeconds) {
         return structuredOutputService.callDirectForObject(
             TripstarAgent.TRIP_ROUTE_PLANNER_V2,
             RouteDraftAnswer.class,
-            promptResourceService.load(TripstarPrompt.PLAN_V2_ROUTE_SYSTEM),
-            promptResourceService.render(TripstarPrompt.PLAN_V2_ROUTE_USER, variables),
+            systemPrompt,
+            userPrompt,
             "plan-v2-route",
             temperature,
             Duration.ofSeconds(timeoutSeconds)

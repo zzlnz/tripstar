@@ -1,34 +1,54 @@
 package com.zkry.common.web.filter;
 
+import com.zkry.common.core.observability.TraceContextSupport;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.TraceContext;
+import io.micrometer.tracing.Tracer;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.Ordered;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
-public class TraceIdFilter extends OncePerRequestFilter {
+public class TraceIdFilter extends OncePerRequestFilter implements Ordered {
 
     private static final Logger log = LoggerFactory.getLogger(TraceIdFilter.class);
 
     public static final String TRACE_ID_HEADER = "X-Trace-Id";
+    public static final String TRACEPARENT_HEADER = "traceparent";
+    public static final String TRACE_ID_MDC_KEY = TraceContextSupport.TRACE_ID_MDC_KEY;
 
-    public static final String TRACE_ID_MDC_KEY = "traceId";
+    private final ObjectProvider<Tracer> tracerProvider;
+
+    public TraceIdFilter() {
+        this((ObjectProvider<Tracer>) null);
+    }
+
+    @Autowired
+    public TraceIdFilter(ObjectProvider<Tracer> tracerProvider) {
+        this.tracerProvider = tracerProvider;
+    }
+
+    @Override
+    public int getOrder() {
+        return Ordered.HIGHEST_PRECEDENCE + 20;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
         throws ServletException, IOException {
-        String traceId = request.getHeader(TRACE_ID_HEADER);
-        if (!StringUtils.hasText(traceId)) {
-            traceId = UUID.randomUUID().toString().replace("-", "");
-        }
+        String traceId = resolveTraceId(request);
+        String prevTraceId = MDC.get(TRACE_ID_MDC_KEY);
 
         MDC.put(TRACE_ID_MDC_KEY, traceId);
         response.setHeader(TRACE_ID_HEADER, traceId);
@@ -41,8 +61,47 @@ public class TraceIdFilter extends OncePerRequestFilter {
             throw ex;
         } finally {
             logRequest(request, response, startTime, error);
-            MDC.remove(TRACE_ID_MDC_KEY);
+            if (prevTraceId == null) {
+                MDC.remove(TRACE_ID_MDC_KEY);
+            } else {
+                MDC.put(TRACE_ID_MDC_KEY, prevTraceId);
+            }
         }
+    }
+
+    private String resolveTraceId(HttpServletRequest request) {
+        String otelTraceId = currentOtelTraceId();
+        String traceParent = request.getHeader(TRACEPARENT_HEADER);
+        if (StringUtils.hasText(traceParent) && otelTraceId != null) {
+            return otelTraceId;
+        }
+        String upstreamHeader = TraceContextSupport.sanitizeTraceId(request.getHeader(TRACE_ID_HEADER));
+        if (upstreamHeader != null) {
+            return upstreamHeader;
+        }
+        if (otelTraceId != null) {
+            return otelTraceId;
+        }
+        return TraceContextSupport.generateTraceId();
+    }
+
+    private String currentOtelTraceId() {
+        if (tracerProvider == null) {
+            return null;
+        }
+        Tracer tracer = tracerProvider.getIfAvailable();
+        if (tracer == null) {
+            return null;
+        }
+        Span currentSpan = tracer.currentSpan();
+        if (currentSpan == null) {
+            return null;
+        }
+        TraceContext context = currentSpan.context();
+        if (context == null) {
+            return null;
+        }
+        return TraceContextSupport.sanitizeTraceId(context.traceId());
     }
 
     private void logRequest(

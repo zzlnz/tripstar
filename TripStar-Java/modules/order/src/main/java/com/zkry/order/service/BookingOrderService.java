@@ -46,12 +46,18 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 旅游订单预订核心服务（SSM 事务、幂等性、乐观锁防超卖与状态机）。
@@ -80,6 +86,7 @@ public class BookingOrderService {
     private final PoiService poiService;
     private final TripPlanPersistenceService tripPlanPersistenceService;
     private final RedisUtils redisUtils;
+    private final TransactionTemplate transactionTemplate;
 
     public BookingOrderService(
         BookingOrderMapper orderMapper,
@@ -88,11 +95,24 @@ public class BookingOrderService {
         TripPlanPersistenceService tripPlanPersistenceService,
         ObjectProvider<RedisUtils> redisUtilsProvider
     ) {
+        this(orderMapper, orderItemMapper, poiService, tripPlanPersistenceService, redisUtilsProvider, null);
+    }
+
+    @Autowired
+    public BookingOrderService(
+        BookingOrderMapper orderMapper,
+        BookingOrderItemMapper orderItemMapper,
+        PoiService poiService,
+        TripPlanPersistenceService tripPlanPersistenceService,
+        ObjectProvider<RedisUtils> redisUtilsProvider,
+        ObjectProvider<TransactionTemplate> transactionTemplateProvider
+    ) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.poiService = poiService;
         this.tripPlanPersistenceService = tripPlanPersistenceService;
         this.redisUtils = redisUtilsProvider == null ? null : redisUtilsProvider.getIfAvailable();
+        this.transactionTemplate = transactionTemplateProvider == null ? null : transactionTemplateProvider.getIfAvailable();
     }
 
     /**
@@ -206,6 +226,7 @@ public class BookingOrderService {
         }
 
         String idemKey = isBlank(request.getIdempotencyKey()) ? null : request.getIdempotencyKey().trim();
+        String idemLockToken = null;
         if (idemKey != null) {
             BookingOrderEntity existing = orderMapper.selectOne(new LambdaQueryWrapper<BookingOrderEntity>()
                 .eq(BookingOrderEntity::getIdempotencyKey, idemKey)
@@ -217,11 +238,10 @@ public class BookingOrderService {
                 log.info("[Order] 命中幂等令牌，返回已有订单 orderNo={} idemKey={}", existing.getOrderNo(), idemKey);
                 return toOrderVO(existing, listItemsByOrderId(existing.getId()));
             }
-            if (!acquireIdempotencyLock(idemKey)) {
-                throw new BizException(CommonErrorCode.BUSINESS_ERROR, "订单正在处理中，请勿重复点击提交");
-            }
+            idemLockToken = acquireIdempotencyLock(idemKey);
         }
 
+        boolean deferredRelease = registerDeferredLockReleaseIfTxActive(idemKey, idemLockToken);
         try {
             List<BookingOrderItemEntity> orderItems = new ArrayList<>();
             BigDecimal totalAmount = BigDecimal.ZERO;
@@ -269,7 +289,21 @@ public class BookingOrderService {
             order.setTotalAmount(totalAmount.setScale(2, RoundingMode.HALF_UP));
             order.setStatus(STATUS_PENDING_PAY);
             order.setExpireTime(now.plusMinutes(ORDER_EXPIRE_MINUTES));
-            orderMapper.insert(order);
+            try {
+                orderMapper.insert(order);
+            } catch (DuplicateKeyException ex) {
+                if (idemKey != null) {
+                    BookingOrderEntity existing = orderMapper.selectOne(new LambdaQueryWrapper<BookingOrderEntity>()
+                        .eq(BookingOrderEntity::getIdempotencyKey, idemKey)
+                        .last("LIMIT 1"));
+                    if (existing != null && userId.equals(existing.getUserId())) {
+                        log.info("[Order] 捕获唯一索引冲突并返回已有幂等订单 orderNo={} idemKey={}", existing.getOrderNo(), idemKey);
+                        return toOrderVO(existing, listItemsByOrderId(existing.getId()));
+                    }
+                    throw new BizException(CommonErrorCode.BUSINESS_ERROR, "请勿重复提交订单");
+                }
+                throw ex;
+            }
 
             for (BookingOrderItemEntity item : orderItems) {
                 item.setOrderId(order.getId());
@@ -280,12 +314,14 @@ public class BookingOrderService {
                 order.getOrderNo(), userId, orderItems.size(), order.getTotalAmount());
             return toOrderVO(order, orderItems);
         } finally {
-            releaseIdempotencyLock(idemKey);
+            if (!deferredRelease) {
+                releaseIdempotencyLock(idemKey, idemLockToken);
+            }
         }
     }
 
     /**
-     * 模拟支付：校验状态与超时时间，流转至 PAID。
+     * 模拟支付：校验状态与超时时间，通过数据库 CAS 条件更新原子流转至 PAID。
      */
     @Transactional(rollbackFor = Exception.class)
     public BookingOrderVO payOrder(Long userId, Long orderId, boolean isAdmin) {
@@ -295,30 +331,44 @@ public class BookingOrderService {
         }
         LocalDateTime now = LocalDateTime.now();
         if (order.getExpireTime() != null && now.isAfter(order.getExpireTime())) {
-            closeSingleExpiredOrder(order, "支付时检测到订单已超时自动关闭");
-            throw new BizException(CommonErrorCode.BUSINESS_ERROR, "订单已超时关闭，库存已自动释放，请重新下单");
+            throw new BizException(CommonErrorCode.BUSINESS_ERROR, "订单已超时，无法支付，请重新下单");
+        }
+        String tradeNo = "MOCKPAY" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
+        int updated = orderMapper.markPaidIfPending(
+            order.getId(), STATUS_PENDING_PAY, STATUS_PAID, now, tradeNo
+        );
+        if (updated != 1) {
+            throw new BizException(CommonErrorCode.BUSINESS_ERROR, "订单状态已变更或已超时，支付失败，请刷新后重试");
         }
         order.setStatus(STATUS_PAID);
         order.setPayTime(now);
-        order.setPayTradeNo("MOCKPAY" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase());
-        orderMapper.updateById(order);
-        log.info("[Order] 模拟支付成功 orderNo={} tradeNo={}", order.getOrderNo(), order.getPayTradeNo());
+        order.setPayTradeNo(tradeNo);
+        log.info("[Order] 模拟支付成功 orderNo={} tradeNo={}", order.getOrderNo(), tradeNo);
         return toOrderVO(order, listItemsByOrderId(order.getId()));
     }
 
     /**
-     * 取消待支付订单或对已支付订单申请退款：同一事务内回补全部 SKU 库存。
+     * 取消待支付订单或对已支付订单申请退款：先通过 CAS 条件更新抢占状态流转，成功后再在同一事务内回补 SKU 库存。
      */
     @Transactional(rollbackFor = Exception.class)
     public BookingOrderVO cancelOrRefundOrder(Long userId, Long orderId, String reason, boolean isAdmin) {
         BookingOrderEntity order = requireAccessibleOrder(userId, orderId, isAdmin);
+        String expectedStatus = order.getStatus();
         String nextStatus;
-        if (STATUS_PENDING_PAY.equals(order.getStatus())) {
+        if (STATUS_PENDING_PAY.equals(expectedStatus)) {
             nextStatus = STATUS_CANCELLED;
-        } else if (STATUS_PAID.equals(order.getStatus())) {
+        } else if (STATUS_PAID.equals(expectedStatus)) {
             nextStatus = STATUS_REFUNDED;
         } else {
-            throw new BizException(CommonErrorCode.BUSINESS_ERROR, "当前订单状态不可取消或退款：" + order.getStatus());
+            throw new BizException(CommonErrorCode.BUSINESS_ERROR, "当前订单状态不可取消或退款：" + expectedStatus);
+        }
+
+        String finalReason = isBlank(reason) ? "用户主动取消" : reason.trim();
+        int updated = orderMapper.transitionStatusWithReason(
+            order.getId(), expectedStatus, nextStatus, finalReason
+        );
+        if (updated != 1) {
+            throw new BizException(CommonErrorCode.BUSINESS_ERROR, "订单状态已变更，请刷新后重试");
         }
 
         List<BookingOrderItemEntity> items = listItemsByOrderId(order.getId());
@@ -326,10 +376,9 @@ public class BookingOrderService {
             poiService.restoreStock(item.getSkuId(), item.getQuantity());
         }
         order.setStatus(nextStatus);
-        order.setCancelReason(isBlank(reason) ? "用户主动取消" : reason.trim());
-        orderMapper.updateById(order);
-        log.info("[Order] 订单状态变更 orderNo={} status={} restoredItems={}",
-            order.getOrderNo(), nextStatus, items.size());
+        order.setCancelReason(finalReason);
+        log.info("[Order] 订单状态变更 orderNo={} from={} to={} restoredItems={}",
+            order.getOrderNo(), expectedStatus, nextStatus, items.size());
         return toOrderVO(order, items);
     }
 
@@ -371,32 +420,71 @@ public class BookingOrderService {
 
     /**
      * 定时任务：每分钟扫描超时未支付订单，自动关闭并回补库存。
+     *
+     * <p>双保险设计：
+     * 1. 通过 ShedLock（Redis）保证多实例部署时同一周期仅一个实例执行扫描；
+     * 2. 单笔关单通过数据库 CAS 条件更新（{@code WHERE id = ? AND status = 'PENDING_PAY'}）保证极端情况下的幂等性。
      */
     @Scheduled(fixedDelay = 60_000L, initialDelay = 30_000L)
-    @Transactional(rollbackFor = Exception.class)
+    @SchedulerLock(
+        name = "BookingOrderService.closeExpiredOrders",
+        lockAtMostFor = "PT50S",
+        lockAtLeastFor = "PT10S"
+    )
     public void closeExpiredOrders() {
+        List<BookingOrderEntity> expired;
         try {
-            List<BookingOrderEntity> expired = orderMapper.selectList(new LambdaQueryWrapper<BookingOrderEntity>()
+            expired = orderMapper.selectList(new LambdaQueryWrapper<BookingOrderEntity>()
                 .eq(BookingOrderEntity::getStatus, STATUS_PENDING_PAY)
                 .lt(BookingOrderEntity::getExpireTime, LocalDateTime.now())
                 .last("LIMIT 50"));
-            for (BookingOrderEntity order : expired) {
-                closeSingleExpiredOrder(order, "超过 15 分钟未支付，系统自动关闭并释放库存");
-            }
         } catch (Exception ex) {
             log.warn("[Order-Scheduler] 扫描超时订单异常 reason={}", ex.getMessage());
+            return;
+        }
+        int closedCount = 0;
+        String reason = "超过 15 分钟未支付，系统自动关闭并释放库存";
+        for (BookingOrderEntity order : expired) {
+            try {
+                boolean closed = closeSingleExpiredOrderInTx(order, reason);
+                if (closed) {
+                    closedCount++;
+                }
+            } catch (Exception ex) {
+                // 单笔事务已独立回滚，不影响其他超时订单继续关单。
+                log.warn("[Order-Scheduler] 单笔超时关单失败已回滚 orderNo={} reason={}",
+                    order.getOrderNo(), ex.getMessage());
+            }
+        }
+        if (closedCount > 0) {
+            log.info("[Order-Scheduler] 本轮超时关单完成 scanned={} closed={}", expired.size(), closedCount);
         }
     }
 
-    private void closeSingleExpiredOrder(BookingOrderEntity order, String reason) {
+    private boolean closeSingleExpiredOrderInTx(BookingOrderEntity order, String reason) {
+        if (transactionTemplate == null) {
+            return closeSingleExpiredOrder(order, reason);
+        }
+        Boolean result = transactionTemplate.execute(status -> closeSingleExpiredOrder(order, reason));
+        return Boolean.TRUE.equals(result);
+    }
+
+    boolean closeSingleExpiredOrder(BookingOrderEntity order, String reason) {
+        int updated = orderMapper.transitionStatusWithReason(
+            order.getId(), STATUS_PENDING_PAY, STATUS_CLOSED, reason
+        );
+        if (updated != 1) {
+            log.info("[Order-Scheduler] 跳过超时关单（状态已并发变更）orderNo={}", order.getOrderNo());
+            return false;
+        }
         List<BookingOrderItemEntity> items = listItemsByOrderId(order.getId());
         for (BookingOrderItemEntity item : items) {
             poiService.restoreStock(item.getSkuId(), item.getQuantity());
         }
         order.setStatus(STATUS_CLOSED);
         order.setCancelReason(reason);
-        orderMapper.updateById(order);
         log.info("[Order-Scheduler] 已超时关单并回补库存 orderNo={} items={}", order.getOrderNo(), items.size());
+        return true;
     }
 
     /**
@@ -544,26 +632,64 @@ public class BookingOrderService {
         return vo;
     }
 
-    private boolean acquireIdempotencyLock(String idemKey) {
+    /**
+     * 获取下单幂等分布式锁：value 写入唯一 UUID 令牌。
+     *
+     * @return 加锁成功返回本次持有的 UUID 令牌；Redis 不可用时降级返回 null（交由数据库唯一索引兜底）；锁被占用时直接抛业务异常
+     */
+    private String acquireIdempotencyLock(String idemKey) {
         if (redisUtils == null || idemKey == null) {
-            return true;
+            return null;
         }
+        String lockToken = UUID.randomUUID().toString();
+        boolean acquired;
         try {
-            return redisUtils.setIfAbsent(IDEMPOTENCY_LOCK_PREFIX + idemKey, "1", Duration.ofSeconds(15));
+            acquired = redisUtils.tryLock(IDEMPOTENCY_LOCK_PREFIX + idemKey, lockToken, Duration.ofSeconds(15));
         } catch (Exception ex) {
             log.warn("[Order] Redis 幂等锁不可用，降级依赖数据库唯一索引 reason={}", ex.getMessage());
-            return true;
+            return null;
         }
+        if (!acquired) {
+            throw new BizException(CommonErrorCode.BUSINESS_ERROR, "订单正在处理中，请勿重复点击提交");
+        }
+        return lockToken;
     }
 
-    private void releaseIdempotencyLock(String idemKey) {
-        if (redisUtils == null || idemKey == null) {
+    /**
+     * 若当前存在活跃 Spring 事务，将 Redis 幂等锁释放延迟到事务提交/回滚完成后执行，
+     * 消除“锁已释放但 DB 事务尚未提交”的微小并发竞态窗口。
+     */
+    private boolean registerDeferredLockReleaseIfTxActive(String idemKey, String lockToken) {
+        if (redisUtils == null || idemKey == null || lockToken == null) {
+            return false;
+        }
+        if (!TransactionSynchronizationManager.isActualTransactionActive()
+            || !TransactionSynchronizationManager.isSynchronizationActive()) {
+            return false;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                releaseIdempotencyLock(idemKey, lockToken);
+            }
+        });
+        return true;
+    }
+
+    /**
+     * 释放下单幂等分布式锁：通过 Lua 脚本比对 UUID 令牌后再删除，避免锁超时后误删他人持有的锁。
+     */
+    private void releaseIdempotencyLock(String idemKey, String lockToken) {
+        if (redisUtils == null || idemKey == null || lockToken == null) {
             return;
         }
         try {
-            redisUtils.delete(IDEMPOTENCY_LOCK_PREFIX + idemKey);
-        } catch (Exception ignored) {
-            // ignore
+            boolean released = redisUtils.releaseLock(IDEMPOTENCY_LOCK_PREFIX + idemKey, lockToken);
+            if (!released) {
+                log.warn("[Order] 幂等锁释放跳过（锁已过期或已被其他请求持有）idemKey={}", idemKey);
+            }
+        } catch (Exception ex) {
+            log.warn("[Order] 幂等锁释放异常 idemKey={} reason={}", idemKey, ex.getMessage());
         }
     }
 

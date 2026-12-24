@@ -12,11 +12,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -84,6 +86,11 @@ public class GlobalExceptionHandler {
         return fail(CommonErrorCode.BAD_REQUEST, ex.getMessage());
     }
 
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    public ResponseEntity<R<Void>> handleHttpMediaTypeNotAcceptableException(HttpMediaTypeNotAcceptableException ex) {
+        return fail(CommonErrorCode.BAD_REQUEST, ex.getMessage());
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<R<Void>> handleNoResourceFoundException(NoResourceFoundException ex) {
         return fail(CommonErrorCode.NOT_FOUND, "Resource not found");
@@ -108,7 +115,9 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<R<Void>> fail(ErrorCode errorCode, String message, int httpStatus) {
         R<Void> body = R.<Void>fail(errorCode, message).traceId(MDC.get(TraceIdFilter.TRACE_ID_MDC_KEY));
-        return ResponseEntity.status(HttpStatusCode.valueOf(httpStatus)).body(body);
+        return ResponseEntity.status(HttpStatusCode.valueOf(httpStatus))
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body);
     }
 
     private String bindingMessage(Iterable<ObjectError> errors) {

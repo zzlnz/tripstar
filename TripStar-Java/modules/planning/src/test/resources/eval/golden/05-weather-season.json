@@ -1,0 +1,261 @@
+[
+  {
+    "id": "G05-001",
+    "dimension": "天气与季节适配",
+    "title": "北京暴雨天气预报自动保留室内博物馆候选席位",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "北京2天历史文化游",
+      "cityStays": [{ "city": "北京", "days": 2 }],
+      "startDate": "2026-12-20",
+      "preferences": ["历史文化"],
+      "attractions": [
+        { "city": "北京", "name": "故宫博物院", "lng": 116.397026, "lat": 39.918058, "type": "风景名胜", "rating": "4.9" },
+        { "city": "北京", "name": "天坛公园", "lng": 116.410886, "lat": 39.881949, "type": "风景名胜;公园", "rating": "4.8" },
+        { "city": "北京", "name": "中国国家博物馆", "lng": 116.401394, "lat": 39.905514, "type": "科教文化服务;博物馆", "rating": "4.9", "tag": "室内,雨天首选" },
+        { "city": "北京", "name": "首都博物馆", "lng": 116.342275, "lat": 39.906172, "type": "科教文化服务;博物馆", "rating": "4.7", "tag": "室内" },
+        { "city": "北京", "name": "中国科学技术馆", "lng": 116.398789, "lat": 40.005682, "type": "科教文化服务;科技馆", "rating": "4.8", "tag": "室内" }
+      ],
+      "weatherForecasts": [
+        { "city": "北京", "date": "2026-12-20", "dayWeather": "暴雨", "nightWeather": "中雨", "dayTemp": 8, "nightTemp": 2, "source": "qweather", "precipProb": 90 },
+        { "city": "北京", "date": "2026-12-21", "dayWeather": "多云", "nightWeather": "晴", "dayTemp": 10, "nightTemp": 1, "source": "qweather", "precipProb": 10 }
+      ]
+    },
+    "assertions": {
+      "expectedPoolContains": ["中国国家博物馆", "首都博物馆", "中国科学技术馆"],
+      "minRainyDayIndoorCount": 2
+    }
+  },
+  {
+    "id": "G05-002",
+    "dimension": "天气与季节适配",
+    "title": "杭州12月冬季出行自动对花海与水上乐园降权",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "杭州冬日周末休闲游",
+      "cityStays": [{ "city": "杭州", "days": 2 }],
+      "startDate": "2026-12-20",
+      "preferences": ["自然风光"],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" },
+        { "city": "杭州", "name": "杭州宋城浪浪浪水公园水上乐园", "lng": 120.098, "lat": 30.145, "type": "风景名胜;水上乐园", "rating": "4.9", "tag": "水上乐园" },
+        { "city": "杭州", "name": "太子湾郁金香花海公园", "lng": 120.142, "lat": 30.228, "type": "风景名胜;公园", "rating": "4.8", "tag": "郁金香,花海" }
+      ]
+    },
+    "assertions": {
+      "expectedFirstRankedName": "西湖风景名胜区"
+    }
+  },
+  {
+    "id": "G05-003",
+    "dimension": "天气与季节适配",
+    "title": "夏季7月出行对滑雪场降权而保留室内博物馆",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "成都7月避暑游",
+      "cityStays": [{ "city": "成都", "days": 2 }],
+      "startDate": "2026-07-15",
+      "preferences": ["历史文化"],
+      "attractions": [
+        { "city": "成都", "name": "成都博物馆", "lng": 104.06264, "lat": 30.65792, "type": "科教文化服务;博物馆", "rating": "4.9" },
+        { "city": "成都", "name": "热雪奇迹室内滑雪场", "lng": 103.65, "lat": 30.98, "type": "休闲娱乐;滑雪", "rating": "4.9", "tag": "滑雪场" }
+      ]
+    },
+    "assertions": {
+      "expectedFirstRankedName": "成都博物馆"
+    }
+  },
+  {
+    "id": "G05-004",
+    "dimension": "天气与季节适配",
+    "title": "Day1暴雨与Day2晴天经RoutePostProcessor自动把室内馆换到暴雨日",
+    "runnerType": "END_TO_END_DETERMINISTIC",
+    "input": {
+      "rawText": "杭州2天，Day1暴雨",
+      "cityStays": [{ "city": "杭州", "days": 2 }],
+      "startDate": "2026-12-20",
+      "weatherForecasts": [
+        { "city": "杭州", "date": "2026-12-20", "dayWeather": "中雨", "nightWeather": "小雨", "dayTemp": 11, "nightTemp": 6, "source": "qweather", "precipProb": 85 },
+        { "city": "杭州", "date": "2026-12-21", "dayWeather": "晴", "nightWeather": "晴", "dayTemp": 14, "nightTemp": 5, "source": "qweather", "precipProb": 5 }
+      ],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜;公园", "rating": "4.9" },
+        { "city": "杭州", "name": "浙江省博物馆(之江馆)", "lng": 120.09561, "lat": 30.16182, "type": "科教文化服务;博物馆", "rating": "4.9", "tag": "室内" },
+        { "city": "杭州", "name": "中国丝绸博物馆", "lng": 120.15284, "lat": 30.22063, "type": "科教文化服务;博物馆", "rating": "4.8", "tag": "室内" },
+        { "city": "杭州", "name": "雷峰塔景区", "lng": 120.148, "lat": 30.231, "type": "风景名胜", "rating": "4.7" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务;江浙菜", "rating": "4.6" },
+        { "city": "杭州", "name": "知味观(仁和路店)", "lng": 120.162, "lat": 30.255, "type": "餐饮服务;江浙菜", "rating": "4.7" },
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务;江浙菜", "rating": "4.6" },
+        { "city": "杭州", "name": "绿茶餐厅(龙井路店)", "lng": 120.128, "lat": 30.232, "type": "餐饮服务;江浙菜", "rating": "4.7" }
+      ]
+    },
+    "assertions": {
+      "expectedMinDays": 2,
+      "expectedWeatherSources": ["qweather", "qweather"]
+    }
+  },
+  {
+    "id": "G05-005",
+    "dimension": "天气与季节适配",
+    "title": "超16天出行携带historical历史气候参考标签且不阻断组装",
+    "runnerType": "END_TO_END_DETERMINISTIC",
+    "input": {
+      "rawText": "深圳春节提前规划2日游",
+      "cityStays": [{ "city": "深圳", "days": 2 }],
+      "startDate": "2027-02-01",
+      "weatherForecasts": [
+        { "city": "深圳", "date": "2027-02-01", "dayWeather": "多云(参考)", "nightWeather": "多云", "dayTemp": 20, "nightTemp": 13, "source": "historical", "precipProb": 20 },
+        { "city": "深圳", "date": "2027-02-02", "dayWeather": "晴(参考)", "nightWeather": "晴", "dayTemp": 21, "nightTemp": 14, "source": "historical", "precipProb": 10 }
+      ],
+      "attractions": [
+        { "city": "深圳", "name": "深圳湾公园", "lng": 113.99, "lat": 22.52, "type": "风景名胜;公园", "rating": "4.9" },
+        { "city": "深圳", "name": "深圳博物馆(历史民俗馆)", "lng": 114.060, "lat": 22.543, "type": "科教文化服务;博物馆", "rating": "4.8" },
+        { "city": "深圳", "name": "世界之窗", "lng": 113.973, "lat": 22.536, "type": "风景名胜", "rating": "4.7" },
+        { "city": "深圳", "name": "大芬油画村", "lng": 114.136, "lat": 22.613, "type": "风景名胜;艺术区", "rating": "4.6" }
+      ],
+      "hotels": [
+        { "city": "深圳", "name": "全季酒店(深圳福田市民中心店)", "lng": 114.058, "lat": 22.542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "深圳", "name": "润园四季椰子鸡", "lng": 114.055, "lat": 22.542, "type": "餐饮服务;粤菜", "rating": "4.8" },
+        { "city": "深圳", "name": "点都德(卓悦中心店)", "lng": 114.062, "lat": 22.536, "type": "餐饮服务;粤菜", "rating": "4.7" },
+        { "city": "深圳", "name": "胜记饭店(八卦岭店)", "lng": 114.095, "lat": 22.56, "type": "餐饮服务;粤菜", "rating": "4.7" },
+        { "city": "深圳", "name": "陈鹏鹏潮汕菜", "lng": 114.052, "lat": 22.538, "type": "餐饮服务;粤菜", "rating": "4.6" }
+      ]
+    },
+    "assertions": {
+      "expectedMinDays": 2,
+      "expectedWeatherSources": ["historical", "historical"]
+    }
+  },
+  {
+    "id": "G05-006",
+    "dimension": "天气与季节适配",
+    "title": "未覆盖日期天气标注uncovered不编造天气",
+    "runnerType": "END_TO_END_DETERMINISTIC",
+    "input": {
+      "rawText": "苏州2日远期游",
+      "cityStays": [{ "city": "苏州", "days": 2 }],
+      "startDate": "2027-05-01",
+      "weatherForecasts": [],
+      "attractions": [
+        { "city": "苏州", "name": "拙政园", "lng": 120.629, "lat": 31.324, "type": "风景名胜;园林", "rating": "4.9" },
+        { "city": "苏州", "name": "苏州博物馆", "lng": 120.627, "lat": 31.323, "type": "科教文化服务;博物馆", "rating": "4.9" },
+        { "city": "苏州", "name": "平江路历史街区", "lng": 120.633, "lat": 31.316, "type": "风景名胜;历史街区", "rating": "4.8" },
+        { "city": "苏州", "name": "寒山寺", "lng": 120.568, "lat": 31.311, "type": "风景名胜;寺庙", "rating": "4.7" }
+      ],
+      "hotels": [
+        { "city": "苏州", "name": "全季酒店(苏州观前街店)", "lng": 120.624, "lat": 31.313, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "苏州", "name": "松鹤楼菜馆(观前店)", "lng": 120.623, "lat": 31.314, "type": "餐饮服务;苏帮菜", "rating": "4.7" },
+        { "city": "苏州", "name": "得月楼(太监弄店)", "lng": 120.621, "lat": 31.312, "type": "餐饮服务;苏帮菜", "rating": "4.6" },
+        { "city": "苏州", "name": "同得兴精品面馆", "lng": 120.626, "lat": 31.317, "type": "餐饮服务;面馆", "rating": "4.7" },
+        { "city": "苏州", "name": "裕兴记面馆", "lng": 120.625, "lat": 31.315, "type": "餐饮服务;面馆", "rating": "4.6" }
+      ]
+    },
+    "assertions": {
+      "expectedMinDays": 2,
+      "expectedWeatherSources": ["uncovered", "uncovered"]
+    }
+  },
+  {
+    "id": "G05-007",
+    "dimension": "天气与季节适配",
+    "title": "北京暴雨日客观评分优先保留室内场馆客观分不骤降",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "北京雨天室内博物馆之旅",
+      "cities": ["北京"],
+      "startDate": "2026-12-20",
+      "budget": 3000,
+      "runSchedule": true,
+      "weatherForecasts": [
+        { "city": "北京", "date": "2026-12-20", "dayWeather": "中雨", "nightWeather": "小雨", "dayTemp": 6, "nightTemp": 1, "source": "qweather", "precipProb": 85 }
+      ],
+      "attractions": [
+        { "city": "北京", "name": "中国国家博物馆", "lng": 116.401394, "lat": 39.905514, "type": "科教文化服务;博物馆", "rating": "4.9", "tag": "室内,雨天首选" },
+        { "city": "北京", "name": "首都博物馆", "lng": 116.342275, "lat": 39.906172, "type": "科教文化服务;博物馆", "rating": "4.7", "tag": "室内" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "全季酒店(北京王府井店)", "lng": 116.41268, "lat": 39.91452, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8" },
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "室内文化避雨" }
+      ]
+    },
+    "assertions": {
+      "minObjectiveScore": 75
+    }
+  },
+  {
+    "id": "G05-008",
+    "dimension": "天气与季节适配",
+    "title": "秋季9月出行对赏樱和滑雪降权保留兵马俑和大雁塔",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "西安金秋古都游",
+      "cityStays": [{ "city": "西安", "days": 2 }],
+      "startDate": "2026-09-20",
+      "preferences": ["历史文化"],
+      "attractions": [
+        { "city": "西安", "name": "大雁塔", "lng": 108.964, "lat": 34.219, "type": "风景名胜;历史文化", "rating": "4.9" },
+        { "city": "西安", "name": "青龙寺樱花园赏樱区", "lng": 108.993, "lat": 34.230, "type": "风景名胜;公园", "rating": "4.9", "tag": "赏樱" }
+      ]
+    },
+    "assertions": {
+      "expectedFirstRankedName": "大雁塔"
+    }
+  },
+  {
+    "id": "G05-009",
+    "dimension": "天气与季节适配",
+    "title": "深圳1月冬季避开海滨浴场游泳场优先室内场馆与公园",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "深圳1月暖冬休闲游",
+      "cityStays": [{ "city": "深圳", "days": 1 }],
+      "startDate": "2027-01-10",
+      "preferences": ["自然风光"],
+      "attractions": [
+        { "city": "深圳", "name": "深圳湾公园", "lng": 113.99, "lat": 22.52, "type": "风景名胜;公园", "rating": "4.9" },
+        { "city": "深圳", "name": "大梅沙海滨浴场游泳场", "lng": 114.305, "lat": 22.597, "type": "风景名胜;海滨浴场", "rating": "4.9", "tag": "海滨浴场,游泳场" }
+      ]
+    },
+    "assertions": {
+      "expectedFirstRankedName": "深圳湾公园"
+    }
+  },
+  {
+    "id": "G05-010",
+    "dimension": "天气与季节适配",
+    "title": "杭州open-meteo多日预报降水概率>=60%保留室内丝绸博物馆",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "杭州2日游",
+      "cityStays": [{ "city": "杭州", "days": 2 }],
+      "startDate": "2026-12-20",
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" },
+        { "city": "杭州", "name": "中国丝绸博物馆", "lng": 120.15284, "lat": 30.22063, "type": "科教文化服务;博物馆", "rating": "4.8", "tag": "室内" },
+        { "city": "杭州", "name": "浙江省博物馆(之江馆)", "lng": 120.09561, "lat": 30.16182, "type": "科教文化服务;博物馆", "rating": "4.9", "tag": "室内" }
+      ],
+      "weatherForecasts": [
+        { "city": "杭州", "date": "2026-12-20", "dayWeather": "阴", "nightWeather": "阴", "dayTemp": 12, "nightTemp": 6, "source": "open-meteo", "precipProb": 75 }
+      ]
+    },
+    "assertions": {
+      "expectedPoolContains": ["中国丝绸博物馆", "浙江省博物馆(之江馆)"],
+      "minRainyDayIndoorCount": 2
+    }
+  }
+]

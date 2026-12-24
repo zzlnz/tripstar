@@ -190,30 +190,24 @@ public class PoiService {
     }
 
     public List<CityStatVO> listCityStats() {
-        Optional<List<CityStatVO>> cached = cacheService.getCityStats();
-        if (cached.isPresent()) {
-            return cached.get();
-        }
-        List<CityStatVO> stats = poiMapper.selectCityStats();
-        cacheService.putCityStats(stats);
-        return stats;
+        return cacheService.getOrLoadCityStats(poiMapper::selectCityStats);
     }
 
     public PoiDetailVO getPoiDetail(Long poiId) {
         if (poiId == null) {
             throw new BizException(CommonErrorCode.BAD_REQUEST, "POI ID 不能为空");
         }
-        Optional<PoiDetailVO> cached = cacheService.getDetail(poiId);
-        if (cached.isPresent()) {
-            return cached.get();
-        }
-        PoiEntity entity = poiMapper.selectById(poiId);
-        if (entity == null) {
+        PoiDetailVO detail = cacheService.getOrLoadDetail(poiId, () -> {
+            PoiEntity entity = poiMapper.selectById(poiId);
+            if (entity == null) {
+                return null;
+            }
+            List<PoiSkuEntity> skus = listSkusByPoiId(poiId);
+            return toDetail(entity, skus);
+        });
+        if (detail == null) {
             throw new BizException(CommonErrorCode.NOT_FOUND, "POI 不存在");
         }
-        List<PoiSkuEntity> skus = listSkusByPoiId(poiId);
-        PoiDetailVO detail = toDetail(entity, skus);
-        cacheService.putDetail(poiId, detail);
         return detail;
     }
 
@@ -378,7 +372,12 @@ public class PoiService {
         if (request.getStatus() != null) {
             sku.setStatus(request.getStatus());
         }
-        poiSkuMapper.updateById(sku);
+        int expectedVersion = sku.getVersion() == null ? 0 : sku.getVersion();
+        int updated = poiSkuMapper.updateSkuWithVersion(sku, expectedVersion);
+        if (updated != 1) {
+            throw new BizException(CommonErrorCode.BUSINESS_ERROR, "SKU 已被并发修改或库存刚发生变动，请刷新后重试");
+        }
+        sku.setVersion(expectedVersion + 1);
         cacheService.evictDetail(sku.getPoiId());
         return sku;
     }

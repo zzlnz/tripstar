@@ -205,7 +205,7 @@ class RoutePostProcessorTest {
             merger.empty(),
             new RequirementDelta(
                 List.of(new CityStay("西安", 2)),
-                null, 5000, null, null, null, null, null,
+                "2026-12-19", 5000, null, null, null, null, null,
                 List.of(), List.of(), List.of(), null
             )
         );

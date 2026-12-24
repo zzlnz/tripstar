@@ -1,16 +1,21 @@
 package com.zkry.ai.service;
 
+import com.zkry.ai.adapter.springai.SpringAiBeanOutputAdapter;
 import com.zkry.ai.agent.TripstarAgent;
+import com.zkry.ai.spi.StructuredSchemaAdapter;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
+/**
+ * 统一结构化输出门面（底层 Schema 生成与 JSON 转换通过 {@link StructuredSchemaAdapter} 隔离）。
+ */
 @Service
 public class AiStructuredOutputService {
 
@@ -21,41 +26,54 @@ public class AiStructuredOutputService {
     private final AiAgentService aiAgentService;
     private final AiTextService aiTextService;
     private final AiPromptTraceService promptTraceService;
+    private final StructuredSchemaAdapter schemaAdapter;
 
     public AiStructuredOutputService(
         AiAgentService aiAgentService,
         AiTextService aiTextService,
         AiPromptTraceService promptTraceService
     ) {
+        this(aiAgentService, aiTextService, promptTraceService, new SpringAiBeanOutputAdapter());
+    }
+
+    @Autowired
+    public AiStructuredOutputService(
+        AiAgentService aiAgentService,
+        AiTextService aiTextService,
+        AiPromptTraceService promptTraceService,
+        StructuredSchemaAdapter schemaAdapter
+    ) {
         this.aiAgentService = aiAgentService;
         this.aiTextService = aiTextService;
         this.promptTraceService = promptTraceService;
+        this.schemaAdapter = schemaAdapter != null ? schemaAdapter : new SpringAiBeanOutputAdapter();
     }
 
-    /**
-     * 生成 Spring AI 结构化输出格式说明。
-     *
-     * <p>调用方把这个字符串填进 prompt 的 {@code {{format}}}，模型就知道应该输出
-     * 哪些字段、字段类型是什么。
-     */
     public <T> String format(Class<T> type) {
-        String format = new BeanOutputConverter<>(type).getFormat();
+        String format = schemaAdapter.format(type);
         log.debug("[AI-STRUCTURED] 生成结构化输出格式 type={} formatLength={}", type.getSimpleName(), format.length());
         return format;
     }
 
+    public static String composeStableSystemPrompt(String baseSystemPrompt, String formatSpec) {
+        String base = baseSystemPrompt == null ? "" : baseSystemPrompt.trim();
+        String spec = formatSpec == null ? "" : formatSpec.trim();
+        if (spec.isEmpty()) {
+            return base;
+        }
+        return base + "\n\n【严格输出格式（仅输出合法 JSON，勿附加解释）】\n" + spec;
+    }
+
+    public boolean isSmartRoutingEnabled() {
+        return aiTextService == null || aiTextService.isSmartRoutingEnabled();
+    }
+
     public <T> String format(ParameterizedTypeReference<T> type) {
-        String format = new BeanOutputConverter<>(type).getFormat();
+        String format = schemaAdapter.format(type);
         log.debug("[AI-STRUCTURED] 生成结构化输出格式 type={} formatLength={}", type.getType(), format.length());
         return format;
     }
 
-    /**
-     * 调用 Agent 并把返回文本转换成指定 DTO。
-     *
-     * <p>这是 PlannerAgent、ReviewAgent、ResearchAgent 的推荐入口，避免业务层
-     * 自己截取 Markdown code block 或手写 JSON 修复逻辑。
-     */
     public <T> Optional<T> callForObject(
         TripstarAgent agent,
         Class<T> type,
@@ -64,7 +82,7 @@ public class AiStructuredOutputService {
         String threadId,
         Object... methodTools
     ) {
-        return callAndConvert(agent, new BeanOutputConverter<>(type), instruction, userPrompt, threadId, methodTools);
+        return callAndConvert(agent, json -> schemaAdapter.convert(json, type), instruction, userPrompt, threadId, methodTools);
     }
 
     public <T> Optional<T> callForType(
@@ -75,13 +93,9 @@ public class AiStructuredOutputService {
         String threadId,
         Object... methodTools
     ) {
-        return callAndConvert(agent, new BeanOutputConverter<>(type), instruction, userPrompt, threadId, methodTools);
+        return callAndConvert(agent, json -> schemaAdapter.convert(json, type), instruction, userPrompt, threadId, methodTools);
     }
 
-    /**
-     * 无工具场景的轻量结构化调用：直连 ChatClient（跳过 ReactAgent 图开销），支持低温度与短超时，
-     * 并执行 JSON 提取 + 容错反序列化。
-     */
     public <T> Optional<T> callDirectForObject(
         TripstarAgent agent,
         Class<T> type,
@@ -94,9 +108,6 @@ public class AiStructuredOutputService {
         return callDirectInternal(agent, type, instruction, userPrompt, threadId, temperature, readTimeout, false);
     }
 
-    /**
-     * 轻量快速模型的直连结构化调用：优先使用 fastModel，失败或不可用时自动回退主模型。
-     */
     public <T> Optional<T> callDirectForObjectFast(
         TripstarAgent agent,
         Class<T> type,
@@ -107,6 +118,20 @@ public class AiStructuredOutputService {
         Duration readTimeout
     ) {
         return callDirectInternal(agent, type, instruction, userPrompt, threadId, temperature, readTimeout, true);
+    }
+
+    public <T> Optional<T> callDirectRouted(
+        TripstarAgent agent,
+        Class<T> type,
+        String instruction,
+        String userPrompt,
+        String threadId,
+        Double temperature,
+        Duration readTimeout,
+        boolean preferFast
+    ) {
+        boolean useFast = preferFast && isSmartRoutingEnabled();
+        return callDirectInternal(agent, type, instruction, userPrompt, threadId, temperature, readTimeout, useFast);
     }
 
     private <T> Optional<T> callDirectInternal(
@@ -120,9 +145,10 @@ public class AiStructuredOutputService {
         boolean fast
     ) {
         long startedAt = System.currentTimeMillis();
+        // 透传真实 agent.id()，避免规划/审核/修复/意图解析的指标全部糊成 "text_generate"。
         Optional<String> response = fast
-            ? aiTextService.generateFast(instruction, userPrompt, temperature, readTimeout)
-            : aiTextService.generate(instruction, userPrompt, temperature, readTimeout);
+            ? aiTextService.generateFastForAgent(agent.id(), instruction, userPrompt, temperature, readTimeout)
+            : aiTextService.generateForAgent(agent.id(), instruction, userPrompt, temperature, readTimeout);
         long elapsedMs = System.currentTimeMillis() - startedAt;
         if (response.isEmpty()) {
             promptTraceService.writeFailure(agent.id(), threadId, instruction, userPrompt, "[]", "", "empty response", elapsedMs);
@@ -130,15 +156,19 @@ public class AiStructuredOutputService {
         }
         String raw = response.get();
         promptTraceService.writeSuccess(agent.id(), threadId, instruction, userPrompt, "[]", raw, elapsedMs);
-        return parseJsonObject(agent.id(), threadId, raw, type, new BeanOutputConverter<>(type), startedAt);
+        return parseJsonObject(agent.id(), threadId, raw, json -> schemaAdapter.convert(json, type), startedAt);
+    }
+
+    @FunctionalInterface
+    private interface JsonConverter<T> {
+        T convert(String json);
     }
 
     private <T> Optional<T> parseJsonObject(
         String agentId,
         String threadId,
         String raw,
-        Class<T> type,
-        BeanOutputConverter<T> converter,
+        JsonConverter<T> converter,
         long startedAt
     ) {
         String cleaned = extractJsonPayload(raw);
@@ -162,8 +192,7 @@ public class AiStructuredOutputService {
         }
     }
 
-    /** 模型偶尔漏写 `}` / `]`：按括号栈补齐后再试一次，避免整轮对话退化成「AI 不可用」。 */
-    private <T> Optional<T> tryRepaired(BeanOutputConverter<T> converter, String cleaned) {
+    private <T> Optional<T> tryRepaired(JsonConverter<T> converter, String cleaned) {
         String repaired = repairJsonPayload(cleaned);
         if (repaired.equals(cleaned)) {
             return Optional.empty();
@@ -175,11 +204,6 @@ public class AiStructuredOutputService {
         }
     }
 
-    /**
-     * 补齐缺失的结束括号；字符串内部与转义字符原样保留。
-     *
-     * <p>只处理结构未闭合这一类错误，不猜测字段内容。
-     */
     static String repairJsonPayload(String json) {
         if (json == null || json.isBlank()) {
             return json == null ? "" : json;
@@ -232,9 +256,6 @@ public class AiStructuredOutputService {
         return out.toString();
     }
 
-    /**
-     * 剥离思维链标签、Markdown 代码块围栏与多余前后缀，提取最外层 JSON 负载。
-     */
     static String extractJsonPayload(String raw) {
         if (raw == null) {
             return "";
@@ -264,12 +285,9 @@ public class AiStructuredOutputService {
         return text.substring(start).trim();
     }
 
-    /**
-     * 统一的“调用 Agent -> 清洗 JSON -> BeanOutputConverter 转对象”流程。
-     */
     private <T> Optional<T> callAndConvert(
         TripstarAgent agent,
-        BeanOutputConverter<T> converter,
+        JsonConverter<T> converter,
         String instruction,
         String userPrompt,
         String threadId,
@@ -277,8 +295,7 @@ public class AiStructuredOutputService {
     ) {
         long startedAt = System.currentTimeMillis();
         log.info("[AI-STRUCTURED] 开始结构化 Agent 调用 agent={} threadId={} promptLength={} toolCount={}",
-            agent.id(),
-            threadId,
+            agent.id(), threadId,
             userPrompt == null ? 0 : userPrompt.length(),
             methodTools == null ? 0 : methodTools.length);
         Optional<String> response = aiAgentService.call(agent, instruction, userPrompt, threadId, methodTools);
@@ -287,25 +304,7 @@ public class AiStructuredOutputService {
                 agent.id(), threadId, System.currentTimeMillis() - startedAt);
             return Optional.empty();
         }
-        String cleaned = extractJsonPayload(response.get());
-        try {
-            T converted = converter.convert(cleaned);
-            log.info("[AI-STRUCTURED] 结构化输出解析成功 agent={} threadId={} responseLength={} elapsedMs={}",
-                agent.id(), threadId, response.get().length(), System.currentTimeMillis() - startedAt);
-            return Optional.ofNullable(converted);
-        } catch (Exception ex) {
-            Optional<T> repaired = tryRepaired(converter, cleaned);
-            if (repaired.isPresent()) {
-                log.warn("[AI-STRUCTURED] Agent JSON 缺括号已修复 agent={} threadId={} responseLength={} elapsedMs={}",
-                    agent.id(), threadId, response.get().length(), System.currentTimeMillis() - startedAt);
-                return repaired;
-            }
-            log.warn("[AI-STRUCTURED] 结构化输出解析失败 agent={} threadId={} responseLength={} elapsedMs={} reason={}",
-                agent.id(), threadId, response.get().length(), System.currentTimeMillis() - startedAt, ex.getMessage());
-            log.debug("[AI-STRUCTURED] 结构化输出解析失败原文片段 agent={} threadId={} response={}",
-                agent.id(), threadId, snippet(cleaned));
-            return Optional.empty();
-        }
+        return parseJsonObject(agent.id(), threadId, response.get(), converter, startedAt);
     }
 
     private String snippet(String text) {

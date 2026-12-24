@@ -1,6 +1,8 @@
 package com.zkry.planning.planning;
 
+import com.zkry.common.core.concurrency.ParallelTaskRunner;
 import com.zkry.map.dto.MapPoi;
+import com.zkry.common.core.concurrency.TripstarContextPropagation;
 import com.zkry.map.dto.MapPoint;
 import com.zkry.map.service.AmapMapContextService;
 import com.zkry.map.service.HolidayCalendarService;
@@ -30,6 +32,7 @@ import com.zkry.trip.service.LiveTravelFactService;
 import com.zkry.trip.service.TripPlanValidator;
 import com.zkry.trip.service.TripRequirementHighlightSupport;
 import com.zkry.trip.service.TripRouteEnricherService;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -268,50 +271,66 @@ public class PlanAssembler {
             }
         }
 
-        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            CompletableFuture<Map<String, Map<String, LiveTravelFactService.SpotFact>>> spotsFuture =
-                CompletableFuture.supplyAsync(() -> {
-                    if (liveTravelFactService == null) {
-                        return context.spotFacts();
-                    }
-                        Map<String, Map<String, LiveTravelFactService.SpotFact>> res = new LinkedHashMap<>();
-                        spotsByCity.forEach((city, pois) ->
-                            res.put(city, liveTravelFactService.enrichAttractions(city, pois, tripStart)));
-                        return res;
-                }, executor);
+        try (ParallelTaskRunner runner = ParallelTaskRunner.open("assemble-enrich")) {
+            var spotsHandle = runner.submit("assemble-spots", Duration.ofSeconds(14), () -> {
+                if (liveTravelFactService == null) {
+                    return context.spotFacts();
+                }
+                Map<String, Map<String, LiveTravelFactService.SpotFact>> res = new LinkedHashMap<>();
+                try (ParallelTaskRunner cityRunner = ParallelTaskRunner.open("assemble-spots-cities")) {
+                    Map<String, ParallelTaskRunner.TaskHandle<Map<String, LiveTravelFactService.SpotFact>>> handles = new LinkedHashMap<>();
+                    spotsByCity.forEach((city, pois) -> handles.put(
+                        city,
+                        cityRunner.submit("spots:" + city, Duration.ofSeconds(12),
+                            () -> liveTravelFactService.enrichAttractions(city, pois, tripStart),
+                            context.spotFacts().getOrDefault(city, Map.of()))
+                    ));
+                    handles.forEach((city, h) -> res.put(city, h.await()));
+                }
+                return res;
+            }, context.spotFacts());
 
-            CompletableFuture<Map<String, Map<String, LiveTravelFactService.HotelFact>>> hotelsFuture =
-                CompletableFuture.supplyAsync(() -> {
-                    if (liveTravelFactService == null) return Map.of();
-                    Map<String, Map<String, LiveTravelFactService.HotelFact>> res = new LinkedHashMap<>();
-                    hotelsByCity.forEach((city, hotels) -> res.put(city, liveTravelFactService.enrichHotels(city, hotels)));
-                    return res;
-                }, executor);
+            var hotelsHandle = runner.submit("assemble-hotels", Duration.ofSeconds(10), () -> {
+                if (liveTravelFactService == null) {
+                    return Map.<String, Map<String, LiveTravelFactService.HotelFact>>of();
+                }
+                Map<String, Map<String, LiveTravelFactService.HotelFact>> res = new LinkedHashMap<>();
+                try (ParallelTaskRunner cityRunner = ParallelTaskRunner.open("assemble-hotels-cities")) {
+                    Map<String, ParallelTaskRunner.TaskHandle<Map<String, LiveTravelFactService.HotelFact>>> handles = new LinkedHashMap<>();
+                    hotelsByCity.forEach((city, hotels) -> handles.put(
+                        city,
+                        cityRunner.submit("hotels:" + city, Duration.ofSeconds(8),
+                            () -> liveTravelFactService.enrichHotels(city, hotels),
+                            Map.of())
+                    ));
+                    handles.forEach((city, h) -> res.put(city, h.await()));
+                }
+                return res;
+            }, Map.<String, Map<String, LiveTravelFactService.HotelFact>>of());
 
-            CompletableFuture<List<IntercityTransport>> intercityFuture =
-                CompletableFuture.supplyAsync(() -> {
-                    if (cityPairs.isEmpty()) {
-                        return List.of();
+            var intercityHandle = runner.submit("assemble-intercity", Duration.ofSeconds(8), () -> {
+                if (cityPairs.isEmpty()) {
+                    return List.<IntercityTransport>of();
+                }
+                // 优先复用 PlanningContext 已前置采集的跨城交通，避免重复查询。
+                List<IntercityTransport> prefetched = new ArrayList<>();
+                List<IntercityTransportService.CityPair> missing = new ArrayList<>();
+                for (IntercityTransportService.CityPair pair : cityPairs) {
+                    IntercityTransport existing = context.transferLeg(pair.fromCity(), pair.toCity());
+                    if (existing != null) {
+                        prefetched.add(existing);
+                    } else {
+                        missing.add(pair);
                     }
-                    // 优先复用 PlanningContext 已前置采集的跨城交通，避免重复查询。
-                    List<IntercityTransport> prefetched = new ArrayList<>();
-                    List<IntercityTransportService.CityPair> missing = new ArrayList<>();
-                    for (IntercityTransportService.CityPair pair : cityPairs) {
-                        IntercityTransport existing = context.transferLeg(pair.fromCity(), pair.toCity());
-                        if (existing != null) {
-                            prefetched.add(existing);
-                        } else {
-                            missing.add(pair);
-                        }
-                    }
-                    if (missing.isEmpty() || intercityTransportService == null) {
-                        return List.copyOf(prefetched);
-                    }
-                    prefetched.addAll(intercityTransportService.lookupAll(missing));
+                }
+                if (missing.isEmpty() || intercityTransportService == null) {
                     return List.copyOf(prefetched);
-                }, executor);
+                }
+                prefetched.addAll(intercityTransportService.lookupAll(missing));
+                return List.copyOf(prefetched);
+            }, List.<IntercityTransport>of());
 
-            return new EnrichmentBundle(spotsFuture.join(), hotelsFuture.join(), intercityFuture.join());
+            return new EnrichmentBundle(spotsHandle.await(), hotelsHandle.await(), intercityHandle.await());
         } catch (Exception ex) {
             return EnrichmentBundle.empty();
         }
@@ -641,7 +660,7 @@ public class PlanAssembler {
             return;
         }
         List<DayPlan> snapshot = List.copyOf(finalDays);
-        Executors.newVirtualThreadPerTaskExecutor().submit(() -> {
+        Executors.newVirtualThreadPerTaskExecutor().submit(TripstarContextPropagation.wrap(() -> {
             for (DayPlan day : snapshot) {
                 if (day == null || day.city() == null || day.city().isBlank()) continue;
                 String city = day.city().trim();
@@ -717,7 +736,7 @@ public class PlanAssembler {
                     }
                 }
             }
-        });
+        }));
     }
 
     /** 计算当天预计回酒店时间：按末站结束 + 返程估算，兼顾晚餐与用户期望最晚回酒店时间。 */

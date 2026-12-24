@@ -72,6 +72,7 @@ public class ReactDynamicAdjustService {
         1. 严禁凭记忆猜测门票/房价/真实酒店与景点名！只需针对诉求按需调用 1~3 个最相关工具（避免重复调用已给出的天气，工具总调用次数上限 6 次）：
            - 若要更换住宿位置/压缩住宿预算/换知名连锁，优先调用 search_nearby_hotels(city, 核心景点名, maxPrice) 查真实周边连锁酒店；
            - 若要改室内/换景点，先查 query_local_poi_tickets，本地无合适候选时再调 search_amap_poi；
+           - 若涉及本地避坑、错峰时段、雨天室内替代或亲子长辈经验，可调 search_local_tips(city, query) 获取本地攻略参考；
            - 仅在必须核验特定两站耗时才调 estimate_route_duration。
         2. 替换同城所有入住天的酒店时，优先输出一条 type="replace_city_hotel"（比逐天发 7 条 replace_hotel 更简洁可靠）；同一天删多个景点时，item_index 请按从大到小顺序给出。
         3. 最终只输出一个严格的 JSON 对象（不要用 markdown 代码块包裹，不要输出多余闲聊），结构如下：
@@ -108,6 +109,12 @@ public class ReactDynamicAdjustService {
 
     @Autowired(required = false)
     private TripPlanAdjustService tripPlanAdjustService;
+
+    @Autowired(required = false)
+    private com.zkry.trip.knowledge.TravelKnowledgeRetriever travelKnowledgeRetriever;
+
+    @Autowired(required = false)
+    private com.zkry.common.core.observability.TripstarMetrics tripstarMetrics;
 
     public ReactDynamicAdjustService(
         AiAgentService aiAgentService,
@@ -147,7 +154,9 @@ public class ReactDynamicAdjustService {
             poiService,
             weatherAggregationService,
             liveTravelFactService,
-            intercityTransportService
+            intercityTransportService,
+            travelKnowledgeRetriever,
+            tripstarMetrics
         );
         String userPrompt = buildUserPrompt(plan, instruction, request.targetBudget(), beforeReview);
 
@@ -745,8 +754,11 @@ public class ReactDynamicAdjustService {
             .append(summarizePlan(plan));
         if (plan.weather_info() != null && !plan.weather_info().isEmpty()) {
             sb.append("【已知天气摘要（无需重复查天气）】\n");
+            int weatherLimit = Math.min(7, Math.max(plan.days() == null ? 5 : plan.days().size(), 4));
+            int addedWeather = 0;
             for (WeatherInfo w : plan.weather_info()) {
                 if (w == null) continue;
+                if (addedWeather++ >= weatherLimit) break;
                 sb.append("- ").append(w.date()).append(" ").append(w.city() == null ? "" : w.city())
                     .append("：").append(w.day_weather()).append(" ")
                     .append(w.night_temp()).append("~").append(w.day_temp()).append("°C");
@@ -760,11 +772,16 @@ public class ReactDynamicAdjustService {
             .append("综合 ").append(beforeReview.score()).append(" 分，各维度：")
             .append(beforeReview.dimensions()).append("\n");
         if (beforeReview.issues() != null && !beforeReview.issues().isEmpty()) {
-            sb.append("已识别问题：\n");
+            sb.append("已识别问题（Top 6）：\n");
+            int issueCount = 0;
             for (TripPlanDefect d : beforeReview.issues()) {
+                if (d == null) continue;
+                if (issueCount++ >= 6) break;
+                String detail = d.detail() != null && d.detail().length() > 80 ? d.detail().substring(0, 80) + "…" : d.detail();
+                String advice = d.advice() != null && d.advice().length() > 50 ? d.advice().substring(0, 50) + "…" : d.advice();
                 sb.append("- [").append(d.severity()).append("] Day ").append(d.dayIndex() + 1)
-                    .append(" ").append(d.target()).append("：").append(d.detail())
-                    .append("（建议：").append(d.advice()).append("）\n");
+                    .append(" ").append(d.target()).append("：").append(detail)
+                    .append("（建议：").append(advice).append("）\n");
             }
         }
         sb.append("\n【目标预算】\n")

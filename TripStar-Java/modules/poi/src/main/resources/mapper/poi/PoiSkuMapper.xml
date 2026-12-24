@@ -23,4 +23,19 @@
           AND deleted = 0
     </update>
 
+    <update id="updateSkuWithVersion">
+        UPDATE t_poi_sku
+        SET sku_name = #{sku.skuName},
+            sku_type = #{sku.skuType},
+            price = #{sku.price},
+            total_stock = #{sku.totalStock},
+            available_stock = #{sku.availableStock},
+            status = #{sku.status},
+            version = version + 1,
+            update_time = NOW()
+        WHERE id = #{sku.id}
+          AND deleted = 0
+          AND version = #{expectedVersion}
+    </update>
+
 </mapper>

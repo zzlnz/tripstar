@@ -64,6 +64,7 @@ export interface PlanningEvent {
   progress: number
   elapsed_ms: number
   detail?: Record<string, unknown>
+  trace_id?: string
 }
 
 export interface JobSnapshot {

@@ -286,17 +286,31 @@ public class AiFreeRoutePlanningStrategy implements PlanningStrategy {
     }
 
     private Optional<FreeRouteAnswer> callDraft(PlanningContext context, RouteSkeleton skeleton) {
+        Map<String, Integer> cityDays = new LinkedHashMap<>();
+        for (var stay : context.requirements().safeCities()) {
+            if (stay != null && stay.city() != null && !stay.city().isBlank()) {
+                cityDays.merge(stay.city().trim(), stay.safeDays(), Integer::sum);
+            }
+        }
+        Set<String> priorityIds = new LinkedHashSet<>();
+        for (DaySkeleton day : skeleton.safeDays()) {
+            priorityIds.addAll(day.safeLocked());
+            priorityIds.addAll(day.safeShortlist());
+        }
         Map<String, String> variables = new LinkedHashMap<>();
         variables.put("requirements", RequirementsFormatter.format(context.requirements()));
-        variables.put("catalog", context.catalog().renderPromptLinesWithType());
+        variables.put("catalog", context.catalog().renderCompactPromptLines(cityDays, priorityIds, true));
         variables.put("reference", renderReference(context, skeleton));
-        variables.put("format", structuredOutputService.format(FreeRouteAnswer.class));
+        String baseSystem = promptResourceService.load(TripstarPrompt.PLAN_V2_FREE_ROUTE_SYSTEM);
+        String systemPrompt = AiStructuredOutputService.composeStableSystemPrompt(
+            baseSystem, structuredOutputService.format(FreeRouteAnswer.class));
+        String userPrompt = promptResourceService.render(TripstarPrompt.PLAN_V2_FREE_ROUTE_USER, variables);
         try {
             Optional<FreeRouteAnswer> answer = structuredOutputService.callDirectForObject(
                 TripstarAgent.TRIP_ROUTE_PLANNER_V2,
                 FreeRouteAnswer.class,
-                promptResourceService.load(TripstarPrompt.PLAN_V2_FREE_ROUTE_SYSTEM),
-                promptResourceService.render(TripstarPrompt.PLAN_V2_FREE_ROUTE_USER, variables),
+                systemPrompt,
+                userPrompt,
                 "plan-v2-free-route",
                 0.5,
                 AI_TIMEOUT
@@ -305,17 +319,17 @@ public class AiFreeRoutePlanningStrategy implements PlanningStrategy {
                 return answer;
             }
             log.warn("[PlanV2][AiFree] 首次解析失败，使用紧凑格式重试");
-            Map<String, String> retry = new LinkedHashMap<>(variables);
-            retry.put("format", "{\"days\":[{\"day_index\":0,\"attraction_ids\":[\"A1\",\"A2\"],"
+            String compactFormat = "{\"days\":[{\"day_index\":0,\"attraction_ids\":[\"A1\",\"A2\"],"
                 + "\"hotel_id\":\"H1\",\"lunch_id\":\"R1\",\"dinner_id\":\"R2\","
                 + "\"theme\":\"当天主题\",\"narrative\":\"一句话说明\","
                 + "\"visit_times\":[\"09:30-11:30\",\"14:00-16:00\"]}],"
-                + "\"strategy_note\":\"一句话\",\"title\":\"行程标题\"}");
+                + "\"strategy_note\":\"一句话\",\"title\":\"行程标题\"}";
+            String retrySystem = AiStructuredOutputService.composeStableSystemPrompt(baseSystem, compactFormat);
             return structuredOutputService.callDirectForObject(
                 TripstarAgent.TRIP_ROUTE_PLANNER_V2,
                 FreeRouteAnswer.class,
-                promptResourceService.load(TripstarPrompt.PLAN_V2_FREE_ROUTE_SYSTEM),
-                promptResourceService.render(TripstarPrompt.PLAN_V2_FREE_ROUTE_USER, retry),
+                retrySystem,
+                userPrompt,
                 "plan-v2-free-route-retry",
                 0.3,
                 Duration.ofSeconds(40)

@@ -1,0 +1,244 @@
+[
+  {
+    "id": "G09-001",
+    "dimension": "必去与避雷硬约束",
+    "title": "灵隐寺must_see被漏排由ConstraintVerifier自动补入",
+    "runnerType": "CONSTRAINT_VERIFY",
+    "input": {
+      "rawText": "杭州西湖休闲",
+      "cities": ["杭州"],
+      "mustSee": ["灵隐寺"],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" },
+        { "city": "杭州", "name": "灵隐寺", "lng": 120.10142, "lat": 30.24089, "type": "风景名胜;寺庙", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "知味观(仁和路店)", "lng": 120.162, "lat": 30.255, "type": "餐饮服务", "rating": "4.7" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖" }
+      ]
+    },
+    "assertions": {
+      "mustContainStopIds": ["A2"],
+      "expectedRemediationContains": ["灵隐寺"],
+      "expectAllSatisfied": true
+    }
+  },
+  {
+    "id": "G09-002",
+    "dimension": "必去与避雷硬约束",
+    "title": "香蜜湖银勺咖啡+KK ONE+卓悦汇精确补全不拿普通咖啡凑数",
+    "runnerType": "CONSTRAINT_VERIFY",
+    "input": {
+      "rawText": "想去香蜜湖的银勺喝咖啡，还想去深圳的 KK ONE 和卓悦汇逛街购物",
+      "cityStays": [{ "city": "深圳", "days": 2 }],
+      "attractions": [
+        { "city": "深圳", "name": "blend咖啡部落", "lng": 114.05, "lat": 22.53, "type": "餐饮服务;咖啡厅", "rating": "4.8" },
+        { "city": "深圳", "name": "Silver spoon 银勺", "lng": 114.02, "lat": 22.54, "type": "餐饮服务;咖啡厅", "rating": "4.5" },
+        { "city": "深圳", "name": "卓悦汇购物中心", "lng": 114.06, "lat": 22.56, "type": "购物服务;购物中心", "rating": "4.8" },
+        { "city": "深圳", "name": "KK one时尚潮流购物中心", "lng": 114.027, "lat": 22.528, "type": "购物服务;购物中心", "rating": "4.7" }
+      ],
+      "hotels": [
+        { "city": "深圳", "name": "全季酒店(深圳福田市民中心店)", "lng": 114.058, "lat": 22.545, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "深圳", "name": "润园四季椰子鸡", "lng": 114.055, "lat": 22.542, "type": "餐饮服务", "rating": "4.8" },
+        { "city": "深圳", "name": "鲜潭蒸汽石锅鱼", "lng": 114.06, "lat": 22.56, "type": "餐饮服务", "rating": "4.7" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A3" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "购物" },
+        { "dayIndex": 1, "stops": [], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "漫步" }
+      ]
+    },
+    "assertions": {
+      "mustContainStopIds": ["A2", "A4"],
+      "expectAllSatisfied": true
+    }
+  },
+  {
+    "id": "G09-003",
+    "dimension": "必去与避雷硬约束",
+    "title": "避雷关键词提取与否定句晚上不要去酒吧不误触发nightlife",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "不去雷峰塔，避开河坊街，晚上不要去酒吧"
+    },
+    "assertions": {
+      "expectedAvoidContains": ["雷峰塔", "河坊街"],
+      "forbiddenActivityKinds": ["nightlife"]
+    }
+  },
+  {
+    "id": "G09-004",
+    "dimension": "必去与避雷硬约束",
+    "title": "RequirementHighlight不误删酒吧词尾吧且精准高亮nightlife卡片",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "晚上去酒吧喝酒，晚上11点回酒店睡觉",
+      "cities": ["杭州"],
+      "attractions": [
+        { "city": "杭州", "name": "西湖边精酿清吧", "lng": 120.16, "lat": 30.24, "type": "休闲娱乐;酒吧;清吧", "rating": "4.7", "openTimeToday": "18:00-02:00", "openTimeWeek": "18:00-02:00", "openTimeKnown": true }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "微醺" }
+      ]
+    },
+    "assertions": {
+      "highlightCheck": true,
+      "highlightMustPreserveBar": true
+    }
+  },
+  {
+    "id": "G09-005",
+    "dimension": "必去与避雷硬约束",
+    "title": "草案包含avoid地点时ConstraintVerifier检出AVOID_INCLUDED",
+    "runnerType": "CONSTRAINT_VERIFY",
+    "input": {
+      "rawText": "避开南锣鼓巷，不去王府井",
+      "cities": ["北京"],
+      "attractions": [
+        { "city": "北京", "name": "故宫博物院", "lng": 116.397026, "lat": 39.918058, "type": "风景名胜", "rating": "4.9" },
+        { "city": "北京", "name": "南锣鼓巷", "lng": 116.403, "lat": 39.937, "type": "风景名胜;历史街区", "rating": "4.6" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "全季酒店(北京王府井店)", "lng": 116.41268, "lat": 39.91452, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8" },
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "中轴线" }
+      ]
+    },
+    "assertions": {
+      "mustContainDefectCodes": ["AVOID_INCLUDED"],
+      "expectAllSatisfied": false
+    }
+  },
+  {
+    "id": "G09-006",
+    "dimension": "必去与避雷硬约束",
+    "title": "CandidatePoolBuilder强制排除avoid景点即使高评分且在mustSee中",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "避开锦里古街",
+      "cityStays": [{ "city": "成都", "days": 1 }],
+      "mustSee": ["锦里古街", "成都博物馆"],
+      "avoidKeywords": ["锦里古街"],
+      "attractions": [
+        { "city": "成都", "name": "锦里古街", "lng": 104.04982, "lat": 30.64586, "type": "风景名胜", "rating": "4.9" },
+        { "city": "成都", "name": "成都博物馆", "lng": 104.06264, "lat": 30.65792, "type": "博物馆", "rating": "4.8" }
+      ]
+    },
+    "assertions": {
+      "expectedPoolExcludes": ["锦里古街"],
+      "expectedPoolContains": ["成都博物馆"]
+    }
+  },
+  {
+    "id": "G09-007",
+    "dimension": "必去与避雷硬约束",
+    "title": "低评分必去景点仍被CandidatePoolBuilder保送保留",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "想去深圳大芬油画村",
+      "cityStays": [{ "city": "深圳", "days": 1 }],
+      "mustSee": ["大芬油画村"],
+      "attractions": [
+        { "city": "深圳", "name": "大芬油画村", "lng": 114.136, "lat": 22.613, "type": "风景名胜;艺术区", "rating": "3.2" },
+        { "city": "深圳", "name": "深圳湾公园", "lng": 113.99, "lat": 22.52, "type": "风景名胜;公园", "rating": "4.9" }
+      ]
+    },
+    "assertions": {
+      "expectedPoolContains": ["大芬油画村", "深圳湾公园"]
+    }
+  },
+  {
+    "id": "G09-008",
+    "dimension": "必去与避雷硬约束",
+    "title": "否定句不喝咖啡与不逛商场不误触发cafe和shopping",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "苏州2天，不喝咖啡，不逛商场，想去拙政园"
+    },
+    "assertions": {
+      "forbiddenActivityKinds": ["cafe", "shopping"]
+    }
+  },
+  {
+    "id": "G09-009",
+    "dimension": "必去与避雷硬约束",
+    "title": "PlanConsistencyChecker拦截漏掉必去景点报MUST_SEE_MISSING",
+    "runnerType": "TIMELINE_CHECK",
+    "input": {
+      "rawText": "西安游览",
+      "cities": ["西安"],
+      "mustSee": ["大雁塔"],
+      "attractions": [
+        { "city": "西安", "name": "西安城墙", "lng": 108.947, "lat": 34.251, "type": "风景名胜", "rating": "4.8" },
+        { "city": "西安", "name": "大雁塔", "lng": 108.964, "lat": 34.219, "type": "风景名胜", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "西安", "name": "全季酒店(西安钟楼店)", "lng": 108.948, "lat": 34.260, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "西安", "name": "西安饭庄(钟楼店)", "lng": 108.948, "lat": 34.259, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "西安", "name": "老孙家羊肉泡馍", "lng": 108.943, "lat": 34.263, "type": "餐饮服务", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "城墙" }
+      ]
+    },
+    "assertions": {
+      "mustContainDefectCodes": ["MUST_SEE_MISSING"]
+    }
+  },
+  {
+    "id": "G09-010",
+    "dimension": "必去与避雷硬约束",
+    "title": "全链路端到端保证必去灵隐寺入选且避雷雷峰塔0违规",
+    "runnerType": "END_TO_END_DETERMINISTIC",
+    "input": {
+      "rawText": "杭州2天，必去灵隐寺，不去雷峰塔",
+      "cityStays": [{ "city": "杭州", "days": 2 }],
+      "startDate": "2026-12-20",
+      "mustSee": ["灵隐寺"],
+      "avoidKeywords": ["雷峰塔"],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" },
+        { "city": "杭州", "name": "灵隐寺", "lng": 120.10142, "lat": 30.24089, "type": "风景名胜;寺庙", "rating": "4.8" },
+        { "city": "杭州", "name": "雷峰塔景区", "lng": 120.148, "lat": 30.231, "type": "风景名胜", "rating": "4.9" },
+        { "city": "杭州", "name": "中国丝绸博物馆", "lng": 120.15284, "lat": 30.22063, "type": "博物馆", "rating": "4.8" },
+        { "city": "杭州", "name": "清河坊历史文化特色街区", "lng": 120.170, "lat": 30.241, "type": "风景名胜;历史街区", "rating": "4.7" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "知味观(仁和路店)", "lng": 120.162, "lat": 30.255, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "绿茶餐厅(龙井路店)", "lng": 120.128, "lat": 30.232, "type": "餐饮服务", "rating": "4.7" }
+      ]
+    },
+    "assertions": {
+      "expectedMinDays": 2,
+      "expectedPlanAttractionContains": ["灵隐寺"],
+      "expectedPlanAttractionExcludes": ["雷峰塔"],
+      "mustExcludeDefectCodes": ["MUST_SEE_MISSING", "AVOID_INCLUDED"]
+    }
+  }
+]

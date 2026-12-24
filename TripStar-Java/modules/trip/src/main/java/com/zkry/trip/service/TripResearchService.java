@@ -1,5 +1,7 @@
 package com.zkry.trip.service;
 
+import com.zkry.common.core.concurrency.ParallelTaskRunner;
+import com.zkry.common.core.concurrency.TripstarContextPropagation;
 import com.zkry.common.core.constant.TravelDataSource;
 import com.zkry.common.core.exception.BizException;
 import com.zkry.common.core.exception.CommonErrorCode;
@@ -15,15 +17,15 @@ import com.zkry.poi.dto.PoiDtos.PoiSummaryVO;
 import com.zkry.poi.service.PoiService;
 import com.zkry.trip.dto.CityStay;
 import com.zkry.trip.dto.TripRequest;
+import jakarta.annotation.PreDestroy;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,8 +50,15 @@ public class TripResearchService {
     private static final List<String> HOTEL_BLACKLIST_KEYWORDS = List.of(
         "青旅", "青年旅舍", "青年公寓", "舍友", "床位", "合租", "日租房", "洗浴", "足浴", "网咖", "棋牌", "钟点"
     );
+    private static final Duration CITY_RESEARCH_TIMEOUT = Duration.ofSeconds(18);
+    private static final Duration GEOCODE_TIMEOUT = Duration.ofSeconds(4);
+    private static final Duration AMAP_POI_TIMEOUT = Duration.ofSeconds(8);
+    private static final Duration SUB_QUERY_TIMEOUT = Duration.ofSeconds(5);
+    private static final Duration WEATHER_TIMEOUT = Duration.ofSeconds(6);
+    private static final Duration LOCAL_DB_TIMEOUT = Duration.ofSeconds(2);
 
     private final AmapMapContextService amapMapContextService;
+    private final ExecutorService asyncWriteBackExecutor = Executors.newVirtualThreadPerTaskExecutor();
 
     @Autowired(required = false)
     private PoiService localPoiService;
@@ -89,15 +98,18 @@ public class TripResearchService {
             request.safePreferences(),
             safeMustSee);
 
-        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            List<CompletableFuture<MapCityContext>> cityFutures = cities.stream()
-                .map(cityStay -> CompletableFuture.supplyAsync(
-                    () -> collectCityFromAmap(cityStay.city(), cityStay.safeDays(), request, safeMustSee, executor), executor
+        try (ParallelTaskRunner cityRunner = ParallelTaskRunner.open("research-" + taskId)) {
+            List<ParallelTaskRunner.TaskHandle<MapCityContext>> cityHandles = cities.stream()
+                .map(cityStay -> cityRunner.submit(
+                    "city:" + cityStay.city(),
+                    CITY_RESEARCH_TIMEOUT,
+                    () -> collectCityFromAmap(cityStay.city(), cityStay.safeDays(), request, safeMustSee),
+                    new MapCityContext(cityStay.city(), null, List.of(), List.of(), List.of(), List.of())
                 ))
                 .toList();
 
-            List<MapCityContext> mapCities = cityFutures.stream()
-                .map(CompletableFuture::join)
+            List<MapCityContext> mapCities = cityHandles.stream()
+                .map(ParallelTaskRunner.TaskHandle::await)
                 .toList();
 
             boolean mapReady = !mapCities.isEmpty() && mapCities.stream().anyMatch(MapCityContext::hasAnyData);
@@ -113,8 +125,8 @@ public class TripResearchService {
             );
 
             String summary = buildSummary(mapCities, System.currentTimeMillis() - startedAt);
-            log.info("[Research] 并发资料采集完成 taskId={} mapCities={} elapsedMs={} summary={}",
-                taskId, mapCities.size(), System.currentTimeMillis() - startedAt, summary);
+            log.info("[Research] 并发资料采集完成 taskId={} mapCities={} elapsedMs={} timing=[{}] summary={}",
+                taskId, mapCities.size(), System.currentTimeMillis() - startedAt, cityRunner.summary(), summary);
 
             return new ResearchContext(mapContext, summary);
         } catch (BizException ex) {
@@ -124,82 +136,52 @@ public class TripResearchService {
         }
     }
 
+    @PreDestroy
+    public void shutdown() {
+        asyncWriteBackExecutor.shutdownNow();
+    }
+
     private MapCityContext collectCityFromAmap(
         String city,
         int stayDays,
         TripRequest request,
-        List<String> mustSee,
-        ExecutorService executor
+        List<String> mustSee
     ) {
         int safeDays = Math.max(1, stayDays);
         int attractionCap = Math.min(48, Math.max(30, safeDays * 8));
         int restaurantCap = Math.min(32, Math.max(20, safeDays * 6));
         int hotelCap = Math.min(18, Math.max(14, safeDays * 3));
+        List<String> vibes = request.safeConstraints().safeVibePreferences();
 
+        // 地理编码与 3 路本地库读取并发，避免串行等待地理编码后再串行查库
         AmapMapContextService.GeocodeResult geocode;
-        try {
-            geocode = amapMapContextService.geocode(city);
-        } catch (Exception ex) {
-            log.warn("[Research] 地理编码失败 city={} reason={}", city, ex.getMessage());
-            geocode = new AmapMapContextService.GeocodeResult("", null);
+        List<MapPoi> localAttractions;
+        List<MapPoi> localHotels;
+        List<MapPoi> localRestaurants;
+        try (ParallelTaskRunner initRunner = ParallelTaskRunner.open("research-init-" + city)) {
+            var geoHandle = initRunner.submit("geocode", GEOCODE_TIMEOUT, () -> {
+                try {
+                    return amapMapContextService.geocode(city);
+                } catch (Exception ex) {
+                    log.warn("[Research] 地理编码失败 city={} reason={}", city, ex.getMessage());
+                    return new AmapMapContextService.GeocodeResult("", null);
+                }
+            }, new AmapMapContextService.GeocodeResult("", null));
+            var localAttrHandle = initRunner.submit("local-attractions", LOCAL_DB_TIMEOUT,
+                () -> loadLocalPois(city, PoiService.CAT_ATTRACTION, 16, vibes), List.<MapPoi>of());
+            var localHotelHandle = initRunner.submit("local-hotels", LOCAL_DB_TIMEOUT,
+                () -> loadLocalPois(city, PoiService.CAT_HOTEL, 8, vibes), List.<MapPoi>of());
+            var localFoodHandle = initRunner.submit("local-restaurants", LOCAL_DB_TIMEOUT,
+                () -> loadLocalPois(city, PoiService.CAT_RESTAURANT, 10, vibes), List.<MapPoi>of());
+
+            geocode = geoHandle.await();
+            localAttractions = localAttrHandle.await();
+            localHotels = localHotelHandle.await();
+            localRestaurants = localFoodHandle.await();
         }
+
         String adcode = geocode.adcode();
         MapPoint center = geocode.point();
-
-        CompletableFuture<List<MapPoi>> mustSeeFuture = CompletableFuture.supplyAsync(
-            () -> searchMustSeeAttractions(city, mustSee, executor), executor
-        ).orTimeout(12, TimeUnit.SECONDS).exceptionally(ex -> {
-            log.warn("[Research] 必去景点检索超时/失败 city={} reason={}", city, ex.getMessage());
-            return List.of();
-        });
-        CompletableFuture<List<MapPoi>> scenicFuture = CompletableFuture.supplyAsync(
-            () -> safeSearchPois(city, city + " 热门景点 风景名胜", AMAP_SCENIC_TYPE, 18), executor
-        ).orTimeout(12, TimeUnit.SECONDS).exceptionally(ex -> List.of());
-        CompletableFuture<List<MapPoi>> scenicPage2Future = safeDays >= 3
-            ? CompletableFuture.supplyAsync(
-                () -> safeSearchPois(city, city + " 热门景点 风景名胜", AMAP_SCENIC_TYPE, 15, 2), executor
-            ).orTimeout(12, TimeUnit.SECONDS).exceptionally(ex -> List.of())
-            : CompletableFuture.completedFuture(List.of());
-        CompletableFuture<List<MapPoi>> museumFuture = CompletableFuture.supplyAsync(
-            () -> safeSearchPois(city, city + " 博物馆 美术馆 纪念馆", "140100", 8), executor
-        ).orTimeout(12, TimeUnit.SECONDS).exceptionally(ex -> List.of());
-        CompletableFuture<List<MapPoi>> prefAttractionFuture = CompletableFuture.supplyAsync(
-            () -> searchPreferenceAttractions(city, request.safePreferences(), executor), executor
-        ).orTimeout(12, TimeUnit.SECONDS).exceptionally(ex -> List.of());
-        LocalDate tripStartDate = resolveTripStartDate(request);
-        int tripTotalDays = Math.max(1, request.safeTravelDays());
-        final MapPoint weatherCenter = center;
-        CompletableFuture<List<MapWeatherForecast>> weatherFuture = CompletableFuture.supplyAsync(
-            () -> safeWeather(city, adcode, weatherCenter, tripStartDate, tripTotalDays), executor
-        ).orTimeout(10, TimeUnit.SECONDS).exceptionally(ex -> {
-            log.warn("[Research] 天气查询超时降级 city={} reason={}", city, ex.getMessage());
-            return List.of();
-        });
-        CompletableFuture<List<MapPoi>> hotelFuture = CompletableFuture.supplyAsync(
-            () -> searchQualityHotels(city, request, hotelCap), executor
-        ).orTimeout(12, TimeUnit.SECONDS).exceptionally(ex -> List.of());
-        CompletableFuture<List<MapPoi>> restaurantFuture = CompletableFuture.supplyAsync(
-            () -> safeSearchPois(city, city + " 特色美食 餐厅", AMAP_RESTAURANT_TYPE, 18), executor
-        ).orTimeout(12, TimeUnit.SECONDS).exceptionally(ex -> List.of());
-        CompletableFuture<List<MapPoi>> snackFuture = safeDays >= 3
-            ? CompletableFuture.supplyAsync(
-                () -> safeSearchPois(city, city + " 老字号 特色小吃", AMAP_RESTAURANT_TYPE, 12), executor
-            ).orTimeout(10, TimeUnit.SECONDS).exceptionally(ex -> List.of())
-            : CompletableFuture.completedFuture(List.of());
-        CompletableFuture<List<MapPoi>> notesRestaurantFuture = CompletableFuture.supplyAsync(
-            () -> searchNoteRestaurants(city, request.free_text_input(), executor), executor
-        ).orTimeout(10, TimeUnit.SECONDS).exceptionally(ex -> List.of());
-        CompletableFuture<List<MapPoi>> customActivityFuture = CompletableFuture.supplyAsync(
-            () -> searchCustomActivityPois(city, request.safeConstraints(), executor), executor
-        ).orTimeout(12, TimeUnit.SECONDS).exceptionally(ex -> {
-            log.warn("[Research] 自定义业态定向检索超时/失败 city={} reason={}", city, ex.getMessage());
-            return List.of();
-        });
-
-        List<MapPoi> localAttractions = loadLocalPois(city, PoiService.CAT_ATTRACTION, 16, request.safeConstraints().safeVibePreferences());
-        List<MapPoi> localHotels = loadLocalPois(city, PoiService.CAT_HOTEL, 8, request.safeConstraints().safeVibePreferences());
-        List<MapPoi> localRestaurants = loadLocalPois(city, PoiService.CAT_RESTAURANT, 10, request.safeConstraints().safeVibePreferences());
-
         if ((center == null || !center.available()) && !localAttractions.isEmpty()) {
             center = localAttractions.stream()
                 .map(MapPoi::location)
@@ -208,33 +190,89 @@ public class TripResearchService {
                 .orElse(center);
         }
 
-        List<MapPoi> scenicCombined = mergeDistinctPois(scenicFuture.join(), scenicPage2Future.join(), attractionCap);
-        List<MapPoi> culturalAndPref = mergeDistinctPois(prefAttractionFuture.join(), museumFuture.join(), attractionCap);
+        LocalDate tripStartDate = resolveTripStartDate(request);
+        int tripTotalDays = Math.max(1, request.safeTravelDays());
+        final MapPoint weatherCenter = center;
+
+        List<MapPoi> mustSeeHits;
+        List<MapPoi> scenicHits;
+        List<MapPoi> scenicPage2Hits;
+        List<MapPoi> museumHits;
+        List<MapPoi> prefHits;
+        List<MapWeatherForecast> weatherForecasts;
+        List<MapPoi> amapHotels;
+        List<MapPoi> restaurantHits;
+        List<MapPoi> snackHits;
+        List<MapPoi> notesRestaurantHits;
+        List<MapPoi> customActivityHits;
+        String cityTiming;
+        try (ParallelTaskRunner runner = ParallelTaskRunner.open("research-city-" + city)) {
+            var mustSeeH = runner.submit("must-see", AMAP_POI_TIMEOUT,
+                () -> searchMustSeeAttractions(city, mustSee), List.<MapPoi>of());
+            var scenicH = runner.submit("scenic-p1", AMAP_POI_TIMEOUT,
+                () -> safeSearchPois(city, city + " 热门景点 风景名胜", AMAP_SCENIC_TYPE, 18), List.<MapPoi>of());
+            var scenicP2H = safeDays >= 3
+                ? runner.submit("scenic-p2", AMAP_POI_TIMEOUT,
+                    () -> safeSearchPois(city, city + " 热门景点 风景名胜", AMAP_SCENIC_TYPE, 15, 2), List.<MapPoi>of())
+                : null;
+            var museumH = runner.submit("museum", AMAP_POI_TIMEOUT,
+                () -> safeSearchPois(city, city + " 博物馆 美术馆 纪念馆", "140100", 8), List.<MapPoi>of());
+            var prefH = runner.submit("pref-attractions", AMAP_POI_TIMEOUT,
+                () -> searchPreferenceAttractions(city, request.safePreferences()), List.<MapPoi>of());
+            var weatherH = runner.submit("weather", WEATHER_TIMEOUT,
+                () -> safeWeather(city, adcode, weatherCenter, tripStartDate, tripTotalDays), List.<MapWeatherForecast>of());
+            var hotelH = runner.submit("hotels", AMAP_POI_TIMEOUT,
+                () -> searchQualityHotels(city, request, hotelCap), List.<MapPoi>of());
+            var foodH = runner.submit("restaurants", AMAP_POI_TIMEOUT,
+                () -> safeSearchPois(city, city + " 特色美食 餐厅", AMAP_RESTAURANT_TYPE, 18), List.<MapPoi>of());
+            var snackH = safeDays >= 3
+                ? runner.submit("snacks", AMAP_POI_TIMEOUT,
+                    () -> safeSearchPois(city, city + " 老字号 特色小吃", AMAP_RESTAURANT_TYPE, 12), List.<MapPoi>of())
+                : null;
+            var notesFoodH = runner.submit("note-restaurants", AMAP_POI_TIMEOUT,
+                () -> searchNoteRestaurants(city, request.free_text_input()), List.<MapPoi>of());
+            var customH = runner.submit("custom-activities", Duration.ofSeconds(10),
+                () -> searchCustomActivityPois(city, request.safeConstraints()), List.<MapPoi>of());
+
+            mustSeeHits = mustSeeH.await();
+            scenicHits = scenicH.await();
+            scenicPage2Hits = scenicP2H == null ? List.of() : scenicP2H.await();
+            museumHits = museumH.await();
+            prefHits = prefH.await();
+            weatherForecasts = weatherH.await();
+            amapHotels = hotelH.await();
+            restaurantHits = foodH.await();
+            snackHits = snackH == null ? List.of() : snackH.await();
+            notesRestaurantHits = notesFoodH.await();
+            customActivityHits = customH.await();
+            cityTiming = runner.summary();
+        }
+        log.debug("[Research] 城市并发明细 city={} timing=[{}]", city, cityTiming);
+
+        List<MapPoi> scenicCombined = mergeDistinctPois(scenicHits, scenicPage2Hits, attractionCap);
+        List<MapPoi> culturalAndPref = mergeDistinctPois(prefHits, museumHits, attractionCap);
         List<MapPoi> amapAttractions = mergeDistinctPois(culturalAndPref, scenicCombined, attractionCap);
         if (amapAttractions.isEmpty()) {
             amapAttractions = safeSearchPois(city, city + " 景点", "", 12);
         }
         List<MapPoi> baseAttractions = mergeDistinctPois(localAttractions, amapAttractions, attractionCap);
-        // 必去景点与用户自定义业态（酒吧/清吧/咖啡/SPA等）定向补搜结果排在最前，确保高德泛搜未覆盖的业态不丢失。
-        List<MapPoi> priorityAttractions = mergeDistinctPois(customActivityFuture.join(), mustSeeFuture.join(), attractionCap);
+        List<MapPoi> priorityAttractions = mergeDistinctPois(customActivityHits, mustSeeHits, attractionCap);
         List<MapPoi> attractions = mergeDistinctPois(priorityAttractions, baseAttractions, attractionCap);
 
-        List<MapPoi> amapHotels = hotelFuture.join();
         if (amapHotels.isEmpty()) {
             amapHotels = safeSearchPois(city, city + " 酒店", AMAP_HOTEL_TYPE, 10);
         }
         List<MapPoi> hotels = mergeDistinctPois(localHotels, amapHotels, hotelCap);
 
-        List<MapPoi> amapFood = mergeDistinctPois(restaurantFuture.join(), snackFuture.join(), restaurantCap);
+        List<MapPoi> amapFood = mergeDistinctPois(restaurantHits, snackHits, restaurantCap);
         List<MapPoi> baseFood = mergeDistinctPois(localRestaurants, amapFood, restaurantCap);
-        List<MapPoi> restaurants = mergeDistinctPois(notesRestaurantFuture.join(), baseFood, restaurantCap);
-        List<MapWeatherForecast> weatherForecasts = weatherFuture.join();
+        List<MapPoi> restaurants = mergeDistinctPois(notesRestaurantHits, baseFood, restaurantCap);
 
         return new MapCityContext(city, center, attractions, hotels, restaurants, weatherForecasts);
     }
 
     /** 针对用户补充要求中的具体美食词（如「鸭血粉丝汤」「杭帮菜」）定向检索餐饮候选；酒吧/清吧走自定义业态通道避免误当正餐。 */
-    private List<MapPoi> searchNoteRestaurants(String city, String notes, ExecutorService executor) {
+    private List<MapPoi> searchNoteRestaurants(String city, String notes) {
         if (notes == null || notes.isBlank()) {
             return List.of();
         }
@@ -258,13 +296,15 @@ public class TripResearchService {
         if (foodQueries.isEmpty()) {
             return List.of();
         }
-        List<CompletableFuture<List<MapPoi>>> futures = foodQueries.stream()
-            .map(kw -> CompletableFuture.supplyAsync(
-                () -> safeSearchPois(city, kw, AMAP_RESTAURANT_TYPE, 4), executor))
-            .toList();
         Map<String, MapPoi> dedup = new java.util.LinkedHashMap<>();
-        for (CompletableFuture<List<MapPoi>> f : futures) {
-            addDistinct(dedup, f.join(), dedup.size() + 3);
+        try (ParallelTaskRunner runner = ParallelTaskRunner.open("note-food-" + city)) {
+            List<ParallelTaskRunner.TaskHandle<List<MapPoi>>> handles = foodQueries.stream()
+                .map(kw -> runner.submit("food:" + kw, SUB_QUERY_TIMEOUT,
+                    () -> safeSearchPois(city, kw, AMAP_RESTAURANT_TYPE, 4), List.<MapPoi>of()))
+                .toList();
+            for (var h : handles) {
+                addDistinct(dedup, h.await(), dedup.size() + 3);
+            }
         }
         return List.copyOf(dedup.values());
     }
@@ -275,64 +315,59 @@ public class TripResearchService {
      */
     private List<MapPoi> searchCustomActivityPois(
         String city,
-        com.zkry.trip.dto.UserConstraints constraints,
-        ExecutorService executor
+        com.zkry.trip.dto.UserConstraints constraints
     ) {
         if (constraints == null || constraints.safeCustomActivities().isEmpty()) {
             return List.of();
         }
-        List<CompletableFuture<List<MapPoi>>> futures = new ArrayList<>();
-        for (com.zkry.trip.dto.CustomActivityIntent intent : constraints.safeCustomActivities()) {
-            if (intent == null) {
-                continue;
-            }
-            List<String> kws = intent.safeSearchKeywords().isEmpty()
-                ? List.of(intent.safeKeyword())
-                : intent.safeSearchKeywords().stream().limit(2).toList();
-            String amapTypes = intent.safeAmapTypes();
-            // 优先走活水知识库 Read-Through + 联网口碑发现 + 高德实体核验 + 异步沉淀
-            if (knowledgeDiscoveryService != null) {
-                futures.add(CompletableFuture.supplyAsync(() -> {
-                    String mainCat = "food_special".equals(intent.safeKind())
-                        ? PoiService.CAT_RESTAURANT
-                        : PoiService.CAT_ATTRACTION;
-                    return knowledgeDiscoveryService.discoverAndVerify(
-                        city,
-                        mainCat,
-                        intent.safeKind(),
-                        String.join(" ", kws),
-                        amapTypes,
-                        constraints.safeVibePreferences(),
-                        5
-                    );
-                }, executor).orTimeout(12, TimeUnit.SECONDS).exceptionally(ex -> List.of()));
-            }
-            for (String kw : kws) {
-                if (kw == null || kw.isBlank()) {
+        Map<String, MapPoi> dedup = new LinkedHashMap<>();
+        try (ParallelTaskRunner runner = ParallelTaskRunner.open("custom-act-" + city)) {
+            List<ParallelTaskRunner.TaskHandle<List<MapPoi>>> handles = new ArrayList<>();
+            for (com.zkry.trip.dto.CustomActivityIntent intent : constraints.safeCustomActivities()) {
+                if (intent == null) {
                     continue;
                 }
-                futures.add(CompletableFuture.supplyAsync(() -> {
-                    List<MapPoi> hits = safeSearchPois(city, city + " " + kw, amapTypes, 6);
-                    if (hits.isEmpty() && !amapTypes.isBlank()) {
-                        hits = safeSearchPois(city, kw, "", 5);
+                List<String> kws = intent.safeSearchKeywords().isEmpty()
+                    ? List.of(intent.safeKeyword())
+                    : intent.safeSearchKeywords().stream().limit(2).toList();
+                String amapTypes = intent.safeAmapTypes();
+                if (knowledgeDiscoveryService != null) {
+                    handles.add(runner.submit("discover:" + intent.safeKind(), Duration.ofSeconds(8), () -> {
+                        String mainCat = "food_special".equals(intent.safeKind())
+                            ? PoiService.CAT_RESTAURANT
+                            : PoiService.CAT_ATTRACTION;
+                        return knowledgeDiscoveryService.discoverAndVerify(
+                            city,
+                            mainCat,
+                            intent.safeKind(),
+                            String.join(" ", kws),
+                            amapTypes,
+                            constraints.safeVibePreferences(),
+                            5
+                        );
+                    }, List.of()));
+                }
+                for (String kw : kws) {
+                    if (kw == null || kw.isBlank()) {
+                        continue;
                     }
-                    // 对酒吧/清吧类过滤掉纯酒店名称，避免高德关键词模糊命中“XX大酒店”
-                    if ("nightlife".equals(intent.safeKind())) {
-                        hits = hits.stream()
-                            .filter(p -> p != null && p.name() != null
-                                && !(p.name().contains("酒店") && !p.name().contains("酒馆") && !p.name().contains("酒吧") && !p.name().contains("清吧")))
-                            .toList();
-                    }
-                    return hits;
-                }, executor));
+                    handles.add(runner.submit("amap-act:" + kw, SUB_QUERY_TIMEOUT, () -> {
+                        List<MapPoi> hits = safeSearchPois(city, city + " " + kw, amapTypes, 6);
+                        if (hits.isEmpty() && !amapTypes.isBlank()) {
+                            hits = safeSearchPois(city, kw, "", 5);
+                        }
+                        if ("nightlife".equals(intent.safeKind())) {
+                            hits = hits.stream()
+                                .filter(p -> p != null && p.name() != null
+                                    && !(p.name().contains("酒店") && !p.name().contains("酒馆") && !p.name().contains("酒吧") && !p.name().contains("清吧")))
+                                .toList();
+                        }
+                        return hits;
+                    }, List.of()));
+                }
             }
-        }
-        Map<String, MapPoi> dedup = new LinkedHashMap<>();
-        for (CompletableFuture<List<MapPoi>> f : futures) {
-            try {
-                addDistinct(dedup, f.join(), dedup.size() + 4);
-            } catch (Exception ignored) {
-                // ignore
+            for (var h : handles) {
+                addDistinct(dedup, h.await(), dedup.size() + 4);
             }
         }
         List<MapPoi> results = List.copyOf(dedup.values());
@@ -340,21 +375,20 @@ public class TripResearchService {
         return results;
     }
 
-    /** 针对用户填写的必去景点做并发定向检索，避免被热门泛搜遗漏。 */
-    private List<MapPoi> searchMustSeeAttractions(String city, List<String> mustSee, ExecutorService executor) {
+    /** 针对用户填写的必去景点做并发定向检索（每条必去独立超时隔离，避免单条拖垮整组）。 */
+    private List<MapPoi> searchMustSeeAttractions(String city, List<String> mustSee) {
         if (mustSee == null || mustSee.isEmpty()) {
             return List.of();
         }
-        List<CompletableFuture<List<MapPoi>>> futures = mustSee.stream()
-            .map(item -> CompletableFuture.supplyAsync(
-                () -> safeSearchPois(city, item, "", 3), executor
-            ))
-            .toList();
         Map<String, MapPoi> dedup = new LinkedHashMap<>();
-        for (CompletableFuture<List<MapPoi>> future : futures) {
-            List<MapPoi> hits = future.join();
-            // 每个必去词取最匹配的前 2 条（优先名称包含关键词的结果）
-            addDistinct(dedup, hits, dedup.size() + 2);
+        try (ParallelTaskRunner runner = ParallelTaskRunner.open("must-see-" + city)) {
+            List<ParallelTaskRunner.TaskHandle<List<MapPoi>>> handles = mustSee.stream()
+                .map(item -> runner.submit("must:" + item, SUB_QUERY_TIMEOUT,
+                    () -> safeSearchPois(city, item, "", 3), List.<MapPoi>of()))
+                .toList();
+            for (var handle : handles) {
+                addDistinct(dedup, handle.await(), dedup.size() + 2);
+            }
         }
         List<MapPoi> results = List.copyOf(dedup.values());
         asyncIngestAmapPois(city, PoiService.CAT_ATTRACTION, "", results);
@@ -378,7 +412,7 @@ public class TripResearchService {
             return;
         }
         String safeCity = city.trim();
-        Executors.newVirtualThreadPerTaskExecutor().submit(() -> {
+        asyncWriteBackExecutor.submit(TripstarContextPropagation.wrap(() -> {
             for (MapPoi p : snapshot) {
                 try {
                     String openTime = p.openTimeToday() != null && !p.openTimeToday().isBlank()
@@ -424,7 +458,7 @@ public class TripResearchService {
                     log.debug("[Research][WriteBack] 异步沉淀 POI 跳过 name={} reason={}", p.name(), ex.getMessage());
                 }
             }
-        });
+        }));
     }
 
     private static String inferSubCategoryFromPoi(MapPoi p) {
@@ -520,7 +554,7 @@ public class TripResearchService {
      * 按偏好并发拆分检索（每条偏好单独用简洁关键词 + 对应高德分类码），
      * 避免把多条偏好拼成长串且写死 110000 导致博物馆（140100）等偏好点搜不到。
      */
-    private List<MapPoi> searchPreferenceAttractions(String city, List<String> preferences, ExecutorService executor) {
+    private List<MapPoi> searchPreferenceAttractions(String city, List<String> preferences) {
         if (preferences == null || preferences.isEmpty()) {
             return List.of();
         }
@@ -537,12 +571,14 @@ public class TripResearchService {
         if (queries.isEmpty()) {
             return List.of();
         }
-        List<CompletableFuture<List<MapPoi>>> futures = queries.stream()
-            .map(q -> CompletableFuture.supplyAsync(
-                () -> safeSearchPois(city, city + " " + q[0], q[1], 6), executor
-            ))
-            .toList();
-        List<List<MapPoi>> buckets = futures.stream().map(CompletableFuture::join).toList();
+        List<List<MapPoi>> buckets;
+        try (ParallelTaskRunner runner = ParallelTaskRunner.open("pref-attr-" + city)) {
+            List<ParallelTaskRunner.TaskHandle<List<MapPoi>>> handles = queries.stream()
+                .map(q -> runner.submit("pref:" + q[0], SUB_QUERY_TIMEOUT,
+                    () -> safeSearchPois(city, city + " " + q[0], q[1], 6), List.<MapPoi>of()))
+                .toList();
+            buckets = handles.stream().map(ParallelTaskRunner.TaskHandle::await).toList();
+        }
         // 轮询交错合并，确保多个偏好（如自然风光 + 历史文化）均衡进入候选池。
         Map<String, MapPoi> merged = new LinkedHashMap<>();
         int maxLen = buckets.stream().mapToInt(List::size).max().orElse(0);
@@ -587,30 +623,39 @@ public class TripResearchService {
         List<MapPoi> collected = new ArrayList<>();
         Map<String, MapPoi> dedup = new LinkedHashMap<>();
         String broadType = targetTier == HotelBrandCatalog.Tier.HOMESTAY ? AMAP_HOTEL_TYPE : "100100";
-        for (String brandKw : HotelBrandCatalog.citySearchKeywordBatches(targetTier)) {
-            List<MapPoi> hit = filterValidHotels(
-                safeSearchPois(city, city + " " + brandKw, broadType, 5), acc);
-            for (MapPoi poi : hit) {
-                dedup.putIfAbsent(hotelDedupKey(poi), poi);
-            }
-            if (dedup.size() >= 10) {
-                break;
+        List<String> batches = HotelBrandCatalog.citySearchKeywordBatches(targetTier);
+        try (ParallelTaskRunner runner = ParallelTaskRunner.open("hotel-brands-" + city)) {
+            List<ParallelTaskRunner.TaskHandle<List<MapPoi>>> handles = batches.stream()
+                .map(brandKw -> runner.submit("brand:" + brandKw, SUB_QUERY_TIMEOUT,
+                    () -> filterValidHotels(safeSearchPois(city, city + " " + brandKw, broadType, 5), acc),
+                    List.<MapPoi>of()))
+                .toList();
+            for (var h : handles) {
+                for (MapPoi poi : h.await()) {
+                    dedup.putIfAbsent(hotelDedupKey(poi), poi);
+                }
             }
         }
         collected.addAll(dedup.values());
 
-        // 若当前档位命中的知名连锁偏少（例如小城市缺少奢华/中高端品牌），自动向相邻档连锁补召回。
+        // 若当前档位命中的知名连锁偏少（例如小城市缺少奢华/中高端品牌），并发向相邻档连锁补召回。
         long matchedChains = collected.stream()
             .filter(p -> HotelBrandCatalog.chainPriorityBucket(p, targetTier) == 0)
             .count();
         if (targetTier.isChainTier() && matchedChains < 3) {
             HotelBrandCatalog.Tier fallbackTier = targetTier.adjacentFallback();
-            for (String fallbackKw : HotelBrandCatalog.citySearchKeywordBatches(fallbackTier).stream().limit(2).toList()) {
-                List<MapPoi> fallbackHits = filterValidHotels(
-                    safeSearchPois(city, city + " " + fallbackKw, "100100", 5), acc);
-                for (MapPoi poi : fallbackHits) {
-                    if (dedup.putIfAbsent(hotelDedupKey(poi), poi) == null) {
-                        collected.add(poi);
+            List<String> fallbackKws = HotelBrandCatalog.citySearchKeywordBatches(fallbackTier).stream().limit(2).toList();
+            try (ParallelTaskRunner runner = ParallelTaskRunner.open("hotel-fallback-" + city)) {
+                List<ParallelTaskRunner.TaskHandle<List<MapPoi>>> handles = fallbackKws.stream()
+                    .map(fallbackKw -> runner.submit("fallback:" + fallbackKw, SUB_QUERY_TIMEOUT,
+                        () -> filterValidHotels(safeSearchPois(city, city + " " + fallbackKw, "100100", 5), acc),
+                        List.<MapPoi>of()))
+                    .toList();
+                for (var h : handles) {
+                    for (MapPoi poi : h.await()) {
+                        if (dedup.putIfAbsent(hotelDedupKey(poi), poi) == null) {
+                            collected.add(poi);
+                        }
                     }
                 }
             }

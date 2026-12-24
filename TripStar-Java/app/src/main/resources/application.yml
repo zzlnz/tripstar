@@ -1,10 +1,5 @@
 
 spring:
-  autoconfigure:
-    exclude:
-      # Spring AI Alibaba 2.0.0-M1.1 的 dashscope autoconfigure imports 中引用了这个缺失类。
-      # 先显式排除，保留 ChatClient/DashScope starter 的学习接入路径。
-      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeMultimodalEmbeddingAutoConfiguration
   application:
     name: tripstar
   profiles:
@@ -29,11 +24,16 @@ logging:
     path: ./logs
 
 tripstar:
+  cors:
+    # 默认仅放行本地开发前端地址；如需追加生产域名请通过环境变量 CORS_ALLOWED_ORIGINS（逗号分隔）配置
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5174,http://127.0.0.1:5174,http://localhost:5173,http://127.0.0.1:5173}
   planning:
     # hybrid：算法片区聚类骨架 + AI 选点与主题（默认，防单日跨区折返）；ai-free：AI 自由编排；ai-led：旧 AI 主导；rule：纯规则回滚。
     strategy: ${TRIPSTAR_PLANNING_STRATEGY:hybrid}
   ai:
     fast-model: ${AI_FAST_MODEL:qwen3.8-flash}
+    # 开启任务复杂度智能路由：简单受限选点、局部单日修复与攻略地点抽取优先走 fast-model，失败自动回退主模型。
+    smart-routing-enabled: ${AI_SMART_ROUTING_ENABLED:true}
     trace:
       # 本地学习和排查 Agent 时建议开启；生产环境如担心日志包含用户输入，可设置 AI_TRACE_ENABLED=false。
       enabled: ${AI_TRACE_ENABLED:true}
@@ -44,6 +44,13 @@ tripstar:
       enabled: ${AMAP_ENABLED:true}
       key: ${AMAP_KEY:}
       base-url: ${AMAP_BASE_URL:https://restapi.amap.com}
+  rag:
+    # 2C 小范围非结构化游记/玩法知识 RAG 特性开关（离线 Recall@5 门禁达标后启用）
+    enabled: ${TRIPSTAR_RAG_ENABLED:true}
+    embedding:
+      enabled: ${TRIPSTAR_RAG_EMBEDDING_ENABLED:true}
+      model: ${TRIPSTAR_RAG_EMBEDDING_MODEL:text-embedding-v3}
+      dimensions: ${TRIPSTAR_RAG_EMBEDDING_DIMENSIONS:1024}
 
 ############## Sa-Token 配置 (文档: https://sa-token.cc) ##############
 sa-token:
@@ -80,3 +87,34 @@ mybatis-plus:
       logic-not-delete-value: 0
   configuration:
     map-underscore-to-camel-case: true
+
+management:
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACING_SAMPLING:1.0}
+    export:
+      otlp:
+        enabled: ${OTEL_EXPORT_ENABLED:false}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        tripstar: true
+    tags:
+      application: ${spring.application.name}

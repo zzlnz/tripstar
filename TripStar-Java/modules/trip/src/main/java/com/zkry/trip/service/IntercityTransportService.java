@@ -1,7 +1,11 @@
 package com.zkry.trip.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.zkry.ai.service.AiTextService;
+import com.zkry.common.core.observability.TripstarMetrics;
 import com.zkry.common.json.utils.JsonUtils;
+import com.zkry.common.redis.util.RedisUtils;
 import com.zkry.map.dto.MapPoint;
 import com.zkry.map.service.AmapMapContextService;
 import com.zkry.trip.dto.IntercityTransport;
@@ -11,9 +15,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -21,14 +28,16 @@ import tools.jackson.databind.JsonNode;
 /**
  * 跨城大交通（高铁 / 航班）查询与估算服务。
  *
- * <p>优先走 7 天缓存 → 千问联网检索 12306 高铁二等座与直飞参考价/耗时 → 高德坐标直线距离物理模型兜底，
- * 确保多城市转场或出发地→目的地大交通既有真实参考价又绝不报错阻塞。
+ * <p>升级为 Caffeine L1 + Redis L2 共享缓存 + Singleflight 线路粒度并发合并：
+ * 优先命中 7 天缓存 → 千问联网检索 12306 高铁二等座与直飞参考价/耗时 → 高德坐标直线距离物理模型兜底，
+ * 确保多城市转场或出发地→目的地大交通既有真实参考价又绝不重复击穿昂贵联网搜索。
  */
 @Service
 public class IntercityTransportService {
 
     private static final Logger log = LoggerFactory.getLogger(IntercityTransportService.class);
-    private static final long CACHE_TTL_MS = Duration.ofDays(7).toMillis();
+    static final String REDIS_KEY_PREFIX = "tripstar:intercity:v1:";
+    private static final Duration CACHE_TTL = Duration.ofDays(7);
     private static final Duration WEB_TIMEOUT = Duration.ofSeconds(15);
 
     private static final String SYSTEM_PROMPT = """
@@ -54,20 +63,58 @@ public class IntercityTransportService {
         }
     }
 
-    private record CacheEntry(IntercityTransport value, long expiresAt) {
-    }
-
     private final AiTextService aiTextService;
     private final AmapMapContextService amapMapContextService;
-    private final ConcurrentHashMap<String, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final RedisUtils redisUtils;
+    private final TripstarMetrics tripstarMetrics;
+    private final Cache<String, IntercityTransport> cache = Caffeine.newBuilder()
+        .maximumSize(1000)
+        .expireAfterWrite(CACHE_TTL)
+        .recordStats()
+        .build();
+    private final ConcurrentHashMap<String, CompletableFuture<IntercityTransport>> inFlight = new ConcurrentHashMap<>();
+
+    public IntercityTransportService(
+        AiTextService aiTextService,
+        AmapMapContextService amapMapContextService
+    ) {
+        this(aiTextService, amapMapContextService, (RedisUtils) null, (TripstarMetrics) null);
+    }
 
     @Autowired
     public IntercityTransportService(
         @Autowired(required = false) AiTextService aiTextService,
-        @Autowired(required = false) AmapMapContextService amapMapContextService
+        @Autowired(required = false) AmapMapContextService amapMapContextService,
+        ObjectProvider<RedisUtils> redisUtilsProvider,
+        ObjectProvider<TripstarMetrics> tripstarMetricsProvider
+    ) {
+        this(
+            aiTextService,
+            amapMapContextService,
+            redisUtilsProvider == null ? null : redisUtilsProvider.getIfAvailable(),
+            tripstarMetricsProvider == null ? null : tripstarMetricsProvider.getIfAvailable()
+        );
+    }
+
+    IntercityTransportService(
+        AiTextService aiTextService,
+        AmapMapContextService amapMapContextService,
+        RedisUtils redisUtils
+    ) {
+        this(aiTextService, amapMapContextService, redisUtils, null);
+    }
+
+    IntercityTransportService(
+        AiTextService aiTextService,
+        AmapMapContextService amapMapContextService,
+        RedisUtils redisUtils,
+        TripstarMetrics tripstarMetrics
     ) {
         this.aiTextService = aiTextService;
         this.amapMapContextService = amapMapContextService;
+        this.redisUtils = redisUtils;
+        this.tripstarMetrics = tripstarMetrics != null ? tripstarMetrics : new TripstarMetrics();
+        this.tripstarMetrics.registerCaffeineCache("intercity_transport", this.cache);
     }
 
     public IntercityTransport lookup(String fromCity, String toCity) {
@@ -96,7 +143,7 @@ public class IntercityTransportService {
         Map<String, IntercityTransport> resolved = new LinkedHashMap<>();
         List<CityPair> pending = new ArrayList<>();
         for (CityPair pair : valid) {
-            IntercityTransport cached = getCached(pair.key());
+            IntercityTransport cached = readCache(pair.key());
             if (cached != null) {
                 resolved.put(pair.key(), cached);
             } else {
@@ -105,10 +152,53 @@ public class IntercityTransportService {
         }
 
         if (!pending.isEmpty() && aiTextService != null && aiTextService.isWebSearchEnabled()) {
-            Map<String, IntercityTransport> webResults = fetchViaWebSearch(pending);
-            webResults.forEach((k, v) -> {
-                resolved.put(k, v);
-                putCached(k, v);
+            List<CityPair> ownedToFetch = new ArrayList<>();
+            Map<String, CompletableFuture<IntercityTransport>> ownedFutures = new LinkedHashMap<>();
+            Map<String, CompletableFuture<IntercityTransport>> awaitingFutures = new LinkedHashMap<>();
+
+            for (CityPair pair : pending) {
+                CompletableFuture<IntercityTransport> created = new CompletableFuture<>();
+                CompletableFuture<IntercityTransport> existing = inFlight.putIfAbsent(pair.key(), created);
+                if (existing != null) {
+                    awaitingFutures.put(pair.key(), existing);
+                } else {
+                    ownedToFetch.add(pair);
+                    ownedFutures.put(pair.key(), created);
+                }
+            }
+
+            if (!ownedToFetch.isEmpty()) {
+                try {
+                    Map<String, IntercityTransport> webResults = fetchViaWebSearch(ownedToFetch);
+                    webResults.forEach((k, v) -> {
+                        resolved.put(k, v);
+                        writeCache(k, v, true);
+                        CompletableFuture<IntercityTransport> f = ownedFutures.get(k);
+                        if (f != null) {
+                            f.complete(v);
+                        }
+                    });
+                } finally {
+                    ownedFutures.forEach((k, f) -> {
+                        if (!f.isDone()) {
+                            f.complete(null);
+                        }
+                        inFlight.remove(k, f);
+                    });
+                }
+            }
+
+            awaitingFutures.forEach((k, future) -> {
+                try {
+                    IntercityTransport shared = future.get(WEB_TIMEOUT.toMillis() + 1000L, TimeUnit.MILLISECONDS);
+                    if (shared != null) {
+                        resolved.put(k, shared);
+                    }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                } catch (Exception ex) {
+                    log.debug("[Intercity] 等待合并跨城查询跳过 key={} reason={}", k, ex.getMessage());
+                }
             });
         }
 
@@ -116,8 +206,10 @@ public class IntercityTransportService {
         for (CityPair pair : valid) {
             IntercityTransport item = resolved.get(pair.key());
             if (item == null) {
+                long estStart = System.currentTimeMillis();
                 item = estimateByDistance(pair.fromCity(), pair.toCity());
-                putCached(pair.key(), item);
+                tripstarMetrics.recordToolCall("intercity", "fallback", System.currentTimeMillis() - estStart);
+                writeCache(pair.key(), item, false);
             }
             ordered.add(item);
         }
@@ -125,23 +217,27 @@ public class IntercityTransportService {
     }
 
     private Map<String, IntercityTransport> fetchViaWebSearch(List<CityPair> pairs) {
+        long startedAt = System.currentTimeMillis();
+        String outcome = "error";
         Map<String, IntercityTransport> map = new LinkedHashMap<>();
-        String lines = pairs.stream()
-            .map(p -> "- " + p.fromCity() + " -> " + p.toCity())
-            .reduce((a, b) -> a + "\n" + b)
-            .orElse("");
-        Optional<String> rawOpt = aiTextService.generateWithWebSearchFast(
-            SYSTEM_PROMPT,
-            "请查询以下跨城线路的高铁与航班参考：\n" + lines,
-            0.1,
-            WEB_TIMEOUT
-        );
-        if (rawOpt.isEmpty()) {
-            return map;
-        }
         try {
+            String lines = pairs.stream()
+                .map(p -> "- " + p.fromCity() + " -> " + p.toCity())
+                .reduce((a, b) -> a + "\n" + b)
+                .orElse("");
+            Optional<String> rawOpt = aiTextService.generateWithWebSearchFast(
+                SYSTEM_PROMPT,
+                "请查询以下跨城线路的高铁与航班参考：\n" + lines,
+                0.1,
+                WEB_TIMEOUT
+            );
+            if (rawOpt.isEmpty()) {
+                outcome = "fallback";
+                return map;
+            }
             JsonNode array = LiveTravelFactService.extractJsonArray(rawOpt.get());
             if (array == null || !array.isArray()) {
+                outcome = "fallback";
                 return map;
             }
             for (JsonNode item : array) {
@@ -167,9 +263,12 @@ public class IntercityTransportService {
                     "web_live", trainTip, flightTip
                 ));
             }
+            outcome = map.isEmpty() ? "fallback" : "ok";
             log.info("[Intercity] 跨城交通联网核验完成 requested={} matched={}", pairs.size(), map.size());
         } catch (Exception ex) {
             log.warn("[Intercity] 跨城交通联网解析失败 reason={}", ex.getMessage());
+        } finally {
+            tripstarMetrics.recordToolCall("intercity", outcome, System.currentTimeMillis() - startedAt);
         }
         return map;
     }
@@ -226,20 +325,45 @@ public class IntercityTransportService {
         return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    private IntercityTransport getCached(String key) {
-        CacheEntry entry = cache.get(key);
-        if (entry == null) return null;
-        if (System.currentTimeMillis() > entry.expiresAt) {
-            cache.remove(key, entry);
+    private IntercityTransport readCache(String key) {
+        IntercityTransport l1 = cache.getIfPresent(key);
+        if (l1 != null) {
+            return l1;
+        }
+        if (redisUtils == null) {
+            tripstarMetrics.recordL2CacheRequest("intercity", "bypass");
             return null;
         }
-        return entry.value;
+        try {
+            String raw = redisUtils.getString(REDIS_KEY_PREFIX + key);
+            if (raw != null && !raw.isBlank()) {
+                IntercityTransport restored = JsonUtils.parseObject(raw, IntercityTransport.class);
+                if (restored != null) {
+                    tripstarMetrics.recordL2CacheRequest("intercity", "hit");
+                    cache.put(key, restored);
+                    return restored;
+                }
+            }
+            tripstarMetrics.recordL2CacheRequest("intercity", "miss");
+        } catch (Exception ex) {
+            tripstarMetrics.recordL2CacheRequest("intercity", "bypass");
+            log.debug("[Intercity] Redis L2 读取跳过 key={} reason={}", key, ex.getMessage());
+        }
+        return null;
     }
 
-    private void putCached(String key, IntercityTransport val) {
-        if (cache.size() >= 500) {
-            cache.clear();
+    private void writeCache(String key, IntercityTransport val, boolean persistToRedis) {
+        cache.put(key, val);
+        if (!persistToRedis || redisUtils == null || val == null) {
+            return;
         }
-        cache.put(key, new CacheEntry(val, System.currentTimeMillis() + CACHE_TTL_MS));
+        try {
+            String json = JsonUtils.toJsonString(val);
+            if (json != null && !json.isBlank()) {
+                redisUtils.setString(REDIS_KEY_PREFIX + key, json, RedisUtils.jitter(CACHE_TTL, 0.10));
+            }
+        } catch (Exception ex) {
+            log.debug("[Intercity] Redis L2 写入跳过 key={} reason={}", key, ex.getMessage());
+        }
     }
 }

@@ -1,6 +1,7 @@
 package com.zkry.trip.service;
 
 import com.zkry.ai.service.AiTextService;
+import com.zkry.common.core.concurrency.TripstarContextPropagation;
 import com.zkry.common.json.utils.JsonUtils;
 import com.zkry.common.redis.util.RedisUtils;
 import com.zkry.map.dto.MapPoi;
@@ -352,7 +353,8 @@ public class PoiKnowledgeDiscoveryService {
         try (ExecutorService vt = Executors.newVirtualThreadPerTaskExecutor()) {
             List<CompletableFuture<VerifiedCandidate>> futures = discovered.stream()
                 .map(item -> CompletableFuture.supplyAsync(
-                    () -> verifySingle(city, mainCategory, subCategory, amapTypes, item), vt
+                    TripstarContextPropagation.wrap(() -> verifySingle(city, mainCategory, subCategory, amapTypes, item)),
+                    vt
                 ).orTimeout(6, TimeUnit.SECONDS).exceptionally(ex -> null))
                 .toList();
             Map<String, VerifiedCandidate> dedup = new LinkedHashMap<>();
@@ -434,7 +436,7 @@ public class PoiKnowledgeDiscoveryService {
         if (poiService == null || verified == null || verified.isEmpty()) {
             return;
         }
-        writeBackExecutor.submit(() -> {
+        writeBackExecutor.submit(TripstarContextPropagation.wrap(() -> {
             for (VerifiedCandidate vc : verified) {
                 try {
                     MapPoi p = vc.mapPoi();
@@ -469,7 +471,7 @@ public class PoiKnowledgeDiscoveryService {
                         vc.mapPoi().name(), ex.getMessage());
                 }
             }
-        });
+        }));
     }
 
     public static MapPoi entityToMapPoi(PoiEntity e) {

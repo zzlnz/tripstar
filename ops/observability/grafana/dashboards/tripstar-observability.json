@@ -1,0 +1,218 @@
+{
+  "id": null,
+  "uid": "tripstar-observability",
+  "title": "TripStar 可观测性全链路看板",
+  "tags": ["tripstar", "observability", "llm", "planning"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "1. 规划流水线各阶段耗时（P50 / P95）",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "collapsed": false
+    },
+    {
+      "id": 101,
+      "type": "timeseries",
+      "title": "各阶段耗时 P50（秒）",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le, stage) (rate(tripstar_planning_stage_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{stage}} P50"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "type": "timeseries",
+      "title": "各阶段耗时 P95（秒）",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, stage) (rate(tripstar_planning_stage_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{stage}} P95"
+        }
+      ]
+    },
+    {
+      "id": 200,
+      "type": "row",
+      "title": "2. LLM 调用耗时、Token、CNY 费用与降级率",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 },
+      "collapsed": false
+    },
+    {
+      "id": 201,
+      "type": "timeseries",
+      "title": "LLM 调用耗时 P95（按模型与路由层）",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, model, route_tier) (rate(tripstar_ai_call_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{model}} ({{route_tier}})"
+        }
+      ]
+    },
+    {
+      "id": 202,
+      "type": "timeseries",
+      "title": "Token 消耗速率（prompt vs completion）",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (model, type) (rate(tripstar_ai_tokens_total[5m]))",
+          "legendFormat": "{{model}} - {{type}}"
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "type": "stat",
+      "title": "累计预估 CNY 费用与模型降级数",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "currencyCNY", "decimals": 4 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(tripstar_ai_cost_cny_total)",
+          "legendFormat": "总费用 (CNY)"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(tripstar_ai_fallback_total)",
+          "legendFormat": "累计降级次数"
+        }
+      ]
+    },
+    {
+      "id": 300,
+      "type": "row",
+      "title": "3. 外部工具耗时与 Caffeine / Redis L2 命中率",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 },
+      "collapsed": false
+    },
+    {
+      "id": 301,
+      "type": "timeseries",
+      "title": "外部工具调用平均耗时（秒）",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (tool) (rate(tripstar_tool_call_duration_seconds_sum[5m])) / clamp_min(sum by (tool) (rate(tripstar_tool_call_duration_seconds_count[5m])), 0.001)",
+          "legendFormat": "{{tool}}"
+        }
+      ]
+    },
+    {
+      "id": 302,
+      "type": "timeseries",
+      "title": "Caffeine L1 缓存命中率（9 实例）",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (cache) (rate(cache_gets_total{result=\"hit\"}[5m])) / clamp_min(sum by (cache) (rate(cache_gets_total[5m])), 0.001)",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "id": 303,
+      "type": "timeseries",
+      "title": "Redis L2 缓存请求分布与逻辑过期重建",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (cache, result) (rate(tripstar_cache_l2_requests_total[5m]))",
+          "legendFormat": "L2 {{cache}} - {{result}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (cache, outcome) (rate(tripstar_cache_l2_rebuild_total[5m]))",
+          "legendFormat": "Rebuild {{cache}} - {{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 400,
+      "type": "row",
+      "title": "4. 审核得分分布与修复触发率",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 27 },
+      "collapsed": false
+    },
+    {
+      "id": 401,
+      "type": "timeseries",
+      "title": "平均审核得分（按策略与状态）",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 28 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "max": 100 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (strategy, status) (rate(tripstar_planning_review_score_sum[5m])) / clamp_min(sum by (strategy, status) (rate(tripstar_planning_review_score_count[5m])), 0.001)",
+          "legendFormat": "{{strategy}} ({{status}})"
+        }
+      ]
+    },
+    {
+      "id": 402,
+      "type": "piechart",
+      "title": "审核结论分布（pass / needs_repair / fail）",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 28 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (verdict, status) (tripstar_planning_review_verdict_total)",
+          "legendFormat": "{{verdict}} ({{status}})"
+        }
+      ]
+    },
+    {
+      "id": 403,
+      "type": "timeseries",
+      "title": "路线修复触发与采纳结果",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 28 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (strategy, outcome) (rate(tripstar_planning_repair_triggered_total[5m]))",
+          "legendFormat": "{{strategy}} - {{outcome}}"
+        }
+      ]
+    }
+  ]
+}

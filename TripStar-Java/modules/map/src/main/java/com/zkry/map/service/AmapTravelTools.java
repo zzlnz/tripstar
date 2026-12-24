@@ -18,8 +18,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>方法返回 JSON 字符串而不是 Java 对象，是为了让 LLM 看到稳定、可读的
  * {@code success/source/tool/data/error} 结构。真正的 HTTP 调用仍放在
- * {@link AmapMapContextService}；真正暴露给 ReactAgent 的白名单在
- * {@link AmapGeoPoiTools}、{@link AmapWeatherTools} 和 {@link AmapHotelTools}。
+ * {@link AmapMapContextService}。
  */
 @Component
 public class AmapTravelTools {

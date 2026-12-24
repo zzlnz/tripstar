@@ -106,9 +106,13 @@ class LiveTravelFactServiceTest {
         assertEquals("unknown", unknownSpot.priceType());
         assertTrue(unknownSpot.isUnknownPrice());
 
-        // 写入按月份隔离的 Redis 缓存
-        verify(redis).setString(eq("tripstar:ticket:v2:北京:2026-12:故宫博物院"), anyString(), eq(Duration.ofDays(5)));
-        verify(redis).setString(eq("tripstar:ticket:v2:北京:2026-12:神秘新园区"), anyString(), eq(Duration.ofHours(6)));
+        // 写入按月份隔离的 Redis 缓存（带 ±10% 防雪崩随机 TTL 抖动）
+        verify(redis).setString(eq("tripstar:ticket:v2:北京:2026-12:故宫博物院"), anyString(),
+            org.mockito.ArgumentMatchers.argThat(d -> d != null
+                && d.compareTo(Duration.ofHours(108)) >= 0 && d.compareTo(Duration.ofHours(132)) <= 0));
+        verify(redis).setString(eq("tripstar:ticket:v2:北京:2026-12:神秘新园区"), anyString(),
+            org.mockito.ArgumentMatchers.argThat(d -> d != null
+                && d.compareTo(Duration.ofMinutes(324)) >= 0 && d.compareTo(Duration.ofMinutes(396)) <= 0));
     }
 
     @Test
@@ -155,6 +159,44 @@ class LiveTravelFactServiceTest {
         assertEquals(65, amapRef.ticketPrice());
         assertEquals("amap_cost", amapRef.priceSource());
         assertEquals("fixed", amapRef.priceType());
+    }
+
+    @Test
+    void deduplicatesConcurrentWebSearchForSameHotAttraction() throws Exception {
+        AiTextService ai = mock(AiTextService.class);
+        when(ai.isWebSearchEnabled()).thenReturn(true);
+        java.util.concurrent.atomic.AtomicInteger webCalls = new java.util.concurrent.atomic.AtomicInteger();
+        when(ai.generateWithWebSearchFast(anyString(), anyString(), anyDouble(), any())).thenAnswer(inv -> {
+            webCalls.incrementAndGet();
+            Thread.sleep(80);
+            return java.util.Optional.of("""
+                [{"name":"故宫博物院","price_type":"seasonal","ticket_price":40,"price_note":"淡季¥40",
+                  "official_channel":"故宫博物院小程序","reservation_required":true,"reservation_tip":"提前7天预约",
+                  "closed_days":"周一闭馆","open_hours":"08:30-16:30"}]
+                """);
+        });
+
+        LiveTravelFactService service = new LiveTravelFactService(ai, null, null);
+        int concurrency = 16;
+        java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(concurrency);
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+        try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            java.util.List<java.util.concurrent.Future<Map<String, LiveTravelFactService.SpotFact>>> futures = new java.util.ArrayList<>();
+            for (int i = 0; i < concurrency; i++) {
+                futures.add(pool.submit(() -> {
+                    ready.countDown();
+                    go.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                    return service.enrichAttractions("北京", List.of(poi("故宫博物院")), LocalDate.of(2026, 12, 18));
+                }));
+            }
+            ready.await(5, java.util.concurrent.TimeUnit.SECONDS);
+            go.countDown();
+            for (var f : futures) {
+                Map<String, LiveTravelFactService.SpotFact> m = f.get(5, java.util.concurrent.TimeUnit.SECONDS);
+                assertEquals(40, m.get("故宫博物院").ticketPrice());
+            }
+        }
+        assertEquals(1, webCalls.get());
     }
 
     private MapPoi poi(String name) {

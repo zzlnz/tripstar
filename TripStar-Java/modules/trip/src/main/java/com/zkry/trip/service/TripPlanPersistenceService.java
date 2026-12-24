@@ -397,29 +397,31 @@ public class TripPlanPersistenceService {
         if (!isUpdate && poiService != null && !days.isEmpty()) {
             List<DayPlan> snapshot = List.copyOf(days);
             String fallbackCity = city;
-            java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor().submit(() -> {
-                for (DayPlan d : snapshot) {
-                    if (d == null) continue;
-                    String dayCity = !isBlank(d.city()) ? d.city() : fallbackCity;
-                    if (d.attractions() != null) {
-                        for (Attraction a : d.attractions()) {
-                            if (a != null && !isBlank(a.name())) {
-                                try { poiService.recordFeedback(dayCity, a.name(), true); } catch (Exception ignored) {}
+            java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor().submit(
+                com.zkry.common.core.concurrency.TripstarContextPropagation.wrap(() -> {
+                    for (DayPlan d : snapshot) {
+                        if (d == null) continue;
+                        String dayCity = !isBlank(d.city()) ? d.city() : fallbackCity;
+                        if (d.attractions() != null) {
+                            for (Attraction a : d.attractions()) {
+                                if (a != null && !isBlank(a.name())) {
+                                    try { poiService.recordFeedback(dayCity, a.name(), true); } catch (Exception ignored) {}
+                                }
                             }
                         }
-                    }
-                    if (d.meals() != null) {
-                        for (Meal m : d.meals()) {
-                            if (m != null && !isBlank(m.name())) {
-                                try { poiService.recordFeedback(dayCity, m.name(), true); } catch (Exception ignored) {}
+                        if (d.meals() != null) {
+                            for (Meal m : d.meals()) {
+                                if (m != null && !isBlank(m.name())) {
+                                    try { poiService.recordFeedback(dayCity, m.name(), true); } catch (Exception ignored) {}
+                                }
                             }
                         }
+                        if (d.hotel() != null && !isBlank(d.hotel().name())) {
+                            try { poiService.recordFeedback(dayCity, d.hotel().name(), true); } catch (Exception ignored) {}
+                        }
                     }
-                    if (d.hotel() != null && !isBlank(d.hotel().name())) {
-                        try { poiService.recordFeedback(dayCity, d.hotel().name(), true); } catch (Exception ignored) {}
-                    }
-                }
-            });
+                })
+            );
         }
         log.info("[TripPersist] 行程已持久化 id={} planUid={} userId={} mode={} days={} cost={}",
             entity.getId(), entity.getPlanUid(), userId, entity.getSourceMode(), entity.getTotalDays(), entity.getEstimatedCost());

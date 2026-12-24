@@ -101,8 +101,38 @@ export const getPlanningJob = async (jobId: string): Promise<JobSnapshot> => {
   }
 }
 
-export const planningJobEventsUrl = (jobId: string): string =>
-  `${getRuntimeApiBaseUrl()}/api/v2/planning/jobs/${encodeURIComponent(jobId)}/events`
+export interface PlanningEventsTicket {
+  ticket: string
+  expires_in_seconds: number
+}
+
+export const issuePlanningEventsTicket = async (jobId: string): Promise<PlanningEventsTicket> => {
+  try {
+    const response = await apiClient.post<PlanningEventsTicket>(
+      `/api/v2/planning/jobs/${encodeURIComponent(jobId)}/events-ticket`
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(apiErrorMessage(error, '获取 SSE 订阅凭证失败，请重新登录'))
+  }
+}
+
+export const planningJobEventsUrl = (
+  jobId: string,
+  ticket?: string,
+  lastEventId?: number
+): string => {
+  const base = `${getRuntimeApiBaseUrl()}/api/v2/planning/jobs/${encodeURIComponent(jobId)}/events`
+  const params = new URLSearchParams()
+  if (ticket) {
+    params.set('ticket', ticket)
+  }
+  if (typeof lastEventId === 'number' && lastEventId > 0) {
+    params.set('lastEventId', String(lastEventId))
+  }
+  const query = params.toString()
+  return query ? `${base}?${query}` : base
+}
 
 export const cancelPlanningJob = async (jobId: string): Promise<void> => {
   if (!jobId) return

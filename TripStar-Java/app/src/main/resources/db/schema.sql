@@ -151,3 +151,25 @@ CREATE TABLE IF NOT EXISTS t_booking_order_item (
     deleted TINYINT NOT NULL DEFAULT 0,
     KEY idx_order_item_order (order_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS t_travel_knowledge_chunk (
+    id BIGINT NOT NULL PRIMARY KEY,
+    chunk_uid VARCHAR(64) NOT NULL,
+    city VARCHAR(64) NOT NULL,
+    topic VARCHAR(32) NOT NULL,
+    related_pois_json VARCHAR(512) NOT NULL DEFAULT '[]',
+    season VARCHAR(32) NOT NULL DEFAULT 'all',
+    content TEXT NOT NULL,
+    trust_score DECIMAL(4, 2) NOT NULL DEFAULT 0.85,
+    source_type VARCHAR(32) NOT NULL DEFAULT 'curated_seed',
+    embedding_model VARCHAR(64) DEFAULT '',
+    embedding_json LONGTEXT DEFAULT NULL,
+    content_hash VARCHAR(64) NOT NULL DEFAULT '',
+    status TINYINT NOT NULL DEFAULT 1,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted TINYINT NOT NULL DEFAULT 0,
+    UNIQUE KEY uk_tkc_uid (chunk_uid),
+    KEY idx_tkc_city_status (city, status, deleted),
+    KEY idx_tkc_topic (city, topic)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -9,6 +9,7 @@ public class PlanningJob {
 
     private final String id;
     private final String sessionId;
+    private final Long ownerUserId;
     private final TripRequirements requirements;
     private final long createdAt;
     private volatile PlanningStage stage = PlanningStage.QUEUED;
@@ -25,10 +26,67 @@ public class PlanningJob {
     private final List<PlanningTraceEntry> trace = new CopyOnWriteArrayList<>();
 
     public PlanningJob(String id, String sessionId, TripRequirements requirements) {
+        this(id, sessionId, null, requirements);
+    }
+
+    public PlanningJob(String id, String sessionId, Long ownerUserId, TripRequirements requirements) {
+        this(id, sessionId, ownerUserId, requirements, System.currentTimeMillis());
+    }
+
+    private PlanningJob(String id, String sessionId, Long ownerUserId, TripRequirements requirements, long createdAt) {
         this.id = id;
         this.sessionId = sessionId;
+        this.ownerUserId = ownerUserId;
         this.requirements = requirements;
-        this.createdAt = System.currentTimeMillis();
+        this.createdAt = createdAt;
+    }
+
+    /**
+     * 从外置持久化存储（如 Redis Hash）完整恢复任务快照对象。
+     */
+    public static PlanningJob restore(
+        String id,
+        String sessionId,
+        Long ownerUserId,
+        TripRequirements requirements,
+        long createdAt,
+        PlanningStage stage,
+        String status,
+        int progress,
+        String message,
+        TripPlan plan,
+        String planId,
+        QualityReview review,
+        String strategyUsed,
+        List<String> riskNotes,
+        String error,
+        boolean cancelled,
+        List<PlanningTraceEntry> traceEntries
+    ) {
+        PlanningJob job = new PlanningJob(id, sessionId == null ? "" : sessionId, ownerUserId, requirements, createdAt);
+        job.stage = stage == null ? PlanningStage.QUEUED : stage;
+        job.status = (status == null || status.isBlank()) ? "running" : status;
+        job.progress = Math.max(0, Math.min(100, progress));
+        job.message = message == null ? "" : message;
+        job.plan = plan;
+        job.planId = planId;
+        job.review = review;
+        job.strategyUsed = strategyUsed == null ? "" : strategyUsed;
+        job.riskNotes = riskNotes == null ? List.of() : List.copyOf(riskNotes);
+        job.error = error == null ? "" : error;
+        job.cancelled = cancelled;
+        if (traceEntries != null && !traceEntries.isEmpty()) {
+            job.trace.addAll(traceEntries);
+        }
+        return job;
+    }
+
+    public boolean isTerminal() {
+        return cancelled
+            || "completed".equalsIgnoreCase(status)
+            || "failed".equalsIgnoreCase(status)
+            || stage == PlanningStage.COMPLETED
+            || stage == PlanningStage.FAILED;
     }
 
     public String id() {
@@ -37,6 +95,17 @@ public class PlanningJob {
 
     public String sessionId() {
         return sessionId;
+    }
+
+    public Long ownerUserId() {
+        return ownerUserId;
+    }
+
+    public boolean isOwnedBy(Long userId) {
+        if (ownerUserId == null) {
+            return userId == null;
+        }
+        return ownerUserId.equals(userId);
     }
 
     public TripRequirements requirements() {

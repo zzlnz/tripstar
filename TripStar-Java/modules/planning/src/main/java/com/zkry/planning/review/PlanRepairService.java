@@ -50,28 +50,76 @@ public class PlanRepairService {
         this.promptResourceService = promptResourceService;
     }
 
+    /**
+     * 轻量局部修复（仅影响 1 天且缺陷数 <= 2 且无复杂全局缺陷）优先走 Flash，多天复杂重构保留主模型。
+     */
+    public boolean shouldUseFastModel(List<PlanDefect> defects) {
+        if (defects == null || defects.isEmpty() || defects.size() > 2) {
+            return false;
+        }
+        Set<Integer> affectedDays = new HashSet<>();
+        for (PlanDefect d : defects) {
+            if (d == null) {
+                continue;
+            }
+            if (d.dayIndex() < 0) {
+                return false;
+            }
+            affectedDays.add(d.dayIndex());
+        }
+        return affectedDays.size() == 1;
+    }
+
     public PlannedRoute repair(PlanningContext context, PlannedRoute route, List<PlanDefect> defects) {
         if (defects == null || defects.isEmpty()) {
             return route;
         }
         long startedAt = System.currentTimeMillis();
+        // 定向裁剪候选池：只传问题天所属城市，且过滤掉正常天已占用的景点，大幅压降修复轮输入 Token。
+        Set<Integer> affectedDayIndices = new HashSet<>();
+        for (PlanDefect d : defects) {
+            if (d != null && d.dayIndex() >= 0 && d.dayIndex() < context.dayCities().size()) {
+                affectedDayIndices.add(d.dayIndex());
+            }
+        }
+        Set<String> targetCities = new java.util.LinkedHashSet<>();
+        Set<String> occupiedInOtherDays = new HashSet<>();
+        Set<String> priorityIds = new java.util.LinkedHashSet<>();
+        for (PlannedDay day : route.safeDays()) {
+            boolean affected = affectedDayIndices.isEmpty() || affectedDayIndices.contains(day.dayIndex());
+            String city = day.dayIndex() >= 0 && day.dayIndex() < context.dayCities().size()
+                ? context.dayCities().get(day.dayIndex()) : "";
+            if (affected) {
+                if (!city.isBlank()) {
+                    targetCities.add(city);
+                }
+                day.safeStops().forEach(s -> priorityIds.add(s.poiId()));
+            } else {
+                day.safeStops().forEach(s -> occupiedInOtherDays.add(s.poiId()));
+            }
+        }
+        String croppedCatalog = context.catalog().renderRepairPromptLines(
+            targetCities, occupiedInOtherDays, priorityIds);
+
         Map<String, String> variables = new LinkedHashMap<>();
         variables.put("requirements", RequirementsFormatter.format(context.requirements()));
         variables.put("route", RouteSummaryFormatter.format(context, route));
         variables.put("defects", formatDefects(defects));
-        variables.put("catalog", context.catalog().renderPromptLines());
-        variables.put("format", structuredOutputService.format(RouteDraftAnswer.class));
+        variables.put("catalog", croppedCatalog);
+        String systemPrompt = AiStructuredOutputService.composeStableSystemPrompt(
+            promptResourceService.load(TripstarPrompt.PLAN_V2_REPAIR_SYSTEM),
+            structuredOutputService.format(RouteDraftAnswer.class));
+        String userPrompt = promptResourceService.render(TripstarPrompt.PLAN_V2_REPAIR_USER, variables);
+        boolean useFast = shouldUseFastModel(defects) && structuredOutputService.isSmartRoutingEnabled();
         Optional<RouteDraftAnswer> answer;
         try {
-            answer = structuredOutputService.callDirectForObject(
-                TripstarAgent.TRIP_ROUTE_REPAIR,
-                RouteDraftAnswer.class,
-                promptResourceService.load(TripstarPrompt.PLAN_V2_REPAIR_SYSTEM),
-                promptResourceService.render(TripstarPrompt.PLAN_V2_REPAIR_USER, variables),
-                "plan-v2-repair",
-                0.3,
-                Duration.ofSeconds(60)
-            );
+            answer = useFast
+                ? structuredOutputService.callDirectForObjectFast(
+                    TripstarAgent.TRIP_ROUTE_REPAIR, RouteDraftAnswer.class,
+                    systemPrompt, userPrompt, "plan-v2-repair", 0.3, Duration.ofSeconds(45))
+                : structuredOutputService.callDirectForObject(
+                    TripstarAgent.TRIP_ROUTE_REPAIR, RouteDraftAnswer.class,
+                    systemPrompt, userPrompt, "plan-v2-repair", 0.3, Duration.ofSeconds(60));
         } catch (Exception ex) {
             log.warn("[PlanV2][Repair] 调用失败 reason={}", ex.getMessage());
             return route;
@@ -81,8 +129,8 @@ public class PlanRepairService {
             return route;
         }
         PlannedRoute repaired = merge(context, route, answer.get(), defects);
-        log.info("[PlanV2][Repair] 修复完成 changedDays={} elapsedMs={}",
-            answer.get().safeDays().size(), System.currentTimeMillis() - startedAt);
+        log.info("[PlanV2][Repair] 修复完成 changedDays={} fast={} elapsedMs={}",
+            answer.get().safeDays().size(), useFast, System.currentTimeMillis() - startedAt);
         return repaired;
     }
 

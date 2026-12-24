@@ -9,10 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 /**
  * Redis 常用操作封装。
@@ -30,6 +34,34 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  * <p>4. key 建议使用业务前缀，例如 {@code user:token:用户ID}、{@code credit:sign-in:用户ID}。
  */
 public class RedisUtils {
+
+    /**
+     * 分布式锁安全释放 Lua 脚本：仅当 key 对应 value 与当前持有者令牌一致时才删除，避免误删他人的锁。
+     */
+    private static final DefaultRedisScript<Long> RELEASE_LOCK_SCRIPT;
+
+    /**
+     * 原子读取并删除字符串 key 的 Lua 脚本（兼容不支持 GETDEL 命令的旧版 Redis，用于一次性 ticket 消费）。
+     */
+    private static final DefaultRedisScript<String> GET_AND_DELETE_SCRIPT;
+
+    static {
+        RELEASE_LOCK_SCRIPT = new DefaultRedisScript<>();
+        RELEASE_LOCK_SCRIPT.setScriptText(
+            "if redis.call('get', KEYS[1]) == ARGV[1] then "
+                + "return redis.call('del', KEYS[1]) "
+                + "else return 0 end"
+        );
+        RELEASE_LOCK_SCRIPT.setResultType(Long.class);
+
+        GET_AND_DELETE_SCRIPT = new DefaultRedisScript<>();
+        GET_AND_DELETE_SCRIPT.setScriptText(
+            "local val = redis.call('get', KEYS[1]); "
+                + "if val then redis.call('del', KEYS[1]) end; "
+                + "return val"
+        );
+        GET_AND_DELETE_SCRIPT.setResultType(String.class);
+    }
 
     /**
      * 对象缓存模板。
@@ -358,6 +390,104 @@ public class RedisUtils {
     public long decrement(String key, long delta) {
         Long value = stringRedisTemplate.opsForValue().decrement(key, delta);
         return value == null ? 0 : value;
+    }
+
+    /**
+     * 尝试获取轻量级分布式锁（基于 {@link StringRedisTemplate} 的 SET NX EX）。
+     *
+     * <p>调用方应为每次加锁生成唯一 {@code lockToken}（如 UUID），释放时配合 {@link #releaseLock(String, String)}
+     * 通过 Lua 脚本原子比对后再删除，防止锁过期后误删其他线程持有的锁。
+     *
+     * @param key       锁 key
+     * @param lockToken 持有者唯一令牌（建议 UUID）
+     * @param timeout   锁自动过期时间
+     * @return true 表示加锁成功；false 表示锁已被占用
+     */
+    public boolean tryLock(String key, String lockToken, Duration timeout) {
+        Objects.requireNonNull(lockToken, "lockToken must not be null");
+        Objects.requireNonNull(timeout, "timeout must not be null");
+        Boolean result = stringRedisTemplate.opsForValue().setIfAbsent(key, lockToken, timeout);
+        return Boolean.TRUE.equals(result);
+    }
+
+    /**
+     * 安全释放分布式锁：使用 Lua 脚本原子比对 value == lockToken 后再执行 DEL。
+     *
+     * @param key       锁 key
+     * @param lockToken 加锁时写入的唯一令牌
+     * @return true 表示令牌匹配且删除成功；false 表示锁已过期或已被其他持有者重新获取
+     */
+    public boolean releaseLock(String key, String lockToken) {
+        if (key == null || lockToken == null) {
+            return false;
+        }
+        Long deleted = stringRedisTemplate.execute(
+            RELEASE_LOCK_SCRIPT,
+            Collections.singletonList(key),
+            lockToken
+        );
+        return Long.valueOf(1L).equals(deleted);
+    }
+
+    /**
+     * 原子读取并删除字符串 key（单次消费语义，适用于一次性短期 ticket / 验证码）。
+     *
+     * @param key Redis key
+     * @return 删除前的值；若 key 不存在或已过期则返回 null
+     */
+    public String getAndDeleteString(String key) {
+        if (key == null) {
+            return null;
+        }
+        return stringRedisTemplate.execute(GET_AND_DELETE_SCRIPT, Collections.singletonList(key));
+    }
+
+    /**
+     * 使用游标 SCAN 分批按前缀删除 key，避免 {@code KEYS *} 阻塞 Redis 主线程。
+     *
+     * @param prefix    key 前缀（不能为空）
+     * @param batchSize 每批扫描与删除的建议条数
+     * @return 实际删除的 key 数量
+     */
+    public long deleteByPrefixScan(String prefix, int batchSize) {
+        if (prefix == null || prefix.isBlank()) {
+            return 0;
+        }
+        int safeBatch = Math.max(50, Math.min(batchSize, 1000));
+        ScanOptions options = ScanOptions.scanOptions()
+            .match(prefix + "*")
+            .count(safeBatch)
+            .build();
+        long deleted = 0;
+        List<String> buffer = new ArrayList<>(safeBatch);
+        try (Cursor<String> cursor = stringRedisTemplate.scan(options)) {
+            while (cursor.hasNext()) {
+                buffer.add(cursor.next());
+                if (buffer.size() >= safeBatch) {
+                    deleted += delete(buffer);
+                    buffer.clear();
+                }
+            }
+        }
+        if (!buffer.isEmpty()) {
+            deleted += delete(buffer);
+        }
+        return deleted;
+    }
+
+    /**
+     * 为缓存 TTL 添加对称随机抖动（例如 ratio=0.1 表示在 [0.9x, 1.1x] 间随机），防止大量热点 key 同一瞬间过期引发雪崩。
+     */
+    public static Duration jitter(Duration base, double ratio) {
+        Objects.requireNonNull(base, "base must not be null");
+        long baseMs = base.toMillis();
+        if (baseMs <= 0 || ratio <= 0) {
+            return base;
+        }
+        double clamped = Math.min(ratio, 0.5);
+        long spread = Math.max(1L, Math.round(baseMs * clamped));
+        long delta = ThreadLocalRandom.current().nextLong(-spread, spread + 1);
+        return Duration.ofMillis(Math.max(1000L, baseMs + delta));
     }
 
     /**

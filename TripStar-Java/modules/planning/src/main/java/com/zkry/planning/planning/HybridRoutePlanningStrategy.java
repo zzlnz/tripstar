@@ -15,6 +15,9 @@ import com.zkry.planning.domain.SkeletonChoiceAnswer;
 import com.zkry.planning.domain.SkeletonDayChoice;
 import com.zkry.planning.support.RequirementsFormatter;
 import com.zkry.planning.support.SeasonalPoiFilter;
+import com.zkry.trip.knowledge.TravelKnowledgeHit;
+import com.zkry.trip.knowledge.TravelKnowledgeQuery;
+import com.zkry.trip.knowledge.TravelKnowledgeRetriever;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -45,6 +48,13 @@ public class HybridRoutePlanningStrategy implements PlanningStrategy {
     private final RouteQualityScorer scorer;
     private final AiStructuredOutputService structuredOutputService;
     private final PromptResourceService promptResourceService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private TravelKnowledgeRetriever travelKnowledgeRetriever;
+
+    public void setTravelKnowledgeRetriever(TravelKnowledgeRetriever travelKnowledgeRetriever) {
+        this.travelKnowledgeRetriever = travelKnowledgeRetriever;
+    }
 
     public HybridRoutePlanningStrategy(
         RouteSkeletonBuilder skeletonBuilder,
@@ -89,41 +99,155 @@ public class HybridRoutePlanningStrategy implements PlanningStrategy {
         return result;
     }
 
+    /**
+     * 简单受限选点走 Flash（qwen3.8-flash），复杂行程（多城 / >=4天 / 必去>3 / 含自定义业态约束）保留主模型（qwen4-max）。
+     */
+    boolean shouldUseFastModel(PlanningContext context) {
+        if (context == null || context.requirements() == null) {
+            return false;
+        }
+        var req = context.requirements();
+        int cityCount = (int) req.safeCities().stream()
+            .filter(c -> c != null && c.city() != null && !c.city().isBlank())
+            .map(c -> c.city().trim())
+            .distinct()
+            .count();
+        boolean hasCustomActivities = !req.safeConstraints().safeCustomActivities().isEmpty();
+        return cityCount <= 1
+            && req.totalDays() <= 3
+            && req.safeMustSee().size() <= 3
+            && !hasCustomActivities;
+    }
+
     private Optional<SkeletonChoiceAnswer> callAiSelection(PlanningContext context, RouteSkeleton skeleton) {
         Map<String, String> variables = new LinkedHashMap<>();
         variables.put("requirements", RequirementsFormatter.format(context.requirements()));
         variables.put("skeleton", renderSkeleton(context, skeleton));
-        variables.put("format", structuredOutputService.format(SkeletonChoiceAnswer.class));
+        String baseSystem = promptResourceService.load(TripstarPrompt.PLAN_V2_SKELETON_SYSTEM);
+        String systemPrompt = AiStructuredOutputService.composeStableSystemPrompt(
+            baseSystem, structuredOutputService.format(SkeletonChoiceAnswer.class));
+        String userPrompt = promptResourceService.render(TripstarPrompt.PLAN_V2_SKELETON_USER, variables);
+        String localTipsBlock = buildLocalTipsBlock(context, skeleton);
+        if (!localTipsBlock.isBlank()) {
+            userPrompt = userPrompt + "\n\n本地玩法与避坑参考（仅用于排布时段、组合顺序与避坑，严禁编造短名单之外的景点 ID 或价格）：\n"
+                + localTipsBlock;
+        }
+        boolean useFast = shouldUseFastModel(context) && structuredOutputService.isSmartRoutingEnabled();
         try {
-            Optional<SkeletonChoiceAnswer> answer = structuredOutputService.callDirectForObject(
-                TripstarAgent.TRIP_ROUTE_PLANNER_V2,
-                SkeletonChoiceAnswer.class,
-                promptResourceService.load(TripstarPrompt.PLAN_V2_SKELETON_SYSTEM),
-                promptResourceService.render(TripstarPrompt.PLAN_V2_SKELETON_USER, variables),
-                "plan-v2-skeleton",
-                0.4,
-                AI_TIMEOUT
-            );
+            Optional<SkeletonChoiceAnswer> answer = useFast
+                ? structuredOutputService.callDirectForObjectFast(
+                    TripstarAgent.TRIP_ROUTE_PLANNER_V2, SkeletonChoiceAnswer.class,
+                    systemPrompt, userPrompt, "plan-v2-skeleton", 0.4, AI_TIMEOUT)
+                : structuredOutputService.callDirectForObject(
+                    TripstarAgent.TRIP_ROUTE_PLANNER_V2, SkeletonChoiceAnswer.class,
+                    systemPrompt, userPrompt, "plan-v2-skeleton", 0.4, AI_TIMEOUT);
             if (answer.isPresent()) {
                 return answer;
             }
-            // 首次可能因输出格式漂移被截断：用最小示例再试一次。
+            // 首次可能因输出格式漂移被截断：用最小示例前置到稳定 System Prompt 再试一次。
             log.warn("[PlanV2][Hybrid] 首次骨架选择解析失败，使用紧凑格式重试");
-            Map<String, String> retry = new LinkedHashMap<>(variables);
-            retry.put("format", "{\"days\":[{\"day_index\":0,\"attraction_ids\":[\"A1\",\"A2\"],"
-                + "\"theme\":\"当天主题\"}],\"strategy_note\":\"一句话\"}");
-            return structuredOutputService.callDirectForObject(
-                TripstarAgent.TRIP_ROUTE_PLANNER_V2,
-                SkeletonChoiceAnswer.class,
-                promptResourceService.load(TripstarPrompt.PLAN_V2_SKELETON_SYSTEM),
-                promptResourceService.render(TripstarPrompt.PLAN_V2_SKELETON_USER, retry),
-                "plan-v2-skeleton-retry",
-                0.2,
-                Duration.ofSeconds(40)
-            );
+            String compactFormat = "{\"days\":[{\"day_index\":0,\"attraction_ids\":[\"A1\",\"A2\"],"
+                + "\"theme\":\"当天主题\"}],\"strategy_note\":\"一句话\"}";
+            String retrySystem = AiStructuredOutputService.composeStableSystemPrompt(baseSystem, compactFormat);
+            return useFast
+                ? structuredOutputService.callDirectForObjectFast(
+                    TripstarAgent.TRIP_ROUTE_PLANNER_V2, SkeletonChoiceAnswer.class,
+                    retrySystem, userPrompt, "plan-v2-skeleton-retry", 0.2, Duration.ofSeconds(40))
+                : structuredOutputService.callDirectForObject(
+                    TripstarAgent.TRIP_ROUTE_PLANNER_V2, SkeletonChoiceAnswer.class,
+                    retrySystem, userPrompt, "plan-v2-skeleton-retry", 0.2, Duration.ofSeconds(40));
         } catch (Exception ex) {
             log.warn("[PlanV2][Hybrid] AI 选择调用失败，回退算法贪心路线 reason={}", ex.getMessage());
             return Optional.empty();
+        }
+    }
+
+    private String buildLocalTipsBlock(PlanningContext context, RouteSkeleton skeleton) {
+        if (travelKnowledgeRetriever == null || !travelKnowledgeRetriever.isEnabled()
+            || context == null || skeleton == null || skeleton.safeDays().isEmpty()) {
+            return "";
+        }
+        try {
+            List<String> cities = skeleton.safeDays().stream()
+                .map(DaySkeleton::city)
+                .filter(c -> c != null && !c.isBlank())
+                .distinct()
+                .toList();
+            if (cities.isEmpty()) {
+                return "";
+            }
+            var req = context.requirements();
+            StringBuilder queryBuilder = new StringBuilder();
+            if (req != null) {
+                if (req.companions() != null && req.companions().type() != null && !req.companions().type().isBlank()) {
+                    queryBuilder.append(req.companions().type()).append(' ');
+                }
+                if (req.preferences() != null && !req.preferences().isEmpty()) {
+                    queryBuilder.append(String.join(" ", req.preferences())).append(' ');
+                }
+                if (!req.safeNotes().isBlank()) {
+                    queryBuilder.append(req.safeNotes()).append(' ');
+                }
+                if (!req.safeMustSee().isEmpty()) {
+                    queryBuilder.append(String.join(" ", req.safeMustSee())).append(' ');
+                }
+            }
+            // 提取骨架短名单中的前 12 个真实景点名作为实体锚点
+            List<String> poiNames = new ArrayList<>();
+            for (DaySkeleton day : skeleton.safeDays()) {
+                for (String id : day.safeShortlist()) {
+                    context.catalog().attraction(id).map(MapPoi::name).ifPresent(poiNames::add);
+                    if (poiNames.size() >= 12) {
+                        break;
+                    }
+                }
+                if (poiNames.size() >= 12) {
+                    break;
+                }
+            }
+            String season = inferSeasonFromDate(req == null ? "" : req.safeStartDate());
+            List<TravelKnowledgeHit> collected = new ArrayList<>();
+            int perCityK = cities.size() == 1 ? 4 : 2;
+            for (String city : cities) {
+                List<TravelKnowledgeHit> hits = travelKnowledgeRetriever.retrieve(
+                    new TravelKnowledgeQuery(
+                        city, queryBuilder.toString(), poiNames, Set.of(), season,
+                        perCityK, 360, TravelKnowledgeQuery.DEFAULT_MIN_SCORE_THRESHOLD
+                    )
+                );
+                collected.addAll(hits);
+            }
+            if (collected.isEmpty()) {
+                return "";
+            }
+            if (collected.size() > 4) {
+                collected = collected.subList(0, 4);
+            }
+            return travelKnowledgeRetriever.formatForPrompt(collected, 360);
+        } catch (Exception ex) {
+            log.debug("[PlanV2][Hybrid][RAG] 本地玩法检索降级跳过 reason={}", ex.getMessage());
+            return "";
+        }
+    }
+
+    private static String inferSeasonFromDate(String startDate) {
+        if (startDate == null || startDate.length() < 7) {
+            return "all";
+        }
+        try {
+            int month = Integer.parseInt(startDate.substring(5, 7));
+            if (month >= 3 && month <= 5) {
+                return "spring";
+            }
+            if (month >= 6 && month <= 8) {
+                return "summer";
+            }
+            if (month >= 9 && month <= 11) {
+                return "autumn";
+            }
+            return "winter";
+        } catch (Exception ignored) {
+            return "all";
         }
     }
 
@@ -213,8 +337,8 @@ public class HybridRoutePlanningStrategy implements PlanningStrategy {
             if (!day.safeLocked().isEmpty()) {
                 sb.append("  必去锁定（必须保留）：").append(renderIds(context, day.safeLocked())).append('\n');
             }
-            sb.append("  酒店（已确定，不可修改）：").append(renderHotel(context, day.hotelId())).append('\n');
-            sb.append("  餐食（已确定，不可修改）：").append(renderMeals(context, day.safeMealPoiIds())).append('\n');
+            sb.append("  住宿/餐食（已确定）：").append(renderHotel(context, day.hotelId()))
+                .append(" | ").append(renderMeals(context, day.safeMealPoiIds())).append('\n');
             sb.append("  短名单（只能从这里选）：").append(renderIds(context, day.safeShortlist())).append('\n');
         }
         return sb.toString().trim();
@@ -231,10 +355,18 @@ public class HybridRoutePlanningStrategy implements PlanningStrategy {
                 continue;
             }
             StringBuilder sb = new StringBuilder(id).append('=').append(poi.name());
-            if (poi.rating() != null && !poi.rating().isBlank()) {
-                sb.append("(评").append(poi.rating());
-                if (poi.type() != null && !poi.type().isBlank()) {
-                    sb.append(',').append(poi.type());
+            String shortType = CandidateCatalog.compactType(poi.type());
+            boolean hasRating = poi.rating() != null && !poi.rating().isBlank();
+            if (hasRating || !shortType.isBlank()) {
+                sb.append('(');
+                if (hasRating) {
+                    sb.append('评').append(poi.rating());
+                }
+                if (!shortType.isBlank()) {
+                    if (hasRating) {
+                        sb.append(',');
+                    }
+                    sb.append(shortType);
                 }
                 sb.append(')');
             }

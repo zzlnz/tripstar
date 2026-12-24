@@ -23,12 +23,14 @@
         <satoken.version>1.45.0</satoken.version>
         <mybatis-plus.version>3.5.15</mybatis-plus.version>
         <lombok.version>1.18.42</lombok.version>
-        <spring-ai-alibaba.version>2.0.0-M1.1</spring-ai-alibaba.version>
-        <spring-ai.version>2.0.0-M1</spring-ai.version>
+        <spring-ai-alibaba.version>2.0.3.0</spring-ai-alibaba.version>
+        <spring-ai.version>2.0.3</spring-ai.version>
+        <shedlock.version>7.12.0</shedlock.version>
 
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <surefire.excludedGroups>l2-live,judge-calib</surefire.excludedGroups>
     </properties>
 
     <packaging>pom</packaging>
@@ -66,6 +68,13 @@
                 <version>${mybatis-plus.version}</version>
             </dependency>
             <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
                 <groupId>com.alibaba.cloud.ai</groupId>
                 <artifactId>spring-ai-alibaba-bom</artifactId>
                 <version>${spring-ai-alibaba.version}</version>
@@ -79,14 +88,75 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
+            <!-- ShedLock 分布式定时任务锁（7.x 适配 Spring Boot 4 / Spring Data Redis 4） -->
             <dependency>
-                <groupId>org.springframework.ai</groupId>
-                <artifactId>spring-ai-model</artifactId>
-                <version>${spring-ai.version}</version>
+                <groupId>net.javacrumbs.shedlock</groupId>
+                <artifactId>shedlock-spring</artifactId>
+                <version>${shedlock.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.javacrumbs.shedlock</groupId>
+                <artifactId>shedlock-provider-redis-spring</artifactId>
+                <version>${shedlock.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
 
     <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludedGroups>${surefire.excludedGroups}</excludedGroups>
+                </configuration>
+            </plugin>
+        </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>l2-eval</id>
+            <properties>
+                <surefire.excludedGroups>judge-calib</surefire.excludedGroups>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <groups>l2-live</groups>
+                            <excludedGroups>judge-calib</excludedGroups>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>judge-calib</id>
+            <properties>
+                <surefire.excludedGroups>l2-live</surefire.excludedGroups>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <groups>judge-calib</groups>
+                            <excludedGroups>l2-live</excludedGroups>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>all-evals</id>
+            <properties>
+                <surefire.excludedGroups>none</surefire.excludedGroups>
+            </properties>
+        </profile>
+    </profiles>
 </project>

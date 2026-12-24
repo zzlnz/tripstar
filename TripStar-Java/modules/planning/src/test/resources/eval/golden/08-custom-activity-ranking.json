@@ -1,0 +1,189 @@
+[
+  {
+    "id": "G08-001",
+    "dimension": "自定义业态与活水库精排",
+    "title": "下午茶咖啡与茶馆编译为cafe业态且分类准确",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "杭州下午想去法喜寺附近找家安静的咖啡馆喝咖啡"
+    },
+    "assertions": {
+      "expectedActivities": [
+        { "kind": "cafe", "timeSlot": "afternoon", "amapTypeContains": "050500" }
+      ]
+    }
+  },
+  {
+    "id": "G08-002",
+    "dimension": "自定义业态与活水库精排",
+    "title": "汉服旅拍与泡温泉编译为experience业态",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "西安想体验一次汉服旅拍，晚上泡温泉放松"
+    },
+    "assertions": {
+      "expectedActivities": [
+        { "kind": "experience" }
+      ]
+    }
+  },
+  {
+    "id": "G08-003",
+    "dimension": "自定义业态与活水库精排",
+    "title": "深圳KK ONE卓悦汇壹方城多商场点名独立识别为shopping",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "深圳2天，想去kkone、卓悦汇和壹方城逛街购物"
+    },
+    "assertions": {
+      "expectedActivities": [
+        { "kind": "shopping", "keywordContains": "KK ONE" },
+        { "kind": "shopping", "keywordContains": "卓悦汇" },
+        { "kind": "shopping", "keywordContains": "壹方城" }
+      ]
+    }
+  },
+  {
+    "id": "G08-004",
+    "dimension": "自定义业态与活水库精排",
+    "title": "活水库场景化精排：高热度高采纳率茶舍胜过被频繁换掉商业点",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "杭州情侣出行，想要小众、出片、微醺的地方",
+      "cityStays": [{ "city": "杭州", "days": 2 }],
+      "companionType": "情侣",
+      "companionCount": 2,
+      "preferences": ["休闲"],
+      "attractions": [
+        {
+          "city": "杭州", "name": "法喜寺后山秘境茶舍", "lng": 120.15, "lat": 30.24,
+          "type": "风景名胜;休闲", "rating": "4.6",
+          "knowledge": {
+            "subCategory": "cafe", "vibeTags": "小众,出片,安静,微醺", "audienceTags": "情侣,年轻人",
+            "bestTimeSlots": "afternoon", "highlights": "私藏露台极其出片", "avoidTips": "",
+            "popularityScore": 92.0, "feedbackAccept": 25, "feedbackReject": 1, "sourceType": "web_search", "ageDays": 0
+          }
+        },
+        {
+          "city": "杭州", "name": "商业步行街网红打卡店", "lng": 120.15, "lat": 30.24,
+          "type": "风景名胜;商业街", "rating": "4.6",
+          "knowledge": {
+            "subCategory": "scenic", "vibeTags": "商业", "audienceTags": "游客",
+            "bestTimeSlots": "any", "highlights": "", "avoidTips": "人多排队",
+            "popularityScore": 35.0, "feedbackAccept": 1, "feedbackReject": 18, "sourceType": "amap", "ageDays": 50
+          }
+        }
+      ]
+    },
+    "assertions": {
+      "expectedHigherBonusPair": ["法喜寺后山秘境茶舍", "商业步行街网红打卡店"]
+    }
+  },
+  {
+    "id": "G08-005",
+    "dimension": "自定义业态与活水库精排",
+    "title": "各业态POI分类精准识别nightlife/cafe/experience/shopping",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "rawText": "深圳多业态分类测试",
+      "cityStays": [{ "city": "深圳", "days": 1 }],
+      "attractions": [
+        { "city": "深圳", "name": "蛇口精酿威士忌清吧", "lng": 113.91, "lat": 22.48, "type": "休闲娱乐;酒吧" },
+        { "city": "深圳", "name": "Silver spoon 银勺", "lng": 114.02, "lat": 22.54, "type": "餐饮服务;咖啡厅" },
+        { "city": "深圳", "name": "云栖汤泉SPA馆", "lng": 114.05, "lat": 22.54, "type": "休闲娱乐;洗浴推拿;温泉" },
+        { "city": "深圳", "name": "KK ONE京基百纳时代", "lng": 114.027, "lat": 22.528, "type": "购物服务;购物中心" }
+      ]
+    },
+    "assertions": {
+      "expectedActivityKinds": {
+        "蛇口精酿威士忌清吧": "nightlife",
+        "Silver spoon 银勺": "cafe",
+        "云栖汤泉SPA馆": "experience",
+        "KK ONE京基百纳时代": "shopping"
+      }
+    }
+  },
+  {
+    "id": "G08-006",
+    "dimension": "自定义业态与活水库精排",
+    "title": "活水库分层TTL策略：景点60天",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "ttlCategory": "ATTRACTION",
+      "ttlSubCategory": "scenic"
+    },
+    "assertions": {
+      "expectedTtlDays": 60
+    }
+  },
+  {
+    "id": "G08-007",
+    "dimension": "自定义业态与活水库精排",
+    "title": "活水库分层TTL策略：酒店45天",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "ttlCategory": "HOTEL",
+      "ttlSubCategory": "hotel_chain"
+    },
+    "assertions": {
+      "expectedTtlDays": 45
+    }
+  },
+  {
+    "id": "G08-008",
+    "dimension": "自定义业态与活水库精排",
+    "title": "活水库分层TTL策略：餐厅酒吧咖啡21天",
+    "runnerType": "POOL_RANKING",
+    "input": {
+      "ttlCategory": "ATTRACTION",
+      "ttlSubCategory": "nightlife"
+    },
+    "assertions": {
+      "expectedTtlDays": 21
+    }
+  },
+  {
+    "id": "G08-009",
+    "dimension": "自定义业态与活水库精排",
+    "title": "ConstraintVerifier发现漏排酒吧自动补入并排到20:00晚餐后",
+    "runnerType": "CONSTRAINT_VERIFY",
+    "input": {
+      "rawText": "杭州晚上去酒吧喝酒，晚上11点回酒店睡觉",
+      "cities": ["杭州"],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜;公园", "rating": "4.9" },
+        { "city": "杭州", "name": "南山路威士忌清吧", "lng": 120.158, "lat": 30.242, "type": "休闲娱乐;酒吧;清吧", "rating": "4.7", "openTimeToday": "18:00-02:00", "openTimeWeek": "18:00-02:00", "openTimeKnown": true }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖" }
+      ]
+    },
+    "assertions": {
+      "expectRemediationsNonEmpty": true,
+      "expectAllSatisfied": true,
+      "mustContainStopIds": ["A2"],
+      "minLastStopStartMinute": 1200
+    }
+  },
+  {
+    "id": "G08-010",
+    "dimension": "自定义业态与活水库精排",
+    "title": "指定第2天去九眼桥酒吧精确编译day_index=1",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "成都3天，第2天晚上想去九眼桥酒吧听歌"
+    },
+    "assertions": {
+      "expectedActivities": [
+        { "kind": "nightlife", "timeSlot": "late_night", "dayIndex": 1 }
+      ]
+    }
+  }
+]

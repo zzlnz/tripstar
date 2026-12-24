@@ -1,0 +1,395 @@
+[
+  {
+    "id": "G07-001",
+    "dimension": "预算与酒店锚点",
+    "title": "紧预算600元选豪华五星酒店精确检出超预算",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "北京穷游1日",
+      "cities": ["北京"],
+      "startDate": "2026-12-20",
+      "budget": 600,
+      "accommodation": "豪华型",
+      "runSchedule": true,
+      "attractions": [
+        { "city": "北京", "name": "故宫博物院", "lng": 116.397026, "lat": 39.918058, "type": "风景名胜", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "北京王府井希尔顿酒店", "lng": 116.41432, "lat": 39.91589, "type": "住宿服务;五星级", "rating": "4.9", "cost": 980.0 }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8", "cost": 130.0 },
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5", "cost": 45.0 }
+      ],
+      "spotFacts": [
+        { "city": "北京", "name": "故宫博物院", "ticketPrice": 40, "priceType": "seasonal", "closedDays": "周一闭馆", "openHours": "08:30-16:30", "reservationRequired": true }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "故宫" }
+      ]
+    },
+    "assertions": {
+      "expectedBudgetOver": true
+    }
+  },
+  {
+    "id": "G07-002",
+    "dimension": "预算与酒店锚点",
+    "title": "无实价景区坚持unknown与null票价不捏造50元假价",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "杭州雷峰塔1日游",
+      "cities": ["杭州"],
+      "startDate": "2026-12-20",
+      "budget": 2000,
+      "runSchedule": true,
+      "attractions": [
+        { "city": "杭州", "name": "杭州雷峰塔景区", "lng": 120.148, "lat": 30.231, "type": "风景名胜;塔", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "知味观(仁和路店)", "lng": 120.162, "lat": 30.255, "type": "餐饮服务", "rating": "4.7" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "南屏晚钟" }
+      ]
+    },
+    "assertions": {
+      "expectUnknownTicketNull": true,
+      "expectedMinUnverifiedTickets": 1
+    }
+  },
+  {
+    "id": "G07-003",
+    "dimension": "预算与酒店锚点",
+    "title": "酒店旁早餐全链路保留且排除酒吧烧烤不被TimelineJudge清空",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "杭州西湖美食1日",
+      "cities": ["杭州"],
+      "startDate": "2026-12-20",
+      "budget": 2500,
+      "runPostProcessor": true,
+      "runSchedule": true,
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜;公园广场", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.1630, "lat": 30.2560, "type": "住宿服务;宾馆酒店", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "湖滨深夜烧烤清吧", "lng": 120.1631, "lat": 30.2561, "type": "餐饮服务;烧烤;酒吧", "rating": "4.9" },
+        { "city": "杭州", "name": "知味观·湖滨早点豆浆铺", "lng": 120.1642, "lat": 30.2564, "type": "餐饮服务;中餐厅;早餐", "rating": "4.7" },
+        { "city": "杭州", "name": "茶人村·龙井菜馆", "lng": 120.1490, "lat": 30.2440, "type": "餐饮服务;江浙菜", "rating": "4.8" },
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.1520, "lat": 30.2460, "type": "餐饮服务;江浙菜", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R3", "R4"], "hotelId": "H1", "theme": "西湖休闲" }
+      ]
+    },
+    "assertions": {
+      "expectBreakfastPreserved": true,
+      "expectedBreakfastNameContains": "早点豆浆铺",
+      "forbiddenBreakfastKeywords": ["烧烤", "清吧", "酒吧"]
+    }
+  },
+  {
+    "id": "G07-004",
+    "dimension": "预算与酒店锚点",
+    "title": "经济型预算1200元优先选择汉庭等经济连锁并控制在预算内",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "北京经济游",
+      "cities": ["北京"],
+      "startDate": "2026-12-20",
+      "budget": 1200,
+      "accommodation": "经济型",
+      "runPostProcessor": true,
+      "runSchedule": true,
+      "attractions": [
+        { "city": "北京", "name": "天坛公园", "lng": 116.410886, "lat": 39.881949, "type": "风景名胜;公园", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "北京王府井希尔顿酒店", "lng": 116.41432, "lat": 39.91589, "type": "住宿服务;五星级", "rating": "4.9", "cost": 980.0 },
+        { "city": "北京", "name": "汉庭酒店(北京前门大街店)", "lng": 116.39912, "lat": 39.89865, "type": "住宿服务;经济型", "rating": "4.6", "cost": 260.0 }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5", "cost": 45.0 },
+        { "city": "北京", "name": "锦芳小吃(磁器口店)", "lng": 116.416, "lat": 39.893, "type": "餐饮服务", "rating": "4.6", "cost": 40.0 }
+      ],
+      "spotFacts": [
+        { "city": "北京", "name": "天坛公园", "ticketPrice": 34, "priceType": "fixed", "closedDays": "", "openHours": "06:30-21:00", "reservationRequired": false }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "天坛" }
+      ]
+    },
+    "assertions": {
+      "expectedHotelNameContains": "汉庭",
+      "expectedBudgetOver": false
+    }
+  },
+  {
+    "id": "G07-005",
+    "dimension": "预算与酒店锚点",
+    "title": "成都太古里亚朵重心距离酒店锚定胜过偏远酒店",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "成都2天",
+      "cities": ["成都"],
+      "startDate": "2026-12-20",
+      "budget": 2500,
+      "accommodation": "中端舒适",
+      "runPostProcessor": true,
+      "runSchedule": true,
+      "attractions": [
+        { "city": "成都", "name": "成都博物馆", "lng": 104.06264, "lat": 30.65792, "type": "博物馆", "rating": "4.9" },
+        { "city": "成都", "name": "锦里古街", "lng": 104.04982, "lat": 30.64586, "type": "风景名胜;古街", "rating": "4.7" }
+      ],
+      "hotels": [
+        { "city": "成都", "name": "成都双流机场外围客栈", "lng": 103.95, "lat": 30.57, "type": "住宿服务", "rating": "4.4", "cost": 220.0 },
+        { "city": "成都", "name": "亚朵酒店(成都春熙路太古里店)", "lng": 104.08123, "lat": 30.65431, "type": "住宿服务", "rating": "4.8", "cost": 360.0 }
+      ],
+      "restaurants": [
+        { "city": "成都", "name": "陈麻婆豆腐", "lng": 104.07, "lat": 30.66, "type": "餐饮服务;川菜", "rating": "4.7", "cost": 75.0 },
+        { "city": "成都", "name": "钟水饺(总店)", "lng": 104.068, "lat": 30.659, "type": "餐饮服务;川菜", "rating": "4.6", "cost": 45.0 }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "蜀都漫步" }
+      ]
+    },
+    "assertions": {
+      "expectedHotelNameContains": "亚朵",
+      "expectedBudgetOver": false
+    }
+  },
+  {
+    "id": "G07-006",
+    "dimension": "预算与酒店锚点",
+    "title": "端到端组装杭州酒吧带nightlife与晚间微醺和23点回酒店时间",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "晚上想去酒吧喝酒，晚上11:00再回酒店睡觉",
+      "cities": ["杭州"],
+      "startDate": "2026-12-20",
+      "budget": 2500,
+      "runPostProcessor": true,
+      "runSchedule": true,
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜;公园广场", "rating": "4.9" },
+        { "city": "杭州", "name": "南山路威士忌清吧", "lng": 120.158, "lat": 30.242, "type": "休闲娱乐;酒吧;清吧", "rating": "4.7", "openTimeToday": "18:00-02:00", "openTimeWeek": "18:00-02:00", "openTimeKnown": true }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务;江浙菜", "rating": "4.6" },
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务;江浙菜", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖微醺" }
+      ]
+    },
+    "assertions": {
+      "minHotelReturnMinute": 1350,
+      "maxHotelReturnMinute": 1410,
+      "expectedLastAttractionKind": "nightlife",
+      "expectedLastAttractionSlotLabel": "晚间微醺"
+    }
+  },
+  {
+    "id": "G07-007",
+    "dimension": "预算与酒店锚点",
+    "title": "北京豪华型出行选华尔道夫奢华连锁且预算充裕4000元不超支",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "北京高品质1日游",
+      "cities": ["北京"],
+      "startDate": "2026-12-20",
+      "budget": 4000,
+      "accommodation": "豪华型",
+      "runPostProcessor": true,
+      "runSchedule": true,
+      "attractions": [
+        { "city": "北京", "name": "故宫博物院", "lng": 116.397026, "lat": 39.918058, "type": "风景名胜", "rating": "4.9" }
+      ],
+      "hotels": [
+        { "city": "北京", "name": "汉庭酒店(北京前门大街店)", "lng": 116.39912, "lat": 39.89865, "type": "住宿服务;经济型", "rating": "4.6", "cost": 260.0 },
+        { "city": "北京", "name": "北京华尔道夫酒店", "lng": 116.4135, "lat": 39.9152, "type": "住宿服务;五星级", "rating": "4.9", "cost": 1280.0 }
+      ],
+      "restaurants": [
+        { "city": "北京", "name": "四季民福烤鸭店(故宫店)", "lng": 116.40415, "lat": 39.91542, "type": "餐饮服务", "rating": "4.8", "cost": 130.0 },
+        { "city": "北京", "name": "护国寺小吃(总店)", "lng": 116.37364, "lat": 39.93259, "type": "餐饮服务", "rating": "4.5", "cost": 45.0 }
+      ],
+      "spotFacts": [
+        { "city": "北京", "name": "故宫博物院", "ticketPrice": 40, "priceType": "seasonal", "closedDays": "周一闭馆", "openHours": "08:30-16:30", "reservationRequired": true }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "皇家文化" }
+      ]
+    },
+    "assertions": {
+      "expectedHotelNameContains": "华尔道夫",
+      "expectedBudgetOver": false,
+      "minObjectiveScore": 78
+    }
+  },
+  {
+    "id": "G07-008",
+    "dimension": "预算与酒店锚点",
+    "title": "跨城转场10:30后抵城不重复强行安排目的地早餐",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "杭州苏州2日游",
+      "cityStays": [{ "city": "杭州", "days": 1 }, { "city": "苏州", "days": 1 }],
+      "startDate": "2026-12-20",
+      "budget": 3000,
+      "runPostProcessor": true,
+      "runSchedule": true,
+      "intercityTransports": [
+        { "fromCity": "杭州", "toCity": "苏州", "mode": "高铁", "durationMinutes": 90, "estimatedCost": 118, "summary": "杭州东→苏州 ¥118" }
+      ],
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" },
+        { "city": "苏州", "name": "平江路历史街区", "lng": 120.633, "lat": 31.316, "type": "风景名胜;历史街区", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "亚朵酒店(杭州西湖湖滨店)", "lng": 120.16421, "lat": 30.25542, "type": "住宿服务", "rating": "4.8" },
+        { "city": "苏州", "name": "全季酒店(苏州观前街店)", "lng": 120.624, "lat": 31.313, "type": "住宿服务", "rating": "4.8" }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "杭州", "name": "知味观·湖滨早点豆浆铺", "lng": 120.1642, "lat": 30.2564, "type": "餐饮服务;早餐", "rating": "4.7" },
+        { "city": "杭州", "name": "楼外楼(孤山路店)", "lng": 120.14568, "lat": 30.25219, "type": "餐饮服务", "rating": "4.6" },
+        { "city": "苏州", "name": "松鹤楼菜馆(观前店)", "lng": 120.623, "lat": 31.314, "type": "餐饮服务", "rating": "4.7" },
+        { "city": "苏州", "name": "得月楼(太监弄店)", "lng": 120.621, "lat": 31.312, "type": "餐饮服务", "rating": "4.6" }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }], "mealIds": ["R1", "R3"], "hotelId": "H1", "theme": "西湖" },
+        { "dayIndex": 1, "stops": [{ "poiId": "A2" }], "mealIds": ["R4", "R5"], "hotelId": "H2", "theme": "平江路" }
+      ]
+    },
+    "assertions": {
+      "expectBreakfastPreserved": true,
+      "expectedMinIntercityCost": 118
+    }
+  },
+  {
+    "id": "G07-009",
+    "dimension": "预算与酒店锚点",
+    "title": "明确免费公共街区清河坊与西湖计入0元门票不计待核验",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "杭州西湖清河坊免费游",
+      "cities": ["杭州"],
+      "startDate": "2026-12-20",
+      "budget": 2000,
+      "runSchedule": true,
+      "attractions": [
+        { "city": "杭州", "name": "西湖风景名胜区", "lng": 120.148732, "lat": 30.242945, "type": "风景名胜", "rating": "4.9" },
+        { "city": "杭州", "name": "清河坊历史文化特色街区", "lng": 120.170, "lat": 30.241, "type": "风景名胜;历史街区", "rating": "4.7" }
+      ],
+      "hotels": [
+        { "city": "杭州", "name": "如家精选酒店(杭州武林广场店)", "lng": 120.16318, "lat": 30.27091, "type": "住宿服务;经济型", "rating": "4.6", "cost": 270.0 }
+      ],
+      "restaurants": [
+        { "city": "杭州", "name": "外婆家(湖滨店)", "lng": 120.161, "lat": 30.254, "type": "餐饮服务", "rating": "4.6", "cost": 65.0 },
+        { "city": "杭州", "name": "知味观(仁和路店)", "lng": 120.162, "lat": 30.255, "type": "餐饮服务", "rating": "4.7", "cost": 55.0 }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "西湖古街" }
+      ]
+    },
+    "assertions": {
+      "expectedBudgetOver": false,
+      "expectedMinUnverifiedTickets": 0,
+      "minObjectiveScore": 78
+    }
+  },
+  {
+    "id": "G07-010",
+    "dimension": "预算与酒店锚点",
+    "title": "西安城墙附近住宿偏好提取",
+    "runnerType": "COMPILER",
+    "input": {
+      "rawText": "西安2天，酒店安排在钟楼附近，交通方便"
+    },
+    "assertions": {
+      "expectedLocationPrefContains": "钟楼附近"
+    }
+  },
+  {
+    "id": "G07-011",
+    "dimension": "预算与酒店锚点",
+    "title": "深圳福田全季酒店靠近市民中心与卓悦汇距离最优",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "深圳福田1日游",
+      "cities": ["深圳"],
+      "startDate": "2026-12-20",
+      "budget": 2000,
+      "accommodation": "舒适型酒店",
+      "runPostProcessor": true,
+      "runSchedule": true,
+      "attractions": [
+        { "city": "深圳", "name": "深圳博物馆(历史民俗馆)", "lng": 114.060, "lat": 22.543, "type": "博物馆", "rating": "4.8" },
+        { "city": "深圳", "name": "卓悦汇购物中心", "lng": 114.060, "lat": 22.565, "type": "购物服务;购物中心", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "深圳", "name": "大梅沙偏远民宿", "lng": 114.305, "lat": 22.597, "type": "住宿服务", "rating": "4.5", "cost": 300.0 },
+        { "city": "深圳", "name": "全季酒店(深圳福田市民中心店)", "lng": 114.058, "lat": 22.545, "type": "住宿服务", "rating": "4.8", "cost": 420.0 }
+      ],
+      "restaurants": [
+        { "city": "深圳", "name": "润园四季椰子鸡", "lng": 114.055, "lat": 22.542, "type": "餐饮服务;粤菜", "rating": "4.8", "cost": 110.0 },
+        { "city": "深圳", "name": "点都德(卓悦中心店)", "lng": 114.062, "lat": 22.536, "type": "餐饮服务;粤菜", "rating": "4.7", "cost": 85.0 }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A2" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "福田潮流文化" }
+      ]
+    },
+    "assertions": {
+      "expectedHotelNameContains": "全季",
+      "expectedBudgetOver": false
+    }
+  },
+  {
+    "id": "G07-012",
+    "dimension": "预算与酒店锚点",
+    "title": "苏州2天优质顺路行程客观评分达到80分以上",
+    "runnerType": "BUDGET_AND_ASSEMBLE",
+    "input": {
+      "rawText": "苏州2天园林慢游",
+      "cityStays": [{ "city": "苏州", "days": 2 }],
+      "startDate": "2026-12-20",
+      "budget": 3000,
+      "preferences": ["历史文化", "园林"],
+      "runSchedule": true,
+      "attractions": [
+        { "city": "苏州", "name": "拙政园", "lng": 120.629, "lat": 31.324, "type": "风景名胜;园林", "rating": "4.9" },
+        { "city": "苏州", "name": "苏州博物馆", "lng": 120.627, "lat": 31.323, "type": "科教文化服务;博物馆", "rating": "4.9" },
+        { "city": "苏州", "name": "平江路历史街区", "lng": 120.633, "lat": 31.316, "type": "风景名胜;历史街区", "rating": "4.8" },
+        { "city": "苏州", "name": "金鸡湖景区", "lng": 120.686, "lat": 31.315, "type": "风景名胜", "rating": "4.8" }
+      ],
+      "hotels": [
+        { "city": "苏州", "name": "全季酒店(苏州观前街店)", "lng": 120.624, "lat": 31.313, "type": "住宿服务", "rating": "4.8", "cost": 380.0 }
+      ],
+      "restaurants": [
+        { "city": "苏州", "name": "松鹤楼菜馆(观前店)", "lng": 120.623, "lat": 31.314, "type": "餐饮服务;苏帮菜", "rating": "4.7", "cost": 120.0 },
+        { "city": "苏州", "name": "得月楼(太监弄店)", "lng": 120.621, "lat": 31.312, "type": "餐饮服务;苏帮菜", "rating": "4.6", "cost": 110.0 },
+        { "city": "苏州", "name": "同得兴精品面馆", "lng": 120.626, "lat": 31.317, "type": "餐饮服务;面馆", "rating": "4.7", "cost": 45.0 },
+        { "city": "苏州", "name": "裕兴记面馆", "lng": 120.625, "lat": 31.315, "type": "餐饮服务;面馆", "rating": "4.6", "cost": 40.0 }
+      ],
+      "routeDays": [
+        { "dayIndex": 0, "stops": [{ "poiId": "A1" }, { "poiId": "A3" }], "mealIds": ["R1", "R2"], "hotelId": "H1", "theme": "园林老街" },
+        { "dayIndex": 1, "stops": [{ "poiId": "A2" }, { "poiId": "A4" }], "mealIds": ["R3", "R4"], "hotelId": "H1", "theme": "古城与金鸡湖" }
+      ]
+    },
+    "assertions": {
+      "expectedBudgetOver": false,
+      "minObjectiveScore": 80
+    }
+  }
+]

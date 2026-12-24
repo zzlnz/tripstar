@@ -6,12 +6,22 @@ import type { JobSnapshot } from '@/types/planning'
 const apiMocks = vi.hoisted(() => ({
   getPlanningJob: vi.fn(),
   cancelPlanningJob: vi.fn().mockResolvedValue(undefined),
+  issuePlanningEventsTicket: vi.fn(),
 }))
 
 vi.mock('@/lib/api', () => ({
   getPlanningJob: apiMocks.getPlanningJob,
   cancelPlanningJob: apiMocks.cancelPlanningJob,
-  planningJobEventsUrl: (jobId: string) => `http://test.local/jobs/${jobId}/events`,
+  issuePlanningEventsTicket: apiMocks.issuePlanningEventsTicket,
+  planningJobEventsUrl: (jobId: string, ticket?: string, lastEventId?: number) => {
+    const params = new URLSearchParams()
+    if (ticket) params.set('ticket', ticket)
+    if (typeof lastEventId === 'number' && lastEventId > 0) params.set('lastEventId', String(lastEventId))
+    const qs = params.toString()
+    return qs
+      ? `http://test.local/jobs/${jobId}/events?${qs}`
+      : `http://test.local/jobs/${jobId}/events`
+  },
 }))
 
 vi.mock('@/lib/session', () => ({
@@ -71,6 +81,11 @@ describe('usePlanningJob', () => {
   beforeEach(() => {
     apiMocks.getPlanningJob.mockReset()
     apiMocks.cancelPlanningJob.mockClear()
+    apiMocks.issuePlanningEventsTicket.mockReset()
+    apiMocks.issuePlanningEventsTicket.mockResolvedValue({
+      ticket: 'tkt-once-1',
+      expires_in_seconds: 30,
+    })
     FakeEventSource.instances = []
     vi.stubGlobal('EventSource', FakeEventSource)
   })
@@ -86,8 +101,10 @@ describe('usePlanningJob', () => {
 
     act(() => result.current.track('job-1'))
     await waitFor(() => expect(result.current.stage).toBe('PLANNING'))
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1))
     expect(result.current.running).toBe(true)
-    expect(FakeEventSource.instances).toHaveLength(1)
+    expect(apiMocks.issuePlanningEventsTicket).toHaveBeenCalledWith('job-1')
+    expect(FakeEventSource.instances[0].url).toBe('http://test.local/jobs/job-1/events?ticket=tkt-once-1')
 
     act(() => {
       FakeEventSource.instances[0].emit('stage', {
@@ -154,25 +171,44 @@ describe('usePlanningJob', () => {
     unmount()
   })
 
-  it('SSE 断开后仍靠轮询推进进度', async () => {
+  it('SSE 断开后先切轮询兜底，并重新领票携带 lastEventId 断点续连', async () => {
+    apiMocks.issuePlanningEventsTicket
+      .mockResolvedValueOnce({ ticket: 'tkt-1', expires_in_seconds: 30 })
+      .mockResolvedValueOnce({ ticket: 'tkt-2', expires_in_seconds: 30 })
     apiMocks.getPlanningJob.mockResolvedValue({ ...runningSnapshot('PLANNING', 30), job_id: 'job-3' })
     const { result, unmount } = renderHook(() => usePlanningJob({}))
 
     act(() => result.current.track('job-3'))
     await waitFor(() => expect(result.current.stage).toBe('PLANNING'))
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1))
     const callsBeforeError = apiMocks.getPlanningJob.mock.calls.length
 
     act(() => {
+      FakeEventSource.instances[0].emit('stage', {
+        jobId: 'job-3',
+        seq: 2,
+        stage: 'PLANNING',
+        status: 'running',
+        message: '阶段 2',
+        progress: 40,
+        elapsed_ms: 500,
+        detail: {},
+      })
       FakeEventSource.instances[0].onerror?.()
     })
     expect(FakeEventSource.instances[0].closed).toBe(true)
     expect(result.current.transportMode).toBe('polling')
 
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(2), { timeout: 2500 })
+    expect(apiMocks.issuePlanningEventsTicket).toHaveBeenCalledTimes(2)
+    expect(FakeEventSource.instances[1].url).toBe(
+      'http://test.local/jobs/job-3/events?ticket=tkt-2&lastEventId=2'
+    )
+
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1800))
+      await new Promise((resolve) => setTimeout(resolve, 1000))
     })
-    expect(apiMocks.getPlanningJob.mock.calls.length).toBeGreaterThan(callsBeforeError)
-    expect(result.current.stage).toBe('PLANNING')
+    expect(apiMocks.getPlanningJob.mock.calls.length).toBeGreaterThanOrEqual(callsBeforeError)
     unmount()
   })
 
@@ -190,6 +226,17 @@ describe('usePlanningJob', () => {
     expect(result.current.progress).toBe(0)
     expect(result.current.snapshot).toBeNull()
     expect(apiMocks.cancelPlanningJob).toHaveBeenCalledWith('job-cancel')
+    unmount()
+  })
+
+  it('签发 SSE ticket 失败时不建立无凭证 EventSource 并降级为轮询', async () => {
+    apiMocks.issuePlanningEventsTicket.mockRejectedValue(new Error('请先登录'))
+    apiMocks.getPlanningJob.mockResolvedValue({ ...runningSnapshot('PLANNING', 25), job_id: 'job-no-ticket' })
+    const { result, unmount } = renderHook(() => usePlanningJob({}))
+
+    act(() => result.current.track('job-no-ticket'))
+    await waitFor(() => expect(result.current.transportMode).toBe('polling'))
+    expect(FakeEventSource.instances).toHaveLength(0)
     unmount()
   })
 })

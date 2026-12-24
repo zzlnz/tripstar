@@ -11,10 +11,14 @@ import com.zkry.planning.domain.PlanningJob;
 import com.zkry.planning.domain.PlanningStage;
 import com.zkry.planning.extraction.RequirementsMerger;
 import com.zkry.planning.orchestration.PlanningEventPublisher;
+import com.zkry.planning.orchestration.PlanningEventStore;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -119,5 +123,72 @@ class SsePlanningEventSinkTest {
         verify(failing).onEvent(any());
         assertThat(healthy).hasSize(1);
         assertThat(healthy.get(0).stage()).isEqualTo(PlanningStage.REVIEWING);
+    }
+
+    @Test
+    @DisplayName("跨实例 SSE 续传：实例 A 写外置事件流，实例 B 断点补发、增量尾随并感知终态闭合")
+    void streamsAndClosesAcrossInstancesViaExternalEventStore() {
+        InMemorySharedEventStore sharedStore = new InMemorySharedEventStore();
+        PlanningEventPublisher instanceAPublisher = new PlanningEventPublisher(sharedStore);
+        PlanningEventPublisher instanceBPublisher = new PlanningEventPublisher(sharedStore);
+        SsePlanningEventSink instanceBSink = new SsePlanningEventSink(instanceBPublisher, false);
+
+        PlanningJob runningJobOnA = new PlanningJob("job-cross-1", "", merger.empty());
+        instanceAPublisher.publish(runningJobOnA, PlanningStage.QUEUED, "running", "实例A入队", 5, Map.of());
+        instanceAPublisher.publish(runningJobOnA, PlanningStage.RESEARCHING, "running", "实例A研究中", 25, Map.of());
+
+        // 客户端携带 Last-Event-ID=1 打到实例 B（实例 B 的 L1 为空）
+        SseEmitter emitterOnB = instanceBSink.subscribe("job-cross-1", 1L, runningJobOnA);
+        assertThat(emitterOnB).isNotNull();
+        assertThat(instanceBSink.activeConnectionCount("job-cross-1")).isEqualTo(1);
+        assertThat(instanceBPublisher.eventsSince("job-cross-1", 1L))
+            .extracting(PlanningEvent::seq)
+            .containsExactly(2L);
+
+        // 实例 A 继续产出 seq=3 并结束任务
+        instanceAPublisher.publish(runningJobOnA, PlanningStage.COMPLETED, "completed", "实例A完成", 100, Map.of());
+        instanceAPublisher.finish("job-cross-1");
+
+        // 实例 B 尾随扫描外置 Stream，增量补发 seq=3 并感知 done 标记优雅关闭连接
+        instanceBSink.pollExternalStreams();
+        assertThat(instanceBSink.activeConnectionCount("job-cross-1")).isZero();
+        assertThat(instanceBSink.activeConnectionCount()).isZero();
+    }
+
+    private static final class InMemorySharedEventStore implements PlanningEventStore {
+        private final Map<String, List<PlanningEvent>> events = new ConcurrentHashMap<>();
+        private final Map<String, TerminalMarker> markers = new ConcurrentHashMap<>();
+
+        @Override
+        public boolean isEnabled() {
+            return true;
+        }
+
+        @Override
+        public void append(PlanningEvent event) {
+            events.computeIfAbsent(event.jobId(), k -> new CopyOnWriteArrayList<>()).add(event);
+        }
+
+        @Override
+        public void appendFinish(String jobId, String finalStage, String finalStatus) {
+            markers.put(jobId, new TerminalMarker(finalStage, finalStatus));
+        }
+
+        @Override
+        public Optional<List<PlanningEvent>> readSince(String jobId, long lastEventSeq) {
+            List<PlanningEvent> list = events.getOrDefault(jobId, List.of());
+            return Optional.of(list.stream().filter(e -> e.seq() > lastEventSeq).toList());
+        }
+
+        @Override
+        public Optional<PlanningEvent> lastEvent(String jobId) {
+            List<PlanningEvent> list = events.getOrDefault(jobId, List.of());
+            return list.isEmpty() ? Optional.empty() : Optional.of(list.get(list.size() - 1));
+        }
+
+        @Override
+        public Optional<TerminalMarker> readTerminalMarker(String jobId) {
+            return Optional.ofNullable(markers.get(jobId));
+        }
     }
 }

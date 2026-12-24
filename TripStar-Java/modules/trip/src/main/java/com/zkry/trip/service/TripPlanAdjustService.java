@@ -1006,22 +1006,24 @@ public class TripPlanAdjustService {
         final String rejectName = before == null ? "" : before.rejectedName();
         final String acceptCity = acceptedCity;
         final String acceptName = acceptedName;
-        java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor().submit(() -> {
-            if (!rejectName.isBlank() && !rejectName.equals(acceptName)) {
-                try {
-                    localPoiService.recordFeedback(rejectCity, rejectName, false);
-                } catch (Exception ignored) {
-                    // ignore
+        java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor().submit(
+            com.zkry.common.core.concurrency.TripstarContextPropagation.wrap(() -> {
+                if (!rejectName.isBlank() && !rejectName.equals(acceptName)) {
+                    try {
+                        localPoiService.recordFeedback(rejectCity, rejectName, false);
+                    } catch (Exception ignored) {
+                        // ignore
+                    }
                 }
-            }
-            if (!acceptName.isBlank()) {
-                try {
-                    localPoiService.recordFeedback(acceptCity, acceptName, true);
-                } catch (Exception ignored) {
-                    // ignore
+                if (!acceptName.isBlank()) {
+                    try {
+                        localPoiService.recordFeedback(acceptCity, acceptName, true);
+                    } catch (Exception ignored) {
+                        // ignore
+                    }
                 }
-            }
-        });
+            })
+        );
     }
 
     private static String inferAccommodation(List<DayPlan> days) {

@@ -1,10 +1,14 @@
 package com.zkry.trip.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import com.github.benmanes.caffeine.cache.Expiry;
 import com.zkry.ai.service.AiTextService;
+import com.zkry.common.core.concurrency.ParallelTaskRunner;
+import com.zkry.common.core.observability.TripstarMetrics;
 import com.zkry.common.json.utils.JsonUtils;
 import com.zkry.common.redis.util.RedisUtils;
 import com.zkry.map.dto.MapPoi;
-import com.zkry.poi.domain.PoiSkuEntity;
 import com.zkry.poi.dto.PoiDtos.PoiDetailVO;
 import com.zkry.poi.service.PoiService;
 import java.time.Duration;
@@ -20,9 +24,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -165,31 +170,83 @@ public class LiveTravelFactService {
         }
     }
 
-    private record CacheEntry<T>(T value, long expiresAt) {
+    private record CacheEntry<T>(T value, long ttlMs) {
+    }
+
+    private static <T> Cache<String, CacheEntry<T>> buildDynamicTtlCache(int maxSize) {
+        return Caffeine.newBuilder()
+            .maximumSize(maxSize)
+            .expireAfter(new Expiry<String, CacheEntry<T>>() {
+                @Override
+                public long expireAfterCreate(String key, CacheEntry<T> entry, long currentTime) {
+                    return TimeUnit.MILLISECONDS.toNanos(Math.max(1000L, entry.ttlMs()));
+                }
+
+                @Override
+                public long expireAfterUpdate(String key, CacheEntry<T> entry, long currentTime, long currentDuration) {
+                    return TimeUnit.MILLISECONDS.toNanos(Math.max(1000L, entry.ttlMs()));
+                }
+
+                @Override
+                public long expireAfterRead(String key, CacheEntry<T> entry, long currentTime, long currentDuration) {
+                    return currentDuration;
+                }
+            })
+            .recordStats()
+            .build();
     }
 
     private final AiTextService aiTextService;
     private final PoiService poiService;
     private final RedisUtils redisUtils;
-    private final ConcurrentHashMap<String, CacheEntry<SpotFact>> spotCache = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, CacheEntry<HotelFact>> hotelCache = new ConcurrentHashMap<>();
+    private final TripstarMetrics tripstarMetrics;
+    private final Cache<String, CacheEntry<SpotFact>> spotCache = buildDynamicTtlCache(4000);
+    private final Cache<String, CacheEntry<HotelFact>> hotelCache = buildDynamicTtlCache(2000);
+    private final ConcurrentHashMap<String, CompletableFuture<SpotFact>> inFlightSpots = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, CompletableFuture<HotelFact>> inFlightHotels = new ConcurrentHashMap<>();
 
     public LiveTravelFactService(
-        @Autowired(required = false) AiTextService aiTextService,
-        @Autowired(required = false) PoiService poiService
+        AiTextService aiTextService,
+        PoiService poiService
     ) {
-        this(aiTextService, poiService, null);
+        this(aiTextService, poiService, null, (TripstarMetrics) null);
+    }
+
+    public LiveTravelFactService(
+        AiTextService aiTextService,
+        PoiService poiService,
+        RedisUtils redisUtils
+    ) {
+        this(aiTextService, poiService, redisUtils, (TripstarMetrics) null);
     }
 
     @Autowired
     public LiveTravelFactService(
         @Autowired(required = false) AiTextService aiTextService,
         @Autowired(required = false) PoiService poiService,
-        @Autowired(required = false) RedisUtils redisUtils
+        @Autowired(required = false) RedisUtils redisUtils,
+        ObjectProvider<TripstarMetrics> tripstarMetricsProvider
+    ) {
+        this(
+            aiTextService,
+            poiService,
+            redisUtils,
+            tripstarMetricsProvider == null ? null : tripstarMetricsProvider.getIfAvailable()
+        );
+    }
+
+    public LiveTravelFactService(
+        AiTextService aiTextService,
+        PoiService poiService,
+        RedisUtils redisUtils,
+        TripstarMetrics tripstarMetrics
     ) {
         this.aiTextService = aiTextService;
         this.poiService = poiService;
         this.redisUtils = redisUtils;
+        this.tripstarMetrics = tripstarMetrics != null ? tripstarMetrics : new TripstarMetrics();
+        this.tripstarMetrics.registerCaffeineCache("live_spot_fact", this.spotCache);
+        this.tripstarMetrics.registerCaffeineCache("live_hotel_fact", this.hotelCache);
     }
 
     public boolean isWebEnrichActive() {
@@ -338,21 +395,74 @@ public class LiveTravelFactService {
         }
 
         if (!pendingByName.isEmpty() && isWebEnrichActive()) {
-            List<MapPoi> pendingList = new ArrayList<>(pendingByName.values());
-            Map<String, SpotFact> fetched = fetchSpotsInBatches(safeCity, monthKey, pendingList);
-            fetched.forEach((name, fact) -> {
-                result.put(name, fact);
-                writeSpotToCaches(safeCity, monthKey, name, fact);
-            });
-            for (String requestedName : pendingByName.keySet()) {
-                if (!fetched.containsKey(requestedName)) {
-                    SpotFact miss = new SpotFact(
-                        null, "unknown", "unknown", "", "", LocalDate.now().toString(), null, "", "", "");
-                    result.put(requestedName, miss);
-                    // 未返回或超时导致的遗漏仅短时缓存在内存 10 分钟，不污染 6 小时 Redis 缓存
-                    putCached(spotCache, spotMemoryKey(safeCity, monthKey, requestedName), miss, TRANSIENT_MISS_TTL.toMillis());
+            // 按景点粒度执行 Singleflight：已由其他线程发起联网核价的景点直接复用其结果，避免热点过期瞬间重复调用 LLM。
+            Map<String, MapPoi> ownedToFetch = new LinkedHashMap<>();
+            Map<String, CompletableFuture<SpotFact>> ownedFutures = new LinkedHashMap<>();
+            Map<String, CompletableFuture<SpotFact>> awaitingFutures = new LinkedHashMap<>();
+
+            for (Map.Entry<String, MapPoi> entry : pendingByName.entrySet()) {
+                String name = entry.getKey();
+                String memKey = spotMemoryKey(safeCity, monthKey, name);
+                CompletableFuture<SpotFact> created = new CompletableFuture<>();
+                CompletableFuture<SpotFact> existing = inFlightSpots.putIfAbsent(memKey, created);
+                if (existing != null) {
+                    awaitingFutures.put(name, existing);
+                } else {
+                    ownedToFetch.put(name, entry.getValue());
+                    ownedFutures.put(name, created);
                 }
             }
+
+            if (!ownedToFetch.isEmpty()) {
+                try {
+                    List<MapPoi> pendingList = new ArrayList<>(ownedToFetch.values());
+                    Map<String, SpotFact> fetched = fetchSpotsInBatches(safeCity, monthKey, pendingList);
+                    fetched.forEach((name, fact) -> {
+                        result.put(name, fact);
+                        writeSpotToCaches(safeCity, monthKey, name, fact);
+                        CompletableFuture<SpotFact> f = ownedFutures.get(name);
+                        if (f != null) {
+                            f.complete(fact);
+                        }
+                    });
+                    for (String requestedName : ownedToFetch.keySet()) {
+                        if (!fetched.containsKey(requestedName)) {
+                            SpotFact miss = new SpotFact(
+                                null, "unknown", "unknown", "", "", LocalDate.now().toString(), null, "", "", "");
+                            result.put(requestedName, miss);
+                            // 未返回或超时导致的遗漏仅短时缓存在内存 10 分钟，不污染 6 小时 Redis 缓存
+                            putCached(spotCache, spotMemoryKey(safeCity, monthKey, requestedName), miss, TRANSIENT_MISS_TTL.toMillis());
+                            CompletableFuture<SpotFact> f = ownedFutures.get(requestedName);
+                            if (f != null) {
+                                f.complete(miss);
+                            }
+                        }
+                    }
+                } catch (Throwable ex) {
+                    ownedFutures.values().forEach(f -> f.complete(null));
+                    log.warn("[LiveFact] 批量联网核价异常 city={} reason={}", safeCity, ex.getMessage());
+                } finally {
+                    ownedFutures.forEach((name, f) -> {
+                        if (!f.isDone()) {
+                            f.complete(null);
+                        }
+                        inFlightSpots.remove(spotMemoryKey(safeCity, monthKey, name), f);
+                    });
+                }
+            }
+
+            awaitingFutures.forEach((name, future) -> {
+                try {
+                    SpotFact shared = future.get(WEB_SEARCH_TIMEOUT.toMillis() + 2000L, TimeUnit.MILLISECONDS);
+                    if (shared != null) {
+                        result.put(name, shared);
+                    }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                } catch (Exception ex) {
+                    log.debug("[LiveFact] 等待合并核价结果超时/跳过 city={} name={} reason={}", safeCity, name, ex.getMessage());
+                }
+            });
         }
         return result;
     }
@@ -407,10 +517,56 @@ public class LiveTravelFactService {
         }
 
         if (!pendingWeb.isEmpty() && isWebEnrichActive()) {
-            Map<String, HotelFact> fetched = fetchHotelsViaWebSearch(safeCity, pendingWeb);
-            fetched.forEach((name, fact) -> {
-                result.put(name, fact);
-                putCached(hotelCache, hotelCacheKey(safeCity, name), fact, VERIFIED_TTL.toMillis());
+            List<MapPoi> ownedToFetch = new ArrayList<>();
+            Map<String, CompletableFuture<HotelFact>> ownedFutures = new LinkedHashMap<>();
+            Map<String, CompletableFuture<HotelFact>> awaitingFutures = new LinkedHashMap<>();
+            for (MapPoi hotel : pendingWeb) {
+                String name = hotel.name().trim();
+                String key = hotelCacheKey(safeCity, name);
+                CompletableFuture<HotelFact> created = new CompletableFuture<>();
+                CompletableFuture<HotelFact> existing = inFlightHotels.putIfAbsent(key, created);
+                if (existing != null) {
+                    awaitingFutures.put(name, existing);
+                } else {
+                    ownedToFetch.add(hotel);
+                    ownedFutures.put(name, created);
+                }
+            }
+            if (!ownedToFetch.isEmpty()) {
+                try {
+                    // 按 4 家酒店分批联网核价，避免超出单次 limit(4) 后其余酒店 Future 永远落空。
+                    for (int offset = 0; offset < ownedToFetch.size(); offset += 4) {
+                        List<MapPoi> batch = ownedToFetch.subList(offset, Math.min(offset + 4, ownedToFetch.size()));
+                        Map<String, HotelFact> fetched = fetchHotelsViaWebSearch(safeCity, batch);
+                        fetched.forEach((name, fact) -> {
+                            result.put(name, fact);
+                            putCached(hotelCache, hotelCacheKey(safeCity, name), fact, VERIFIED_TTL.toMillis());
+                            CompletableFuture<HotelFact> f = ownedFutures.get(name);
+                            if (f != null) {
+                                f.complete(fact);
+                            }
+                        });
+                    }
+                } finally {
+                    ownedFutures.forEach((name, f) -> {
+                        if (!f.isDone()) {
+                            f.complete(null);
+                        }
+                        inFlightHotels.remove(hotelCacheKey(safeCity, name), f);
+                    });
+                }
+            }
+            awaitingFutures.forEach((name, future) -> {
+                try {
+                    HotelFact shared = future.get(16_000L, TimeUnit.MILLISECONDS);
+                    if (shared != null) {
+                        result.put(name, shared);
+                    }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                } catch (Exception ex) {
+                    log.debug("[LiveFact] 等待合并酒店核价结果跳过 city={} hotel={} reason={}", safeCity, name, ex.getMessage());
+                }
             });
         }
         return result;
@@ -450,12 +606,22 @@ public class LiveTravelFactService {
             partitions.add(pois.subList(i, Math.min(pois.size(), i + BATCH_SIZE)));
         }
         Map<String, SpotFact> combined = new LinkedHashMap<>();
-        try (var vt = Executors.newVirtualThreadPerTaskExecutor()) {
-            List<CompletableFuture<Map<String, SpotFact>>> futures = partitions.stream()
-                .map(batch -> CompletableFuture.supplyAsync(() -> fetchSpotsViaWebSearch(city, monthKey, batch), vt))
-                .toList();
-            for (CompletableFuture<Map<String, SpotFact>> future : futures) {
-                combined.putAll(future.join());
+        try (ParallelTaskRunner runner = ParallelTaskRunner.open("live-spot-batches")) {
+            List<ParallelTaskRunner.TaskHandle<Map<String, SpotFact>>> handles = new ArrayList<>(partitions.size());
+            for (int i = 0; i < partitions.size(); i++) {
+                List<MapPoi> batch = partitions.get(i);
+                handles.add(runner.submit(
+                    "spot-batch-" + i,
+                    WEB_SEARCH_TIMEOUT,
+                    () -> fetchSpotsViaWebSearch(city, monthKey, batch),
+                    Map.of()
+                ));
+            }
+            for (var handle : handles) {
+                Map<String, SpotFact> part = handle.await();
+                if (part != null && !part.isEmpty()) {
+                    combined.putAll(part);
+                }
             }
         } catch (Exception ex) {
             log.warn("[LiveFact] 分批联网核价异常 city={} reason={}", city, ex.getMessage());
@@ -464,19 +630,23 @@ public class LiveTravelFactService {
     }
 
     private Map<String, SpotFact> fetchSpotsViaWebSearch(String city, String monthKey, List<MapPoi> pois) {
+        long startedAt = System.currentTimeMillis();
+        String outcome = "error";
         Map<String, SpotFact> parsed = new LinkedHashMap<>();
-        List<String> names = pois.stream().map(MapPoi::name).distinct().limit(BATCH_SIZE).toList();
-        List<String> queryNames = names.stream().map(LiveTravelFactService::normalizeSpotName).toList();
-        String monthCn = formatMonthCn(monthKey);
-        String userPrompt = "城市：" + city + "\n出行月份：" + monthCn + "\n需要核验的景点列表：\n- " + String.join("\n- ", queryNames);
-        Optional<String> rawOpt = aiTextService.generateWithWebSearchFast(SPOT_SYSTEM_PROMPT, userPrompt, 0.1, WEB_SEARCH_TIMEOUT);
-        if (rawOpt.isEmpty()) {
-            return parsed;
-        }
-        String today = LocalDate.now().toString();
         try {
+            List<String> names = pois.stream().map(MapPoi::name).distinct().limit(BATCH_SIZE).toList();
+            List<String> queryNames = names.stream().map(LiveTravelFactService::normalizeSpotName).toList();
+            String monthCn = formatMonthCn(monthKey);
+            String userPrompt = "城市：" + city + "\n出行月份：" + monthCn + "\n需要核验的景点列表：\n- " + String.join("\n- ", queryNames);
+            Optional<String> rawOpt = aiTextService.generateWithWebSearchFast(SPOT_SYSTEM_PROMPT, userPrompt, 0.1, WEB_SEARCH_TIMEOUT);
+            if (rawOpt.isEmpty()) {
+                outcome = "fallback";
+                return parsed;
+            }
+            String today = LocalDate.now().toString();
             JsonNode array = extractJsonArray(rawOpt.get());
             if (array == null || !array.isArray()) {
+                outcome = "fallback";
                 return parsed;
             }
             for (JsonNode item : array) {
@@ -521,25 +691,32 @@ public class LiveTravelFactService {
                     openHours
                 ));
             }
+            outcome = parsed.isEmpty() ? "fallback" : "ok";
             log.info("[LiveFact] 景点联网核价完成 city={} month={} requested={} matched={}",
                 city, monthKey, names.size(), parsed.size());
         } catch (Exception ex) {
             log.warn("[LiveFact] 景点联网核价解析失败 city={} month={} reason={}", city, monthKey, ex.getMessage());
+        } finally {
+            tripstarMetrics.recordToolCall("live_ticket", outcome, System.currentTimeMillis() - startedAt);
         }
         return parsed;
     }
 
     private Map<String, HotelFact> fetchHotelsViaWebSearch(String city, List<MapPoi> hotels) {
+        long startedAt = System.currentTimeMillis();
+        String outcome = "error";
         Map<String, HotelFact> parsed = new LinkedHashMap<>();
-        List<String> names = hotels.stream().map(MapPoi::name).distinct().limit(4).toList();
-        String userPrompt = "城市：" + city + "\n需要核验常规每晚参考房价的酒店：\n- " + String.join("\n- ", names);
-        Optional<String> rawOpt = aiTextService.generateWithWebSearchFast(HOTEL_SYSTEM_PROMPT, userPrompt, 0.1, Duration.ofSeconds(14));
-        if (rawOpt.isEmpty()) {
-            return parsed;
-        }
         try {
+            List<String> names = hotels.stream().map(MapPoi::name).distinct().limit(4).toList();
+            String userPrompt = "城市：" + city + "\n需要核验常规每晚参考房价的酒店：\n- " + String.join("\n- ", names);
+            Optional<String> rawOpt = aiTextService.generateWithWebSearchFast(HOTEL_SYSTEM_PROMPT, userPrompt, 0.1, Duration.ofSeconds(14));
+            if (rawOpt.isEmpty()) {
+                outcome = "fallback";
+                return parsed;
+            }
             JsonNode array = extractJsonArray(rawOpt.get());
             if (array == null || !array.isArray()) {
+                outcome = "fallback";
                 return parsed;
             }
             for (JsonNode item : array) {
@@ -553,9 +730,12 @@ public class LiveTravelFactService {
                     parsed.put(matchedName, new HotelFact(price, "web_live"));
                 }
             }
+            outcome = parsed.isEmpty() ? "fallback" : "ok";
             log.info("[LiveFact] 酒店联网核价完成 city={} requested={} matched={}", city, names.size(), parsed.size());
         } catch (Exception ex) {
             log.warn("[LiveFact] 酒店联网核价解析失败 city={} reason={}", city, ex.getMessage());
+        } finally {
+            tripstarMetrics.recordToolCall("live_hotel", outcome, System.currentTimeMillis() - startedAt);
         }
         return parsed;
     }
@@ -567,6 +747,7 @@ public class LiveTravelFactService {
             return mem;
         }
         if (redisUtils == null) {
+            tripstarMetrics.recordL2CacheRequest("live_ticket", "bypass");
             return null;
         }
         try {
@@ -574,12 +755,15 @@ public class LiveTravelFactService {
             if (raw != null && !raw.isBlank()) {
                 SpotFact restored = JsonUtils.parseObject(raw, SpotFact.class);
                 if (restored != null) {
+                    tripstarMetrics.recordL2CacheRequest("live_ticket", "hit");
                     long memTtl = restored.hasPrice() ? VERIFIED_TTL.toMillis() : UNKNOWN_TTL.toMillis();
                     putCached(spotCache, memKey, restored, memTtl);
                     return restored;
                 }
             }
+            tripstarMetrics.recordL2CacheRequest("live_ticket", "miss");
         } catch (Exception ex) {
+            tripstarMetrics.recordL2CacheRequest("live_ticket", "bypass");
             log.debug("[LiveFact] Redis 读取票价缓存跳过 city={} name={} reason={}", city, name, ex.getMessage());
         }
         return null;
@@ -597,7 +781,7 @@ public class LiveTravelFactService {
         try {
             String json = JsonUtils.toJsonString(fact);
             if (json != null && !json.isBlank()) {
-                redisUtils.setString(spotRedisKey(city, monthKey, name), json, ttl);
+                redisUtils.setString(spotRedisKey(city, monthKey, name), json, RedisUtils.jitter(ttl, 0.10));
             }
         } catch (Exception ex) {
             log.debug("[LiveFact] Redis 写入票价缓存跳过 city={} name={} reason={}", city, name, ex.getMessage());
@@ -727,20 +911,12 @@ public class LiveTravelFactService {
         return city + "|" + name;
     }
 
-    private <T> T getCached(ConcurrentHashMap<String, CacheEntry<T>> map, String key) {
-        CacheEntry<T> entry = map.get(key);
-        if (entry == null) return null;
-        if (System.currentTimeMillis() > entry.expiresAt) {
-            map.remove(key, entry);
-            return null;
-        }
-        return entry.value;
+    private <T> T getCached(Cache<String, CacheEntry<T>> cache, String key) {
+        CacheEntry<T> entry = cache.getIfPresent(key);
+        return entry == null ? null : entry.value();
     }
 
-    private <T> void putCached(ConcurrentHashMap<String, CacheEntry<T>> map, String key, T value, long ttlMs) {
-        if (map.size() >= 2000) {
-            map.clear();
-        }
-        map.put(key, new CacheEntry<>(value, System.currentTimeMillis() + ttlMs));
+    private <T> void putCached(Cache<String, CacheEntry<T>> cache, String key, T value, long ttlMs) {
+        cache.put(key, new CacheEntry<>(value, ttlMs));
     }
 }

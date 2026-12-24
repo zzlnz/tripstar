@@ -469,7 +469,7 @@ public class IntentCompiler {
 
     private Optional<UserConstraints> callLlmCompiler(String rawText) {
         try {
-            String system = """
+            String baseSystem = """
                 你是旅行需求意图编译器。请把用户的自然语言旅行要求精准翻译为 JSON 结构化约束。
                 规则：
                 1. 只提取用户明确表达的约束，不要臆造。
@@ -479,10 +479,10 @@ public class IntentCompiler {
                 5. 若用户提到 SPA/温泉/旅拍/汉服/手作/相声/话剧等，kind="experience"。
                 6. 仅输出符合 schema 的纯 JSON。
                 """ + "\n" + PromptSecurityGuard.DATA_ISOLATION_POLICY;
+            String system = AiStructuredOutputService.composeStableSystemPrompt(
+                baseSystem, structuredOutputService.format(UserConstraints.class));
             String user = "用户要求：\n"
-                + PromptSecurityGuard.wrapUntrustedUserInput("user_notes", rawText)
-                + "\n\n输出格式：\n"
-                + structuredOutputService.format(UserConstraints.class);
+                + PromptSecurityGuard.wrapUntrustedUserInput("user_notes", rawText);
             return structuredOutputService.callDirectForObjectFast(
                 TripstarAgent.GUIDE_EXTRACTION,
                 UserConstraints.class,

@@ -1,5 +1,6 @@
 package com.zkry.ai.service;
 
+import com.zkry.common.core.observability.TraceContextSupport;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -82,7 +83,8 @@ public class AiPromptTraceService {
         String error,
         long elapsedMs
     ) {
-        remember(agentName, threadId, tools, status, elapsedMs);
+        String traceId = TraceContextSupport.currentTraceIdOrDefault("unknown");
+        remember(agentName, threadId, tools, status, elapsedMs, "unknown".equals(traceId) ? "" : traceId);
         if (!enabled) {
             return;
         }
@@ -92,7 +94,7 @@ public class AiPromptTraceService {
             Path file = dir.resolve(fileName(agentName, threadId));
             Files.writeString(
                 file,
-                markdown(agentName, threadId, instruction, userPrompt, tools, response, status, error, elapsedMs),
+                markdown(agentName, threadId, traceId, instruction, userPrompt, tools, response, status, error, elapsedMs),
                 StandardCharsets.UTF_8
             );
             log.info("[AI-TRACE] Agent 调用明细已写入 file={}", file.toAbsolutePath());
@@ -123,6 +125,7 @@ public class AiPromptTraceService {
     private String markdown(
         String agentName,
         String threadId,
+        String traceId,
         String instruction,
         String userPrompt,
         String tools,
@@ -136,6 +139,7 @@ public class AiPromptTraceService {
         builder.append("- time: ").append(LocalDateTime.now()).append('\n');
         builder.append("- agent: ").append(nullToEmpty(agentName)).append('\n');
         builder.append("- threadId: ").append(nullToEmpty(threadId)).append('\n');
+        builder.append("- traceId: ").append(traceId == null || traceId.isBlank() ? "unknown" : traceId).append('\n');
         builder.append("- status: ").append(status).append('\n');
         builder.append("- elapsedMs: ").append(elapsedMs).append('\n');
         builder.append("- tools: ").append(nullToEmpty(tools)).append("\n\n");
@@ -164,7 +168,8 @@ public class AiPromptTraceService {
         String threadId,
         String tools,
         String status,
-        long elapsedMs
+        long elapsedMs,
+        String traceId
     ) {
         recent.addFirst(new RecentTrace(
             nullToEmpty(agentName),
@@ -172,7 +177,8 @@ public class AiPromptTraceService {
             nullToEmpty(tools),
             nullToEmpty(status),
             elapsedMs,
-            LocalDateTime.now().toString()
+            LocalDateTime.now().toString(),
+            nullToEmpty(traceId)
         ));
         while (recent.size() > MAX_RECENT) {
             recent.removeLast();
@@ -191,7 +197,18 @@ public class AiPromptTraceService {
         String tools,
         String status,
         long elapsedMs,
-        String createdAt
+        String createdAt,
+        String traceId
     ) {
+        public RecentTrace(
+            String agent,
+            String threadId,
+            String tools,
+            String status,
+            long elapsedMs,
+            String createdAt
+        ) {
+            this(agent, threadId, tools, status, elapsedMs, createdAt, "");
+        }
     }
 }

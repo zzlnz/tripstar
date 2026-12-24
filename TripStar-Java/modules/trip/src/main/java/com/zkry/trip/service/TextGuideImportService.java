@@ -3,6 +3,7 @@ package com.zkry.trip.service;
 import com.zkry.ai.agent.TripstarAgent;
 import com.zkry.ai.security.PromptSecurityGuard;
 import com.zkry.ai.service.AiStructuredOutputService;
+import com.zkry.common.core.concurrency.TripstarContextPropagation;
 import com.zkry.common.core.exception.BizException;
 import com.zkry.common.core.exception.CommonErrorCode;
 import com.zkry.map.dto.MapPoi;
@@ -71,6 +72,9 @@ public class TextGuideImportService {
     @Autowired(required = false)
     private LiveTravelFactService liveTravelFactService;
 
+    @Autowired(required = false)
+    private com.zkry.trip.knowledge.TravelKnowledgeIngestionService travelKnowledgeIngestionService;
+
     @Autowired
     public TextGuideImportService(
         @Autowired(required = false) AiStructuredOutputService aiStructuredOutputService,
@@ -121,6 +125,15 @@ public class TextGuideImportService {
 
         TripQualityReview review = evaluateImportedGuide(detectedCity, suggestedDays, deduped, resolved);
 
+        if (travelKnowledgeIngestionService != null) {
+            List<String> verifiedNames = resolved.stream()
+                .filter(ExtractedPlaceVO::verified)
+                .map(ExtractedPlaceVO::name)
+                .filter(n -> n != null && !n.isBlank())
+                .toList();
+            travelKnowledgeIngestionService.ingestGuideAsync(detectedCity, rawText, verifiedNames);
+        }
+
         return new GuideImportResponse(
             detectedCity,
             suggestedDays,
@@ -137,20 +150,21 @@ public class TextGuideImportService {
             return Optional.empty();
         }
         try {
-            String format = aiStructuredOutputService.format(ExtractionDraft.class);
-            String instruction = """
+            String baseInstruction = """
                 你是专业的中文旅游攻略地点提取专家。请从用户粘贴的旅游攻略（小红书/知乎/游记/路线清单）中提取：
                 1. city: 主要目的地城市名（不带“市”字，如“西安”“杭州”）
                 2. suggestedDays: 建议游玩天数（1-14 的整数）
                 3. summary: 一句 25 字以内的攻略核心亮点总结
                 4. places: 按游玩顺序列出的具体地点（最多 12 个），每项包含 name（真实具体的景点/餐厅/酒店/街区名称，不要包含“午餐”“休息”“地铁”“出发”等泛词）和 category（ATTRACTION / RESTAURANT / HOTEL 三选一）。
-                请严格按照以下 JSON 格式输出，不要输出额外解释：
-                """ + format + "\n" + PromptSecurityGuard.DATA_ISOLATION_POLICY;
+                """ + "\n" + PromptSecurityGuard.DATA_ISOLATION_POLICY;
+            String instruction = AiStructuredOutputService.composeStableSystemPrompt(
+                baseInstruction, aiStructuredOutputService.format(ExtractionDraft.class));
+            String croppedText = cropGuideText(rawText, 3000);
             String userPrompt = (cityHint.isBlank() ? "" : "用户指定城市提示：" + cityHint + "\n")
                 + "待解析攻略文本：\n"
-                + PromptSecurityGuard.wrapUntrustedUserInput("guide_text", rawText);
+                + PromptSecurityGuard.wrapUntrustedUserInput("guide_text", croppedText);
 
-            return aiStructuredOutputService.callDirectForObject(
+            return aiStructuredOutputService.callDirectForObjectFast(
                 TripstarAgent.GUIDE_EXTRACTION,
                 ExtractionDraft.class,
                 instruction,
@@ -163,6 +177,16 @@ public class TextGuideImportService {
             log.warn("[GuideImport] AI 提取失败，降级为规则解析: {}", ex.getMessage());
             return Optional.empty();
         }
+    }
+
+    /** 超长攻略头尾保留裁剪，避免万字游记直接撑爆模型上下文。 */
+    static String cropGuideText(String raw, int maxChars) {
+        if (raw == null || raw.length() <= maxChars) {
+            return raw == null ? "" : raw;
+        }
+        int head = (int) (maxChars * 0.72);
+        int tail = maxChars - head;
+        return raw.substring(0, head) + "\n...(中间冗余段落已裁剪)...\n" + raw.substring(raw.length() - tail);
     }
 
     /**
@@ -229,7 +253,7 @@ public class TextGuideImportService {
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Future<ExtractedPlaceVO>> futures = new ArrayList<>();
             for (CandidatePlace candidate : candidates) {
-                futures.add(executor.submit(() -> resolveSinglePlace(city, candidate)));
+                futures.add(executor.submit(TripstarContextPropagation.wrapCallable(() -> resolveSinglePlace(city, candidate))));
             }
             for (Future<ExtractedPlaceVO> future : futures) {
                 try {

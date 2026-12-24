@@ -1,5 +1,6 @@
 package com.zkry.trip.service;
 
+import com.zkry.common.core.concurrency.TripstarContextPropagation;
 import com.zkry.map.dto.MapPoi;
 import com.zkry.poi.service.PoiService;
 import java.util.ArrayList;
@@ -80,7 +81,7 @@ public class PoiKnowledgeSeeder {
         try (ExecutorService vt = Executors.newVirtualThreadPerTaskExecutor()) {
             List<CompletableFuture<Map.Entry<String, Integer>>> futures = new ArrayList<>();
             for (SeedSlice slice : STANDARD_SLICES) {
-                futures.add(CompletableFuture.supplyAsync(() -> {
+                futures.add(CompletableFuture.supplyAsync(TripstarContextPropagation.wrap(() -> {
                     boolean acquired = false;
                     try {
                         limiter.acquire();
@@ -105,7 +106,7 @@ public class PoiKnowledgeSeeder {
                             limiter.release();
                         }
                     }
-                }, vt).orTimeout(25, TimeUnit.SECONDS).exceptionally(ex -> Map.entry(slice.id(), 0)));
+                }), vt).orTimeout(25, TimeUnit.SECONDS).exceptionally(ex -> Map.entry(slice.id(), 0)));
             }
             for (CompletableFuture<Map.Entry<String, Integer>> f : futures) {
                 Map.Entry<String, Integer> entry = f.join();

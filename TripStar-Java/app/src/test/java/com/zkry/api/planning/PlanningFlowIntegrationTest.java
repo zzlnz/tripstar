@@ -82,7 +82,14 @@ class PlanningFlowIntegrationTest {
             publisher
         );
         mockMvc = MockMvcBuilders.standaloneSetup(
-            new PlanningController(new RequirementsFactory(), new RequirementsMerger(), orchestrator, mock(SsePlanningEventSink.class))
+            new PlanningController(
+                new RequirementsFactory(),
+                new RequirementsMerger(),
+                orchestrator,
+                mock(SsePlanningEventSink.class),
+                new SseTicketService(null, java.time.Duration.ofSeconds(30), java.time.Clock.systemUTC()),
+                () -> 100L
+            )
         ).build();
     }
 

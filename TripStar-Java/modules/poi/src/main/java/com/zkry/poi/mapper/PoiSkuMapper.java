@@ -23,4 +23,12 @@ public interface PoiSkuMapper extends BaseMapper<PoiSkuEntity> {
      * 取消订单 / 退款 / 超时关单时回补库存。
      */
     int restoreStock(@Param("skuId") Long skuId, @Param("quantity") int quantity);
+
+    /**
+     * 后台更新 SKU（乐观锁 version CAS，防止并发下单扣库存被覆盖）。
+     */
+    int updateSkuWithVersion(
+        @Param("sku") PoiSkuEntity sku,
+        @Param("expectedVersion") int expectedVersion
+    );
 }
