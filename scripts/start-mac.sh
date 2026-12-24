@@ -8,6 +8,16 @@ WEB_DIR="$ROOT_DIR/TripStar-Web"
 LOG_DIR="$ROOT_DIR/logs"
 mkdir -p "$LOG_DIR"
 
+# 自动加载本地 .env（已加入 .gitignore，不会提交到 Git）
+for env_file in "$ROOT_DIR/.env" "$JAVA_DIR/.env"; do
+  if [ -f "$env_file" ]; then
+    set -a
+    # shellcheck disable=SC1090
+    source "$env_file"
+    set +a
+  fi
+done
+
 if [ -d "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home" ]; then
   export JAVA_HOME="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
 elif [ -z "${JAVA_HOME:-}" ]; then
@@ -23,8 +33,8 @@ else
   echo "[OK] Redis 6379 运行中"
 fi
 
-if ! MYSQL_PWD="${DB_PASSWORD:-123456}" mysql -u "${DB_USERNAME:-root}" -e "CREATE DATABASE IF NOT EXISTS tripstar DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" >/dev/null 2>&1; then
-  echo "[ERROR] 无法连接 MySQL tripstar 库，请先确认 MySQL 8.4 已启动"
+if ! MYSQL_PWD="${DB_PASSWORD:-}" mysql -u "${DB_USERNAME:-root}" -e "CREATE DATABASE IF NOT EXISTS tripstar DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" >/dev/null 2>&1; then
+  echo "[ERROR] 无法连接 MySQL tripstar 库，请先确认 MySQL 8.4 已启动，并在根目录 .env 或环境变量中设置 DB_USERNAME / DB_PASSWORD"
   exit 1
 else
   echo "[OK] MySQL 3306 (tripstar) 连接正常"

@@ -1,32 +1,72 @@
-# macOS / OS files
+# Local archive (never push to public GitHub)
+_archive_local/
+
+# macOS / Windows / OS junk
 .DS_Store
+._*
 Thumbs.db
+Desktop.ini
 
 # IDE / Editor
 .idea/
 *.iml
+*.ipr
+*.iws
 .vscode/
+.project
+.classpath
+.settings/
 
-# Local secrets & runtime settings
-config/
+# Local secrets, environment files & runtime settings
+/config/
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!TripStar-Java/.env.example
+application-local.*
+application-secret.*
+**/application-local.*
+**/application-secret.*
 **/runtime_settings.json
+*.pem
+*.key
+id_rsa*
+*service-account*.json
+*credentials*.json
+cookies*
+*cookie*.txt
+*cookie*.json
+
+# Local databases & dumps
+*.db
+*.sqlite
+*.sqlite3
+dump.rdb
+*.dump.sql
+*.bak.sql
 
 # Logs & temporary files
 logs/
 *.log
 temp/
+tmp/
 
-# Frontend build & dependencies
+# Frontend build, dependencies & test artifacts
 TripStar-Web/node_modules/
 TripStar-Web/dist/
 TripStar-Web/.screenshots/
 TripStar-Web/test-results/
 TripStar-Web/playwright-report/
+coverage/
 
-# Backend build outputs
+# Backend build outputs & caches
 TripStar-Java/**/target/
+TripStar-Java/target/
 TripStar-Java/logs/
 TripStar-Java/temp/
+.m2/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/

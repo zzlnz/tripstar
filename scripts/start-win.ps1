@@ -1,7 +1,7 @@
 ﻿#requires -Version 5.1
 <#
   织途 TripStar - Windows 一键启动脚本（由 Mac 版 start-mac.sh 改写）
-  依赖：JDK 21、MySQL 8.4（root/123456）、Redis、Node.js 18+
+  依赖：JDK 21、MySQL 8.4（通过根目录 .env 或环境变量配置 DB_USERNAME / DB_PASSWORD）、Redis、Node.js 22+
   用法：右键“使用 PowerShell 运行”，或在项目根目录执行 .\scripts\start-win.ps1
 #>
 $ErrorActionPreference = 'Stop'
@@ -14,8 +14,22 @@ $LOG_DIR  = Join-Path $ROOT 'logs'
 if (-not (Test-Path $LOG_DIR)) { New-Item -ItemType Directory -Path $LOG_DIR | Out-Null }
 $JAR      = Join-Path $JAVA_DIR 'app\target\app-0.0.1-SNAPSHOT.jar'
 $MYSQL    = 'C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe'
+
+# 自动加载本地 .env（已加入 .gitignore，不会提交到 Git）
+foreach ($envFile in @(Join-Path $ROOT '.env'), @(Join-Path $JAVA_DIR '.env')) {
+  if (Test-Path $envFile) {
+    Get-Content $envFile | ForEach-Object {
+      $line = $_.Trim()
+      if ($line -and -not $line.StartsWith('#') -and $line.Contains('=')) {
+        $kv = $line.Split('=', 2)
+        [Environment]::SetEnvironmentVariable($kv[0].Trim(), $kv[1].Trim(), 'Process')
+      }
+    }
+  }
+}
+
 $DB_USER  = if ($env:DB_USERNAME) { $env:DB_USERNAME } else { 'root' }
-$DB_PASS  = if ($env:DB_PASSWORD) { $env:DB_PASSWORD } else { '123456' }
+$DB_PASS  = if ($env:DB_PASSWORD) { $env:DB_PASSWORD } else { '' }
 
 function Write-Step($msg) { Write-Host "=== $msg ===" -ForegroundColor Cyan }
 function Write-Ok($msg)   { Write-Host "[OK] $msg" -ForegroundColor Green }
@@ -38,7 +52,7 @@ foreach ($c in $candidates) {
     if ($ver -match '"21\.') { $jdk = $c; break }
   }
 }
-if (-not $jdk) { throw '未找到 JDK 21，请先安装（本机已放在 C:\Users\pad\java\jdk-21.0.13.1+2）' }
+if (-not $jdk) { throw '未找到 JDK 21，请先安装并配置 JAVA_HOME 环境变量' }
 $env:JAVA_HOME = $jdk
 $env:PATH = "$jdk\bin;$env:PATH"
 Write-Ok "JDK 21：$jdk"
@@ -54,7 +68,7 @@ foreach ($svc in 'MySQL84','Redis') {
 }
 $env:MYSQL_PWD = $DB_PASS
 & $MYSQL -u $DB_USER -e 'SELECT 1;' > $null 2>&1
-if ($LASTEXITCODE -ne 0) { throw "无法连接 MySQL，请确认 MySQL 8.4 已启动且 $DB_USER/$DB_PASS 可登录" }
+if ($LASTEXITCODE -ne 0) { throw "无法连接 MySQL，请确认 MySQL 8.4 已启动，并在根目录 .env 或环境变量中正确配置 DB_USERNAME / DB_PASSWORD" }
 & $MYSQL -u $DB_USER -e 'CREATE DATABASE IF NOT EXISTS tripstar DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;' 2>&1 | Out-Null
 Write-Ok "MySQL 3306（tripstar 库已就绪，表结构与种子数据由后端启动时自动初始化）"
 
