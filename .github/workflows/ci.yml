@@ -1,0 +1,77 @@
+name: TripStar CI Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  backend-test-and-eval:
+    name: Backend Unit Tests & 110 Golden Eval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run Maven test & Golden Dataset Eval (offline)
+        working-directory: TripStar-Java
+        run: mvn -B test
+
+      - name: Upload Golden & RAG Eval scorecard artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-scorecard-reports
+          if-no-files-found: warn
+          path: |
+            TripStar-Java/target/eval/eval-report.json
+            TripStar-Java/target/eval/eval-report.md
+            TripStar-Java/target/eval/rag-eval-report.json
+            TripStar-Java/target/eval/rag-eval-report.md
+
+  frontend-test-and-build:
+    name: Frontend TypeCheck, Vitest & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: TripStar-Web/package-lock.json
+
+      - name: Install dependencies, typecheck, test and build
+        working-directory: TripStar-Web
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npx vitest run
+          npm run build
