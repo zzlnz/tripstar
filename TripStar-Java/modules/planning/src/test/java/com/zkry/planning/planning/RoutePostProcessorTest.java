@@ -201,11 +201,14 @@ class RoutePostProcessorTest {
 
     @Test
     void diversifiesSameCityMealCategoriesAcrossDaysAndReanchorsFarSuburbDinnerToHotel() {
+        // 固定选未来周三起行（周三、周四均非周一闭馆日），避免日期过期被顺延后在不同时区落到周一触发整日互换
+        java.time.LocalDate futureWednesday = java.time.LocalDate.now().plusDays(1)
+            .with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.WEDNESDAY));
         TripRequirements req = merger.merge(
             merger.empty(),
             new RequirementDelta(
                 List.of(new CityStay("西安", 2)),
-                "2026-12-19", 5000, null, null, null, null, null,
+                futureWednesday.toString(), 5000, null, null, null, null, null,
                 List.of(), List.of(), List.of(), null
             )
         );
