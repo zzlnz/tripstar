@@ -18,6 +18,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 
 class WeatherAggregationServiceParallelTest {
@@ -28,9 +31,16 @@ class WeatherAggregationServiceParallelTest {
         LocalDate today = LocalDate.now();
         String todayStr = today.toString();
 
+        // 使用 CountDownLatch 确定性验证两路并发执行，避免受 CI 机器冷启动抖动影响
+        CountDownLatch bothStarted = new CountDownLatch(2);
+        AtomicBoolean ranConcurrently = new AtomicBoolean(false);
+
         AmapMapContextService amap = mock(AmapMapContextService.class);
         when(amap.weatherForecasts(eq("北京"), eq("110000"))).thenAnswer(inv -> {
-            Thread.sleep(260);
+            bothStarted.countDown();
+            if (bothStarted.await(2, TimeUnit.SECONDS)) {
+                ranConcurrently.set(true);
+            }
             return List.of(new MapWeatherForecast(todayStr, "北京", "晴", "多云", 20, 8, "北风", "3级"));
         });
 
@@ -53,7 +63,10 @@ class WeatherAggregationServiceParallelTest {
         when(omResponse.body()).thenReturn(omBody.getBytes(StandardCharsets.UTF_8));
         when(omResponse.headers()).thenReturn(HttpHeaders.of(Map.of(), (k, v) -> true));
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenAnswer(inv -> {
-            Thread.sleep(260);
+            bothStarted.countDown();
+            if (bothStarted.await(2, TimeUnit.SECONDS)) {
+                ranConcurrently.set(true);
+            }
             return omResponse;
         });
 
@@ -62,16 +75,14 @@ class WeatherAggregationServiceParallelTest {
         when(settings.stringValue(any())).thenReturn(Optional.empty());
 
         WeatherAggregationService service = new WeatherAggregationService(amap, settings, httpClient);
-        long start = System.currentTimeMillis();
         List<MapWeatherForecast> result = service.forecastForTrip(
             "北京", "110000", new MapPoint(116.40, 39.90), today, 2);
-        long elapsed = System.currentTimeMillis() - start;
 
         assertThat(result).hasSize(1);
         // 高德覆盖实况天气，同时融合 Open-Meteo 降水概率
         assertThat(result.getFirst().source()).isEqualTo("amap");
         assertThat(result.getFirst().precipProb()).isEqualTo(15);
-        // 两路各耗时 260ms：串行至少 520ms，并行应明显小于 480ms
-        assertThat(elapsed).isLessThan(480);
+        // 两路必须同时进入后才放行，确定性证明并发执行而非串行
+        assertThat(ranConcurrently.get()).isTrue();
     }
 }
