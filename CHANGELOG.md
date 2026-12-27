@@ -4,6 +4,17 @@ All notable changes to **TripStar (织途)** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-27
+
+### Added
+- **Aliyun ECS Deployment & Operations Guide** (`docs/guides/aliyun-ecs-deployment.md`): Complete production setup for Ubuntu 22.04 (2 vCPU / 2 GiB RAM + 4 GiB Swap), low-memory MySQL 8.0 & JVM tuning, Nginx reverse proxy with SSE/WebSocket support, systemd service management, and repeatable release workflow.
+
+### Improved
+- **Planning Orchestrator Documentation**: Added comprehensive pipeline Javadoc and inline comments in `PlanningOrchestrator` covering the 7-stage planning workflow, concurrency limits, fault isolation, and observability.
+
+### Fixed
+- **CI Test Determinism**: Stabilized `RoutePostProcessorTest` with a fixed future Wednesday start date (preventing cross-timezone Monday-closure swaps) and replaced timing assumptions in weather aggregation concurrency tests with `CountDownLatch`.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

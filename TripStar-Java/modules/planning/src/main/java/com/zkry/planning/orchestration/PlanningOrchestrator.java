@@ -71,63 +71,131 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * 规划编排：把「研究 → 选点 → 收口 → 校验 → 审核 → 修复 → 组装」串成可观测的状态机。
+ * 行程规划总调度大脑（核心编排器）。
  *
- * <p>每个阶段都写 trace + SSE 事件；失败不静默，统一落到 job.fail。
+ * <p>如果把一次行程生成看作一条流水线，这个类就是整条流水线的「总控中心」，负责把用户的一句旅游需求，
+ * 依次推进为一份可落地、可预订、无明显硬伤的完整行程单：
+ * <pre>
+ *   ① 需求编译与资料并发采集（高德 POI / 天气 / 跨城交通 / 节假日）
+ *        ↓
+ *   ② 提纯候选池 & 选点排路线（混合策略：片区聚类骨架 + AI 选点，失败自动降级纯规则）
+ *        ↓
+ *   ③ 路线收口 & 并发核验（日内 2-opt 顺路排序、餐宿锚定 + 实时票价/酒店/路网预热）
+ *        ↓
+ *   ④ 确定性规则体检与自动修硬伤（先用算法修掉空天、超量、闭馆、绕路、超时等客观问题）
+ *        ↓
+ *   ⑤ AI 独立质量审核（由独立裁判从体验、节奏、合理性角度打分并挑刺）
+ *        ↓
+ *   ⑥ AI 定向修复与「择优防劣化」（未过审时最多修 1 轮，只有比旧版更好才替换）
+ *        ↓
+ *   ⑦ 交付前硬约束终检 & 最终组装（核查忌口/夜生活/作息等硬约束，回填预算并持久化）
+ * </pre>
+ *
+ * <p>本类在工程上重点解决了 4 个实际问题：
+ * <ol>
+ *   <li><b>异步不阻塞 & 进度可视化</b>：提交后立刻返回 jobId，后台在 Java 21 虚拟线程中执行，每个阶段通过 SSE 实时推送进度给前端。</li>
+ *   <li><b>多机共享 & 重启不丢任务</b>：借助 {@link PlanningJobStore}（Redis）外置任务状态与节点心跳，服务重启后可自动接管中断任务。</li>
+ *   <li><b>并发限流 & 故障隔离</b>：用信号量限制同时执行的规划任务数（防打爆外部 API），外部资料查询均带独立超时与降级兜底。</li>
+ *   <li><b>全链路可观测</b>：统一串联 TraceID、Prometheus 阶段耗时/评分指标与 OpenTelemetry 链路追踪，便于线上排查慢请求。</li>
+ * </ol>
  */
 @Service
 public class PlanningOrchestrator {
 
     private static final Logger log = LoggerFactory.getLogger(PlanningOrchestrator.class);
+
+    // ==================== 运行参数与阈值常量 ====================
+
+    /** 本地内存缓存中任务快照的最长保留时间（2 小时），到期自动清理防内存泄漏。 */
     private static final long JOB_TTL_MS = 2 * 60 * 60 * 1000L;
+    /** 服务重启后允许自动续跑中断任务的时间窗口（10 分钟内创建的任务可恢复，超时则直接置失败）。 */
     private static final long RECOVERY_WINDOW_MS = 10 * 60 * 1000L;
+    /** 当前服务实例向 Redis 上报「存活心跳」的时间间隔（10 秒）。 */
     private static final long NODE_HEARTBEAT_INTERVAL_SEC = 10L;
+    /** 周期性巡检「原宿主节点已失联的孤儿任务」的间隔（15 秒）。 */
     private static final long ORPHAN_RECOVERY_INTERVAL_SEC = 15L;
+    /** AI 质检不通过时，最多允许 AI 返工修复的轮数（控制响应时长与 Token 成本）。 */
     private static final int MAX_REPAIR_ROUNDS = 1;
+    /** 确定性规则修复器（纯算法修硬伤）单阶段最多执行的轮数。 */
     private static final int MAX_DETERMINISTIC_FIX_ROUNDS = 2;
+
+    /** 结构性硬伤编码：空天、景点过多、重复景点、漏掉必去、包含避开、缺正餐、单段跨度过长（优先由确定性算法直接修掉）。 */
     private static final java.util.Set<String> STRUCTURAL_DEFECTS = java.util.Set.of(
         "EMPTY_DAY", "TOO_MANY_STOPS", "DUPLICATE_STOP", "MUST_SEE_MISSING",
         "AVOID_INCLUDED", "MEAL_MISSING", "LEG_TOO_LONG");
+    /** 时间轴冲突编码：闭馆/营业时间冲突、全天超时、错过饭点、餐厅打烊、步行负荷过高（命中时触发跨天重排）。 */
     private static final java.util.Set<String> TIMELINE_DEFECTS = java.util.Set.of(
         "OPEN_TIME_CONFLICT", "DAY_OVERRUN", "MEAL_WINDOW_MISS", "MEAL_CLOSED", "WALKING_LOAD_HIGH");
 
+    // ==================== 核心流水线协作组件（按执行顺序排列） ====================
+
+    /** 步骤 1：资料采集服务（调用高德地图/天气等外部接口获取城市景点、酒店、餐饮与天气）。 */
     private final TripResearchService researchService;
+    /** 步骤 2：候选池构建器（对原始采集结果去重、过滤黑名单/避开项，提纯成干净的候选目录）。 */
     private final CandidatePoolBuilder poolBuilder;
+    /** 步骤 3：规划策略选择器（在混合策略 hybrid / AI 自由编排 / 纯规则兜底之间选择合适策略）。 */
     private final PlanningStrategySelector strategySelector;
+    /** 步骤 4：路线后处理器（负责日内顺路排序 2-opt、午餐/晚餐贴景锚定、酒店重心纠偏、周一闭馆互换）。 */
     private final RoutePostProcessor postProcessor;
+    /** 步骤 5：确定性一致性校验器（纯代码规则体检，检查结构硬伤与时间轴冲突）。 */
     private final PlanConsistencyChecker consistencyChecker;
+    /** 步骤 6：确定性自动修复器（用算法直接修补空天、缺餐、必去缺失等明确硬伤，不浪费 AI 额度）。 */
     private final DeterministicRouteRepairer deterministicRepairer;
+    /** 步骤 7：AI 独立质量审核服务（从游客真实体验视角打分并输出问题清单）。 */
     private final PlanQualityReviewService reviewService;
+    /** 步骤 8：AI 定向修复服务（针对未过审的阻塞问题，请大模型做局部精准微调）。 */
     private final PlanRepairService repairService;
+    /** 审核放行门禁（判断当前质检结果是否达标，以及筛选必须修复的高危阻塞项）。 */
     private final ReviewGate reviewGate;
+    /** 步骤 9：最终行程组装器（把内部路线模型回填真实坐标、交通耗时、预算明细，拼成前端可用的 TripPlan）。 */
     private final PlanAssembler assembler;
+    /** SSE 事件发布器（负责将各阶段进度实时推送给前端页面，并同步写入 Redis Stream 支持断线续传）。 */
     private final PlanningEventPublisher eventPublisher;
+    /** 监控指标收集器（上报 Prometheus 耗时、成功率、Token、修复轮次等指标；单测可为空）。 */
     private final TripstarMetrics tripstarMetrics;
+    /** OpenTelemetry / Micrometer 观测注册表（用于生成分布式链路 Span；单测可为空）。 */
     private final ObservationRegistry observationRegistry;
+
+    // ==================== 并发执行与本地状态管理 ====================
+
+    /** Java 21 虚拟线程执行器：每个规划任务独占一个轻量虚拟线程，高并发 IO 等待不占系统线程池。 */
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    /** 并发准入信号量：同一时刻最多允许 8 个规划任务并行执行，防止瞬时流量打垮外部高德/大模型接口。 */
     private final Semaphore activeJobSlots = new Semaphore(8);
+    /** 本机 L1 任务缓存（jobId -> 任务快照），用于快速查询；多机真相以 Redis（jobStore）为准。 */
     private final Map<String, PlanningJob> jobs = new ConcurrentHashMap<>();
+    /** 本机正在运行的后台任务句柄（jobId -> Future），用于支持用户中途一键取消并中断线程。 */
     private final Map<String, Future<?>> runningFutures = new ConcurrentHashMap<>();
+    /** 单线程后台定时调度器：负责定期续租节点心跳 & 扫描认领失联节点的孤儿任务。 */
     private ScheduledExecutorService nodeHeartbeatScheduler;
 
+    // ==================== 可选扩展组件（未配置或单元测试环境下允许自动降级） ====================
+
+    /** 外置任务持久化存储（基于 Redis Hash + Stream），实现多实例共享与重启恢复。 */
     @Autowired(required = false)
     private PlanningJobStore jobStore;
 
+    /** 跨城交通查询服务（多城市行程时并发查询高铁/航班耗时与参考票价）。 */
     @Autowired(required = false)
     private IntercityTransportService intercityTransportService;
 
+    /** 中国法定节假日日历服务（识别行程日期是否落入节假日或调休工作日）。 */
     @Autowired(required = false)
     private HolidayCalendarService holidayCalendarService;
 
+    /** 实时旅游事实核验服务（联网核查入选景点/酒店的真实门票价、开放时间与闭馆规律）。 */
     @Autowired(required = false)
     private LiveTravelFactService liveTravelFactService;
 
+    /** 路网耗时计算与预热服务（批量预计算日内/跨天点对点通勤耗时并缓存）。 */
     @Autowired(required = false)
     private RouteTimeService routeTimeService;
 
+    /** 用户自然语言约束编译器（把备注里的“晚起、不吃辣、晚上想去清吧”编译成结构化硬约束）。 */
     @Autowired(required = false)
     private com.zkry.planning.extraction.IntentCompiler intentCompiler;
 
+    /** 交付前硬约束终检器（出团前最后一遍核查并轻量补救忌口、作息、自定义业态等硬约束）。 */
     @Autowired(required = false)
     private com.zkry.planning.validation.ConstraintVerifier constraintVerifier;
 
@@ -213,7 +281,10 @@ public class PlanningOrchestrator {
     }
 
     /**
-     * 启动初始化：注册当前节点心跳，并扫描恢复因上次重启/宕机中断的未完成规划任务。
+     * Spring 启动后自动初始化外置任务状态机制：
+     * 1) 立即向 Redis 注册本节点存活心跳，并每 10 秒自动续期；
+     * 2) 启动每 15 秒一次的后台巡检，自动发现并接管因其他节点宕机或快速重启遗留的「孤儿任务」；
+     * 3) 启动当下立刻执行一次孤儿任务恢复。
      */
     @PostConstruct
     public void initializeExternalState() {
@@ -248,7 +319,10 @@ public class PlanningOrchestrator {
     }
 
     /**
-     * 启动恢复：对原宿主失联的活跃任务抢占恢复权，在恢复窗口内自动重新拉起执行，超时任务则安全收敛至终态。
+     * 孤儿任务自动恢复（防服务重启丢任务）：
+     * 扫描 Redis 中原执行节点已失联但尚未结束的任务，通过分布式抢锁只允许一台实例接管：
+     * - 若仍在 10 分钟恢复窗口内且需求完整：重新提交到虚拟线程自动续跑，并通知前端；
+     * - 若已超时或需求无效：安全标记为失败并关闭事件流，避免前端无限转圈等待。
      *
      * @return 本次实际处理的任务数（含自动续跑与超时收敛）
      */
@@ -291,10 +365,19 @@ public class PlanningOrchestrator {
         return handled;
     }
 
+    /** 创建无归属用户的规划任务（多用于内部测试或匿名场景）。 */
     public PlanningJob createJob(TripRequirements requirements, String sessionId) {
         return createJob(requirements, sessionId, null);
     }
 
+    /**
+     * 提交一个新的异步行程规划任务（对外主入口）。
+     *
+     * <p>该方法会立即完成三件事后马上返回，不会让 HTTP 请求干等几十秒：
+     * 1) 校验核心必填项（至少包含目标城市和游玩天数）；
+     * 2) 生成 12 位唯一 jobId，写入本机缓存与 Redis 外置存储；
+     * 3) 把真正的规划流程 {@link #run(PlanningJob)} 提交到虚拟线程后台异步执行（自动透传 TraceID 上下文）。
+     */
     public PlanningJob createJob(TripRequirements requirements, String sessionId, Long ownerUserId) {
         cleanup();
         if (requirements == null || requirements.safeCities().isEmpty() || requirements.totalDays() <= 0) {
@@ -311,10 +394,16 @@ public class PlanningOrchestrator {
         return job;
     }
 
+    /** 取消指定规划任务（不校验归属用户，仅供内部调用）。 */
     public Optional<PlanningJob> cancelJob(String jobId) {
         return cancelJob(jobId, null);
     }
 
+    /**
+     * 用户主动取消正在进行的规划任务：
+     * 先校验任务归属权限（防止越权取消他人任务），再将状态置为已取消、落盘 Redis、
+     * 中断本机正在运行的后台线程，并推送取消事件关闭前端 SSE 连接。
+     */
     public Optional<PlanningJob> cancelJob(String jobId, Long userId) {
         if (jobId == null || jobId.isBlank()) {
             return Optional.empty();
@@ -339,6 +428,12 @@ public class PlanningOrchestrator {
         return Optional.of(job);
     }
 
+    /**
+     * 查询规划任务最新快照（兼顾单机性能与多机一致性）：
+     * - 若任务已结束或未启用 Redis，直接返回本机 L1 缓存；
+     * - 若任务正在本机运行中，顺带向 Redis 确认一下是否被其他节点取消；
+     * - 若任务不在本机运行（例如请求打到了集群里的另一台机器），则直接从 Redis 拉取最新状态。
+     */
     public Optional<PlanningJob> find(String jobId) {
         if (jobId == null || jobId.isBlank()) {
             return Optional.empty();
@@ -370,10 +465,12 @@ public class PlanningOrchestrator {
         return loaded;
     }
 
+    /** 查询任务，若不存在或已过期则直接抛出 404 业务异常。 */
     public PlanningJob require(String jobId) {
         return find(jobId).orElseThrow(() -> new BizException(CommonErrorCode.NOT_FOUND, "任务不存在或已过期。"));
     }
 
+    /** 查询任务并严格校验归属权，防止用户越权查看或订阅他人的规划结果。 */
     public PlanningJob requireOwned(String jobId, Long userId) {
         PlanningJob job = require(jobId);
         if (userId == null || !job.isOwnedBy(userId)) {
@@ -382,7 +479,14 @@ public class PlanningOrchestrator {
         return job;
     }
 
+    /**
+     * 行程规划后台主执行流水线（运行在独立虚拟线程中）。
+     *
+     * <p>整体按 7 个清晰阶段顺序推进，每阶段开始/结束都会推送 SSE 进度事件、记录阶段耗时与监控指标，
+     * 且在关键节点频繁检查取消状态（{@link #isCancelledOrInterrupted}），确保用户取消后能立刻停机省下外部 API 费用。
+     */
     private void run(PlanningJob job) {
+        // ==================== 阶段 0：初始化全链路追踪、监控累加器与并发限流准入 ====================
         long runStartedAtMs = System.currentTimeMillis();
         String existingTraceId = TraceContextSupport.currentTraceId();
         Observation jobObservation = observationRegistry != null && observationRegistry != ObservationRegistry.NOOP
@@ -401,17 +505,21 @@ public class PlanningOrchestrator {
             TraceContextSupport.Scope traceScope = TraceContextSupport.withTraceId(effectiveTraceId);
             RunTraceScope.Scope runScope = RunTraceScope.open(accumulator)
         ) {
+            // 把用户备注里的自然语言要求（如“早起困难”“不吃海鲜”“晚上想去清吧”）编译为结构化硬约束
             TripRequirements requirements = compileConstraintsIfNeeded(job.requirements());
             long stageStart = System.currentTimeMillis();
             PlanningStage activeStage = null;
             long activeStageStart = stageStart;
             boolean acquired = false;
             try {
+                // 申请并发执行名额（最多 8 个任务同时跑，超出时自动排队等待，保护外部 API 不被限流）
                 activeJobSlots.acquire();
                 acquired = true;
                 if (isCancelledOrInterrupted(job)) {
                     return;
                 }
+
+                // ==================== 阶段 1：并发采集外部资料 & 提纯候选池（进度 8% -> 24%） ====================
                 long jobStart = System.currentTimeMillis();
                 stageStart = jobStart;
                 activeStage = PlanningStage.RESEARCHING;
@@ -420,6 +528,7 @@ public class PlanningOrchestrator {
                 publish(job, PlanningStage.RESEARCHING, "running", job.message(), 8, Map.of());
                 LocalDate tripStart = LocalDate.parse(requirements.safeStartDate());
                 var tripRequest = RequirementRequestMapper.toRequest(requirements, tripStart);
+                // 合并用户明确指定的“必去景点”与备注中提取的关键词，作为定向补搜目标
                 List<String> researchTargets = mergeResearchTargets(requirements);
 
                 if (isCancelledOrInterrupted(job)) {
@@ -431,7 +540,7 @@ public class PlanningOrchestrator {
                 job.advance(PlanningStage.RESEARCHING, 14, "正在并发采集高德景点、酒店、餐饮与天气");
                 publish(job, PlanningStage.RESEARCHING, "running", job.message(), 14, Map.of());
 
-                // 并发采集：高德城市资料 + 多城跨城高铁/航班 + 法定节假日日历（均带独立超时降级，防止单路阻塞）
+                // 并发采集 3 路外部资料：高德城市资料（主路径）+ 跨城高铁/航班（降级为空）+ 法定节假日（降级为空），互不拖慢
                 Map<String, IntercityTransport> intercityMap;
                 Map<Integer, HolidayCalendarService.HolidayInfo> dayHolidays;
                 TripResearchService.ResearchContext research;
@@ -467,10 +576,13 @@ public class PlanningOrchestrator {
 
                 job.advance(PlanningStage.RESEARCHING, 24, "资料采集完成，正在提纯候选池");
                 publish(job, PlanningStage.RESEARCHING, "running", job.message(), 24, Map.of());
+                // 从海量原始 POI 中去重、过滤黑名单与避开项，构建高质量候选目录，并预取本地已知票价/开放时间
                 CandidateCatalog catalog = poolBuilder.build(mapContext, requirements);
                 Map<String, Map<String, LiveTravelFactService.SpotFact>> knownFacts = prefetchKnownFactsSafe(catalog, requirements);
                 PlanningContext context = PlanningContext.of(
                     requirements, mapContext, catalog, intercityMap, knownFacts, dayHolidays);
+
+                // 前置合法性门禁：尽早拦住无效城市名（如填了省份名）或可用景点数不足天数的情况，直接给用户清晰提示
                 if (catalog.attractionCount() == 0) {
                     boolean centerMissing = mapContext.safeCities().stream()
                         .noneMatch(city -> city.center() != null && city.center().available());
@@ -503,6 +615,7 @@ public class PlanningOrchestrator {
                     System.currentTimeMillis() - activeStageStart);
                 activeStage = null;
 
+                // ==================== 阶段 2：策略选点排线 + 路线收口 + 并发联网核验（进度 30% -> 52%） ====================
                 if (isCancelledOrInterrupted(job)) {
                     return;
                 }
@@ -511,17 +624,19 @@ public class PlanningOrchestrator {
                 activeStageStart = stageStart;
                 job.advance(PlanningStage.PLANNING, 30, "正在选择景点并排布每天路线");
                 publish(job, PlanningStage.PLANNING, "running", job.message(), 30, Map.of());
+                // 先按策略（默认 hybrid：地理片区聚类骨架 + AI 选点）生成初版路线，再做日内顺路排序与餐宿锚定
                 PlannedRoute route = planRoute(context, job);
                 route = postProcessor.process(context, route);
                 long planCoreMs = System.currentTimeMillis() - stageStart;
 
-                // 并发同步核验：入选景点联网核价 + 入选酒店联网核价 + 当天真实路网耗时预热（写入缓存供后续环节直接命中）
+                // 并发同步核验：只针对「已入选」的景点/酒店联网核查真实票价与闭馆日，同时预热日内真实路网通勤时间
                 long enrichStart = System.currentTimeMillis();
                 Map<String, Map<String, LiveTravelFactService.SpotFact>> liveRouteFacts =
                     runParallelRouteEnrichment(context, route);
                 long enrichMs = System.currentTimeMillis() - enrichStart;
                 if (!liveRouteFacts.isEmpty()) {
                     context = context.withMergedSpotFacts(liveRouteFacts);
+                    // 若联网查出某景点当天闭馆或 17:30 前早闭园，则按新事实重跑一次路线收口自动换天/调序
                     if (needsReprocessAfterFacts(context, route, liveRouteFacts)) {
                         route = postProcessor.process(context, route);
                     }
@@ -538,6 +653,7 @@ public class PlanningOrchestrator {
                         "AI 路线不可用，使用算法骨架兜底", 0);
                 }
 
+                // ==================== 阶段 3：确定性规则体检 + 自动修硬伤 + 跨天重排（进度 52% -> 58%） ====================
                 if (isCancelledOrInterrupted(job)) {
                     return;
                 }
@@ -546,14 +662,15 @@ public class PlanningOrchestrator {
                 activeStageStart = stageStart;
                 job.advance(PlanningStage.VALIDATING, 52, "正在做确定性校验");
                 publish(job, PlanningStage.VALIDATING, "running", job.message(), 52, Map.of());
+                // 用纯代码规则给初版路线做客观“体检”（查空天、重复景点、必去缺失、闭馆、超时等）
                 List<PlanDefect> defects = consistencyChecker.check(context, route);
                 record(job, PlanningStage.VALIDATING, stageStart, "缺陷=" + defects.size());
                 recordTimeline(job, defects);
-                // 结构问题先由确定性修复器收口，AI 审核/修复只处理剩余定性问题。
+                // 明确的结构硬伤直接由确定性算法先修掉（快且准、不花 Token），把更主观的体验问题留给后面的 AI 审核
                 FixResult fixed = deterministicFix(context, route, job, defects, false);
                 route = fixed.route();
                 defects = fixed.defects();
-                // 跨天联动重排：仅当存在多天且有时间轴缺陷时按需预热跨天路径并重排。
+                // 若多天行程仍存在“某天塞太满/闭馆冲突”等时间轴问题，则尝试跨天挪动景点重新平衡负荷
                 if (route.safeDays().size() > 1 && defects.stream().anyMatch(d -> TIMELINE_DEFECTS.contains(d.code()))) {
                     precomputeCrossDayIfNeeded(context, route);
                     CrossDayRebalancer.Result rebalanced = CrossDayRebalancer.rebalance(context, route);
@@ -565,7 +682,7 @@ public class PlanningOrchestrator {
                         recordTimeline(job, defects);
                     }
                 }
-                // 统一时间轴回写：为后续 AI 审核与前端展示提供完全一致的仿真起止时间。
+                // 统一推演并回写每一站的精确仿真起止时间（例如 09:00-11:30），保证 AI 审核与前端展示口径完全一致
                 route = TimelineJudge.schedule(context, route, routeTimeService);
                 long validateMs = System.currentTimeMillis() - stageStart;
                 recordStageMetric(accumulator, PlanningStage.VALIDATING, currentStrategyTag(job), "ok", validateMs);
@@ -576,6 +693,7 @@ public class PlanningOrchestrator {
                 publish(job, PlanningStage.VALIDATING, "done", "确定性校验完成", 58,
                     Map.of("defects", defects.size()));
 
+                // ==================== 阶段 4：AI 独立质量审核（进度 62% -> 70%） ====================
                 if (isCancelledOrInterrupted(job)) {
                     return;
                 }
@@ -584,6 +702,7 @@ public class PlanningOrchestrator {
                 activeStageStart = stageStart;
                 job.advance(PlanningStage.REVIEWING, 62, "AI 正在独立审核路线");
                 publish(job, PlanningStage.REVIEWING, "running", job.message(), 62, Map.of());
+                // 请独立裁判模型通读完整行程与体检报告，输出综合评分、体验风险提示及待修复问题清单
                 QualityReview review = reviewService.review(context, route, defects);
                 long reviewMs = System.currentTimeMillis() - stageStart;
                 record(job, PlanningStage.REVIEWING, stageStart, "审核=" + review.score() + " 分/" + review.status());
@@ -596,8 +715,10 @@ public class PlanningOrchestrator {
                     Map.of("score", review.score(), "status", review.status(),
                         "issues", review.safeIssues().size()));
 
+                // ==================== 阶段 5：AI 定向修复与「择优防劣化」闭环（进度 70% -> 80%） ====================
                 int round = 0;
                 long repairMs = 0;
+                // 始终保留“目前最优版本”作为兜底基线，防止 AI 改完反而把原本正常的行程改坏
                 PlannedRoute bestRoute = route;
                 QualityReview bestReview = review;
                 List<PlanDefect> bestDefects = defects;
@@ -661,11 +782,13 @@ public class PlanningOrchestrator {
                     publish(job, PlanningStage.REPAIRING, "done", "修复完成：" + review.score() + " 分", progress + 4,
                         Map.of("round", round, "score", review.score()));
                 }
+                // 退出修复循环后，回滚采用全程综合质量最优的那个版本
                 route = bestRoute;
                 review = bestReview;
                 defects = bestDefects;
 
-                // M4 交付前硬约束验收与轻量确定性补救（确保自定义业态如酒吧清吧、作息、忌口 0 违规）
+                // ==================== 阶段 6：交付前硬约束终检 & 缺陷报告合并 ====================
+                // 对忌口限制、自定义业态（如清吧/夜游）、作息时间做交付前最后一遍硬核验与轻量自动补救
                 var verifier = constraintVerifier != null
                     ? constraintVerifier
                     : new com.zkry.planning.validation.ConstraintVerifier();
@@ -684,7 +807,7 @@ public class PlanningOrchestrator {
                 // 修复后的最终缺陷同样写入 trace，避免只看到首轮检查结果。
                 recordTimeline(job, defects);
 
-                // 确定性缺陷（含时间轴）可能未被 AI 审核重复，合并进最终 review 供前端展示。
+                // 把确定性规则发现的问题去重合并进 AI 审核报告，确保前端体检卡片展示完整、不遗漏
                 QualityReview visibleReview = mergeDeterministicIssues(review, defects);
                 int mergedIssues = visibleReview.safeIssues().size() - review.safeIssues().size();
                 if (mergedIssues > 0) {
@@ -692,6 +815,7 @@ public class PlanningOrchestrator {
                         "并入确定性缺陷 " + mergedIssues + " 项", 0);
                 }
 
+                // ==================== 阶段 7：组装最终行程单、持久化并推送完成（进度 92% -> 100%） ====================
                 if (isCancelledOrInterrupted(job)) {
                     return;
                 }
@@ -700,12 +824,14 @@ public class PlanningOrchestrator {
                 activeStageStart = stageStart;
                 job.advance(PlanningStage.ASSEMBLING, 92, "正在回填真实数据与预算");
                 publish(job, PlanningStage.ASSEMBLING, "running", job.message(), 92, Map.of());
+                // 回填每个景点的真实地址/坐标/门票/餐饮与交通耗时，汇总总预算生成最终 TripPlan
                 TripPlan plan = assembler.assemble(context, route, visibleReview, defects);
                 long assembleMs = System.currentTimeMillis() - stageStart;
                 record(job, PlanningStage.ASSEMBLING, stageStart, "组装完成");
                 recordStageMetric(accumulator, PlanningStage.ASSEMBLING, currentStrategyTag(job), "ok", assembleMs);
                 activeStage = null;
 
+                // 若质检仍未完全达标，提取最多 3 条高危提示作为风险说明展示给用户（不隐瞒瑕疵）
                 List<String> risks = new java.util.ArrayList<>(visibleReview.safeRiskNotes());
                 if (!reviewGate.passed(visibleReview)) {
                     java.util.stream.Stream.concat(
@@ -733,6 +859,7 @@ public class PlanningOrchestrator {
                     job.id(), System.currentTimeMillis() - jobStart, researchMs, planCoreMs,
                     enrichMs, validateMs, reviewMs, repairMs, assembleMs);
             } catch (Exception ex) {
+                // ==================== 统一异常处理：区分「主动取消」与「真实失败」 ====================
                 boolean cancelled = isCancellationException(job, ex);
                 if (activeStage != null) {
                     recordStageMetric(accumulator, activeStage, currentStrategyTag(job),
@@ -752,6 +879,7 @@ public class PlanningOrchestrator {
                 publish(job, PlanningStage.FAILED, "failed", job.error(), job.progress(), Map.of());
                 log.warn("[PlanV2][Job] 失败 jobId={} reason={}", job.id(), ex.getMessage());
             } finally {
+                // ==================== 收尾清理：释放并发信号量、上报总指标、关闭 SSE 流 ====================
                 runningFutures.remove(job.id());
                 if (acquired) {
                     activeJobSlots.release();
@@ -784,6 +912,9 @@ public class PlanningOrchestrator {
         }
     }
 
+    /**
+     * 检查当前任务是否已被取消或线程被中断（同时检查本机状态与 Redis 跨实例取消标记）。
+     */
     private boolean isCancelledOrInterrupted(PlanningJob job) {
         if (job.isCancelled() || Thread.currentThread().isInterrupted()) {
             return true;
@@ -795,6 +926,7 @@ public class PlanningOrchestrator {
         return false;
     }
 
+    /** 判断捕获到的异常是否源于主动取消/线程中断，避免把用户取消误记为系统异常。 */
     private boolean isCancellationException(PlanningJob job, Throwable ex) {
         if (job.isCancelled()) {
             return true;
@@ -838,6 +970,7 @@ public class PlanningOrchestrator {
         return List.copyOf(keywords);
     }
 
+    /** 将用户填写的“必去景点”与备注里提取的关键词去重合并（上限 6 个），作为高德定向补搜清单。 */
     private List<String> mergeResearchTargets(TripRequirements requirements) {
         java.util.LinkedHashSet<String> merged = new java.util.LinkedHashSet<>(requirements.safeMustSee());
         for (String kw : extractExtraKeywords(requirements.safeNotes())) {
@@ -849,6 +982,7 @@ public class PlanningOrchestrator {
         return List.copyOf(merged);
     }
 
+    /** 带 6 秒超时保护地预取本地已知景点票价与开放时间，超时或异常直接降级为空 Map，不拖慢主流程。 */
     private Map<String, Map<String, LiveTravelFactService.SpotFact>> prefetchKnownFactsSafe(
         CandidateCatalog catalog,
         TripRequirements requirements
@@ -947,6 +1081,9 @@ public class PlanningOrchestrator {
         }
     }
 
+    /**
+     * 记录单个规划阶段的监控耗时并打点一个子级 OpenTelemetry Span，方便在 Grafana 中按阶段定位性能瓶颈。
+     */
     private void recordStageMetric(
         RunMetricsAccumulator accumulator,
         PlanningStage stage,
@@ -973,6 +1110,7 @@ public class PlanningOrchestrator {
         }
     }
 
+    /** 记录一次 AI 修复轮次的触发情况与结果（improved 改善 / unchanged 未改善 / skipped 无可修项）。 */
     private void recordRepairMetric(
         RunMetricsAccumulator accumulator,
         String strategyTag,
@@ -986,6 +1124,7 @@ public class PlanningOrchestrator {
         }
     }
 
+    /** 任务收尾时上报最终质检得分与通过状态，用于观测长期规划质量趋势。 */
     private void recordFinalReviewMetrics(
         RunMetricsAccumulator accumulator,
         String strategyTag,
@@ -1004,6 +1143,7 @@ public class PlanningOrchestrator {
         }
     }
 
+    /** 获取当前任务实际使用的规划策略标签（用于监控分组统计）。 */
     private String currentStrategyTag(PlanningJob job) {
         if (job != null && job.strategyUsed() != null && !job.strategyUsed().isBlank()) {
             return normalizeStrategyTag(job.strategyUsed());
@@ -1015,6 +1155,7 @@ public class PlanningOrchestrator {
         return "unknown";
     }
 
+    /** 将具体策略名（如 hybrid-algo）归一化为固定低基数标签，避免 Prometheus 指标标签爆炸。 */
     private static String normalizeStrategyTag(String raw) {
         if (raw == null || raw.isBlank()) {
             return "unknown";
@@ -1076,7 +1217,12 @@ public class PlanningOrchestrator {
     }
 
     /**
-     * 候选版本择优：优先确定性高危更少，其次总高危更少，再看综合评分，最后比总问题数。
+     * 候选版本择优（防 AI 越修越差的核心比较器）：
+     * 按严格优先级逐项比较：
+     * 1) 确定性规则发现的高危问题越少越好；
+     * 2) 确定性 + AI 审核总高危问题越少越好；
+     * 3) 综合质检评分越高越好；
+     * 4) 总问题数越少越好。
      */
     boolean isBetterCandidate(
         QualityReview candidate,
@@ -1117,6 +1263,7 @@ public class PlanningOrchestrator {
     private record FixResult(PlannedRoute route, List<PlanDefect> defects) {
     }
 
+    /** 并发预取多城市行程中相邻城市间的跨城交通（高铁/航班参考耗时与票价），单城市行程直接跳过。 */
     private Map<String, IntercityTransport> prefetchIntercity(TripRequirements requirements) {
         if (intercityTransportService == null || requirements == null) {
             return Map.of();
@@ -1151,6 +1298,7 @@ public class PlanningOrchestrator {
         }
     }
 
+    /** 按天查询本次行程覆盖日期的法定节假日与调休信息，供后续闭馆规则与人流提示使用。 */
     private Map<Integer, HolidayCalendarService.HolidayInfo> prefetchHolidays(LocalDate start, int totalDays) {
         if (holidayCalendarService == null || start == null || totalDays <= 0) {
             return Map.of();
@@ -1166,6 +1314,7 @@ public class PlanningOrchestrator {
         return map;
     }
 
+    /** 从本地知识/缓存库批量查询候选景点的已知票价与营业时间（纯本地查询，不发外部联网请求）。 */
     private Map<String, Map<String, LiveTravelFactService.SpotFact>> prefetchKnownFacts(
         CandidateCatalog catalog,
         TripRequirements requirements
@@ -1195,6 +1344,13 @@ public class PlanningOrchestrator {
         return result;
     }
 
+    /**
+     * 选点完成后的「三路并发核验」加速阶段：
+     * 同一时间用虚拟线程并行做 3 件事（且各自独立超时、互不影响）：
+     * 1) 联网核查入选景点的实时票价与开放/闭馆时间（18s 超时）；
+     * 2) 联网核查入选酒店的实时参考价（10s 超时）；
+     * 3) 批量预计算每天景点之间的真实通勤时间并写入缓存（8s 超时），供后续时间轴仿真直接命中。
+     */
     private Map<String, Map<String, LiveTravelFactService.SpotFact>> runParallelRouteEnrichment(
         PlanningContext context,
         PlannedRoute route
@@ -1222,6 +1378,7 @@ public class PlanningOrchestrator {
         }
     }
 
+    /** 按城市并发联网核查入选酒店的真实参考价格（写入缓存供后续预算汇总使用）。 */
     private void prefetchRouteHotelFacts(PlanningContext context, PlannedRoute route) {
         if (liveTravelFactService == null || context == null || route == null) {
             return;
@@ -1254,6 +1411,7 @@ public class PlanningOrchestrator {
         }
     }
 
+    /** 构造每天「酒店 -> 景点 1 -> 景点 2 -> ... -> 酒店」的完整轨迹链，批量预热日内真实路网耗时。 */
     private void precomputeDailyRouteTimes(PlanningContext context, PlannedRoute route) {
         if (routeTimeService == null || context == null || route == null) {
             return;
@@ -1293,6 +1451,7 @@ public class PlanningOrchestrator {
         }
     }
 
+    /** 当检测到多天时间轴冲突需要跨天挪动景点时，按需预计算跨天景点间的通勤时间。 */
     private void precomputeCrossDayIfNeeded(PlanningContext context, PlannedRoute route) {
         if (routeTimeService == null || context == null || route == null) {
             return;
@@ -1348,6 +1507,7 @@ public class PlanningOrchestrator {
         return false;
     }
 
+    /** 按城市并发联网核查已入选景点的真实门票、开放时间与闭馆规律（仅核查入选点，节省外部额度）。 */
     private Map<String, Map<String, LiveTravelFactService.SpotFact>> enrichRouteSpotFacts(
         PlanningContext context,
         PlannedRoute route
@@ -1394,6 +1554,7 @@ public class PlanningOrchestrator {
         }
     }
 
+    /** 若需求尚未编译结构化约束，则调用 IntentCompiler 从自然语言备注中提取作息、忌口、自定义业态等硬约束。 */
     private TripRequirements compileConstraintsIfNeeded(TripRequirements raw) {
         if (raw == null) {
             return null;
@@ -1416,6 +1577,7 @@ public class PlanningOrchestrator {
         return compiled;
     }
 
+    /** 解析行程出发日期，格式异常时安全兜底为当天日期。 */
     private LocalDate parseRequirementsStartDate(TripRequirements requirements) {
         if (requirements == null) {
             return LocalDate.now();
@@ -1427,6 +1589,7 @@ public class PlanningOrchestrator {
         }
     }
 
+    /** 统一事件出口：先将最新任务快照落盘 Redis，再通过 SSE + Redis Stream 推送给前端。 */
     private void publish(
         PlanningJob job,
         PlanningStage stage,
@@ -1439,6 +1602,7 @@ public class PlanningOrchestrator {
         eventPublisher.publish(job, stage, status, message, progress, detail);
     }
 
+    /** 将任务快照写入 Redis；落盘前额外检查是否已被其他节点取消，防止旧快照覆盖取消状态。 */
     private void persistJob(PlanningJob job) {
         if (jobStore == null || job == null) {
             return;
@@ -1451,15 +1615,18 @@ public class PlanningOrchestrator {
         jobStore.save(job);
     }
 
+    /** 向任务追踪记录（trace）追加一条阶段完成耗时记录。 */
     private void record(PlanningJob job, PlanningStage stage, long stageStart, String message) {
         job.record(stage, "done", message, System.currentTimeMillis() - stageStart);
     }
 
+    /** 清理本机内存中超过 2 小时（JOB_TTL_MS）的过期任务缓存，防止长期运行导致内存增长。 */
     private void cleanup() {
         long now = System.currentTimeMillis();
         jobs.entrySet().removeIf(entry -> now - entry.getValue().createdAt() > JOB_TTL_MS);
     }
 
+    /** 服务优雅停机清理：停止心跳线程、主动向 Redis 注销节点（让其他实例快速接管未完成任务）并关闭虚拟线程执行器。 */
     @PreDestroy
     public void shutdown() {
         if (nodeHeartbeatScheduler != null) {
